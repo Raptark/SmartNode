@@ -71,7 +71,7 @@ class DeviceScreen extends StatelessWidget {
                   subtitle: const Text('صمم المشروع الجديد في المصمم، ودوس "ابعت للجهاز"'),
                   onTap: () {
                     Navigator.of(context).pop();
-                    HomeShell.shellKey.currentState
+                    HomeShell.shellKey.currentState?.goTo(2);
                   },
                 ),
               ]),

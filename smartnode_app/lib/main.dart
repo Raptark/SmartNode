@@ -40,7 +40,7 @@ class SmartNodeApp extends StatelessWidget {
         appBarTheme: const AppBarTheme(backgroundColor: kBg, centerTitle: false),
         inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder(), isDense: true),
       ),
-      home: HomeShell(key: HomeShell.key),
+      home: HomeShell(key: HomeShell.shellKey),
     );
   }
 }

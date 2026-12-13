@@ -11,9 +11,9 @@ import 'settings_screen.dart';
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
-  /// عشان أي شاشة تقدر تنقل للتبويب التاني: HomeShell.key.currentState?.goTo(1)
-  static final GlobalKey<HomeShellState> key = GlobalKey<HomeShellState>();
-  static HomeShellState? of(BuildContext context) => key.currentState;
+  /// عشان أي شاشة تقدر تنقل للتبويب التاني: HomeShell.shellKey.currentState?.goTo(1)
+  static final GlobalKey<HomeShellState> shellKey = GlobalKey<HomeShellState>();
+  static HomeShellState? of(BuildContext context) => shellKey.currentState;
 
   @override
   State<HomeShell> createState() => HomeShellState();
