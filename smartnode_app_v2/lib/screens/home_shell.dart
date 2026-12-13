@@ -14,7 +14,7 @@ class HomeShell extends StatefulWidget {
 
   /// عشان أي شاشة تقدر تنقل للتبويب التاني: HomeShell.key.currentState?.goTo(1)
   static final GlobalKey<HomeShellState> shellKey = GlobalKey<HomeShellState>();
-  static HomeShellState? of(BuildContext context) => key.currentState;
+  static HomeShellState? of(BuildContext context) => shellKey.currentState;
 
   @override
   State<HomeShell> createState() => HomeShellState();
