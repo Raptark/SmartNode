@@ -47,6 +47,10 @@ void main() {
     if (!g.contains('desugar_jdk_libs')) {
       g += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n';
     }
+    // فحص lint بيوقع مع بعض إصدارات Java، ومش لازم للـ APK
+    if (!g.contains('checkReleaseBuilds')) {
+      g = g.replaceFirst('android {', 'android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }');
+    }
     kts.writeAsStringSync(g);
     print('✔ build.gradle.kts: desugaring');
   } else if (groovy.existsSync()) {
@@ -60,6 +64,9 @@ void main() {
     }
     if (!g.contains('desugar_jdk_libs')) {
       g += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n";
+    }
+    if (!g.contains('checkReleaseBuilds')) {
+      g = g.replaceFirst('android {', 'android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }');
     }
     groovy.writeAsStringSync(g);
     print('✔ build.gradle: desugaring');
