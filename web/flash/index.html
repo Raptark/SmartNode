@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartNode - حرق البوردة من المتصفح</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0f1419;color:#e6edf3}
+main{max-width:640px;margin:auto;padding:32px 20px}
+h1{font-size:26px;margin:0 0 8px}p,li{color:#b5c0cb;line-height:1.7}
+.box{background:#1a212b;border:1px solid #2a3441;border-radius:14px;padding:20px;margin:20px 0}
+esp-web-install-button button{font:inherit;font-size:17px;padding:12px 22px;border-radius:10px;border:0;background:#2f9e6f;color:#fff;cursor:pointer}
+code{background:#0b0f14;padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
+</style>
+</head>
+<body>
+<main>
+<h1>SmartNode</h1>
+<p>حرق السوفت على ESP32 أو ESP8266 من غير ما تنزّل أي برنامج. <a href="../" style="color:#2f9e6f">رجوع للابلكيشن</a></p>
+
+<div class="box">
+<ol>
+<li>وصّل البوردة بالكمبيوتر بكابل USB (لازم يكون كابل داتا مش شحن بس).</li>
+<li>افتح الصفحة دي من <b>Chrome</b> أو <b>Edge</b> على الكمبيوتر.</li>
+<li>دوس الزرار، واختار البورت بتاع البوردة. نوع البوردة هيتعرف لوحده.</li>
+</ol>
+<esp-web-install-button manifest="manifest.json">
+  <button slot="activate">احرق SmartNode على البوردة</button>
+  <span slot="unsupported">المتصفح ده مش بيدعم الحرق. استخدم Chrome أو Edge على الكمبيوتر.</span>
+  <span slot="not-allowed">لازم الصفحة تتفتح من رابط https.</span>
+</esp-web-install-button>
+<p style="margin-top:14px">عندك <b>ESP-01</b> أو <b>ESP-01S</b> (ذاكرة 1MB)؟ استخدم الزرار ده بدل اللي فوق:</p>
+<esp-web-install-button manifest="manifest-esp01.json">
+  <button slot="activate" style="background:#334155">احرق نسخة ESP-01</button>
+</esp-web-install-button>
+<p style="font-size:14px">Wemos D1 R2 (بوردة أردوينو 8266) و NodeMCU و D1 mini و ESP32 كلهم بيتحرقوا من الزرار الأول.</p>
+</div>
+
+<div class="box">
+<b>بعد الحرق</b>
+<ol>
+<li>من الموبايل، اتصل بشبكة الواي فاي اللي اسمها <code>smartnode-xxxxxx</code>.</li>
+<li>هتفتح صفحة الإعداد لوحدها. لو مفتحتش، افتح <code>http://192.168.4.1</code>.</li>
+<li>من "الإعدادات" اختار شبكة البيت واكتب بيانات سيرفر MQTT (نفس اللي في الابلكيشن)، ومن "المكونات" اختار مشروع جاهز، وبعدين احفظ.</li>
+<li>الجهاز هيظهر في الابلكيشن لوحده.</li>
+</ol>
+</div>
+</main>
+</body>
+</html>

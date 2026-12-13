@@ -1,0 +1,52 @@
+# بيبني APK أبلكيشن فلاتر أوتوماتيك على GitHub
+# النتيجة: Actions ← Build Flutter APK ← آخر تشغيل ← Artifacts ← smartnode-flutter-apk
+name: Build Flutter APK
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['smartnode_app_v2/**', 'designer/**', '.github/workflows/flutter-apk.yml']
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: smartnode_app_v2
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Copy designer into assets
+        run: bash ../scripts/sync_designer.sh
+
+      - name: Create Android project files
+        run: flutter create --org com.smartnode --project-name smartnode_app --platforms android .
+
+      - name: Android setup (permissions + desugaring)
+        run: dart run tool/setup_android.dart
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: App icon
+        continue-on-error: true
+        run: dart run flutter_launcher_icons
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartnode-flutter-apk
+          path: smartnode_app_v2/build/app/outputs/flutter-apk/app-release.apk

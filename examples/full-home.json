@@ -1,0 +1,30 @@
+{
+  "name": "living-room",
+  "wifi": { "ssid": "MyHome", "pass": "12345678" },
+  "mqtt": { "host": "broker.example.com", "port": 1883, "user": "", "pass": "", "prefix": "smarthome" },
+  "components": [
+    { "type": "relay",  "id": "light1",  "name": "نور الصالة", "pin": 26 },
+    { "type": "button", "id": "btn1",    "name": "زرار النور", "pin": 27, "pullup": true },
+    { "type": "pir",    "id": "pir1",    "name": "حركة الطرقة", "pin": 33, "timeout": 60 },
+    { "type": "relay",  "id": "hall",    "name": "نور الطرقة", "pin": 14 },
+    { "type": "gas",    "id": "gas1",    "name": "غاز المطبخ", "pin": 34, "high": 40, "hyst": 5 },
+    { "type": "ldr",    "id": "ldr1",    "name": "ضوء الشارع", "pin": 35, "low": 30, "hyst": 5 },
+    { "type": "dht22",  "id": "dht1",    "name": "حرارة الصالة", "pin": 4, "high": 30, "hyst": 1 },
+    { "type": "water",  "id": "leak1",   "name": "تسريب الحمام", "pin": 32, "inverted": true },
+    { "type": "door",   "id": "door1",   "name": "باب الشقة", "pin": 13, "pullup": true },
+    { "type": "buzzer", "id": "alarm1",  "name": "الإنذار", "pin": 25 },
+    { "type": "rfid",   "id": "rfid1",   "name": "قارئ الكروت", "ss": 5, "rst": 22, "allowed": ["A1B2C3D4"] },
+    { "type": "relay",  "id": "lock1",   "name": "قفل الباب", "pin": 17, "pulse_ms": 3000 }
+  ],
+  "rules": [
+    { "when": "btn1",  "event": "PRESS",   "do": "light1", "cmd": "TOGGLE" },
+    { "when": "pir1",  "event": "ON",      "do": "hall",   "cmd": "ON" },
+    { "when": "pir1",  "event": "OFF",     "do": "hall",   "cmd": "OFF" },
+    { "when": "gas1",  "event": "HIGH",    "do": "alarm1", "cmd": "ALARM" },
+    { "when": "gas1",  "event": "NORMAL",  "do": "alarm1", "cmd": "OFF" },
+    { "when": "leak1", "event": "ON",      "do": "alarm1", "cmd": "ALARM" },
+    { "when": "rfid1", "event": "GRANTED", "do": "lock1",  "cmd": "ON" },
+    { "when": "rfid1", "event": "GRANTED", "do": "alarm1", "cmd": "BEEP" },
+    { "when": "rfid1", "event": "DENIED",  "do": "alarm1", "cmd": "BEEP:5" }
+  ]
+}

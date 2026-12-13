@@ -1,0 +1,586 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:mqtt_client/mqtt_client.dart';
+import 'package:mqtt_client/mqtt_server_client.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'labels.dart';
+import 'notifier.dart';
+
+// ===================================================================== الموديلات
+
+/// أنواع الأجهزة اللي الأبلكيشن يعرفها
+/// smartnode: السوفت بتاعنا  ·  tasmota: Tasmota الرسمي  ·  sabry: Sabry Garage Controller
+enum DeviceKind { smartnode, tasmota, sabry }
+
+enum ConnState { off, connecting, on }
+
+class Settings {
+  String host = '';
+  int port = 8883;
+  bool tls = true;
+  String user = '';
+  String pass = '';
+  String prefix = 'smarthome';
+  String flashUrl = '';
+  bool notify = true;
+
+  Map<String, dynamic> toJson() => {
+        'host': host, 'port': port, 'tls': tls, 'user': user, 'pass': pass,
+        'prefix': prefix, 'flashUrl': flashUrl, 'notify': notify,
+      };
+
+  static Settings fromJson(Map<String, dynamic> j) => Settings()
+    ..host = (j['host'] ?? '').toString()
+    ..port = (j['port'] as num?)?.toInt() ?? 8883
+    ..tls = j['tls'] != false
+    ..user = (j['user'] ?? '').toString()
+    ..pass = (j['pass'] ?? '').toString()
+    ..prefix = (j['prefix'] ?? 'smarthome').toString()
+    ..flashUrl = (j['flashUrl'] ?? '').toString()
+    ..notify = j['notify'] != false;
+}
+
+class Comp {
+  final String id;
+  String type;
+  String name;
+  bool ctrl;
+  Map<String, dynamic> state = {};
+  Comp({required this.id, required this.type, required this.name, this.ctrl = false});
+}
+
+class Device {
+  final DeviceKind kind;
+  final String id;
+  String name;
+  bool? online; // null = مش معروف
+  String chip = '';
+  String fw = '';
+  String ip = '';
+  // Tasmota: اسم التوبيك والـ full topic ، Sabry: الـ prefix
+  String topic = '';
+  String fullTopic = '%prefix%/%topic%/';
+  List<String> tp = ['cmnd', 'stat', 'tele'];
+  final List<Comp> comps = [];
+  final Map<String, String> lastEv = {};
+  Map<String, dynamic>? config;
+  bool hasInfo = false;
+
+  Device(this.kind, this.id, this.name);
+
+  Comp? comp(String cid) {
+    for (final c in comps) {
+      if (c.id == cid) return c;
+    }
+    return null;
+  }
+
+  List<Comp> get relays => comps.where((c) => baseType(c.type) == 'relay').toList();
+
+  String get kindLabel => switch (kind) {
+        DeviceKind.smartnode => 'SmartNode',
+        DeviceKind.tasmota => 'Tasmota',
+        DeviceKind.sabry => 'Sabry Garage',
+      };
+}
+
+class AppEvent {
+  final DateTime t;
+  final String device, comp, type, ev;
+  final bool alarm;
+  AppEvent(this.t, this.device, this.comp, this.type, this.ev, this.alarm);
+
+  Map<String, dynamic> toJson() => {'t': t.millisecondsSinceEpoch, 'd': device, 'c': comp, 'ty': type, 'e': ev, 'a': alarm};
+  static AppEvent fromJson(Map<String, dynamic> j) => AppEvent(
+      DateTime.fromMillisecondsSinceEpoch((j['t'] as num).toInt()),
+      '${j['d']}', '${j['c']}', '${j['ty']}', '${j['e']}', j['a'] == true);
+}
+
+/// جهاز Sabry بيتضاف بإيده (مفيهوش اكتشاف أوتوماتيك)
+class SabryEntry {
+  String prefix;
+  String name;
+  List<String> names;
+  SabryEntry(this.prefix, this.name, this.names);
+  Map<String, dynamic> toJson() => {'prefix': prefix, 'name': name, 'names': names};
+  static SabryEntry fromJson(Map<String, dynamic> j) => SabryEntry(
+      '${j['prefix']}', '${j['name']}', (j['names'] as List? ?? []).map((e) => '$e').toList());
+}
+
+// ===================================================================== الحالة العامة للأبلكيشن
+
+final AppState app = AppState();
+
+class AppState extends ChangeNotifier {
+  Settings settings = Settings();
+  final Map<String, Device> devices = {};
+  final List<AppEvent> events = [];
+  final List<SabryEntry> sabry = [];
+  final Notifier notifier = Notifier();
+
+  ConnState conn = ConnState.off;
+  String connMsg = '';
+  MqttServerClient? _client;
+  StreamSubscription? _sub;
+  SharedPreferences? _prefs;
+
+  /// المصمم بيستمع للرسايل دي (نتيجة حفظ الإعدادات على الجهاز)
+  void Function(String message)? onToast;
+
+  // ------------------------------------------------------------------ تشغيل
+  Future<void> init() async {
+    _prefs = await SharedPreferences.getInstance();
+    final s = _prefs!.getString('settings');
+    if (s != null) settings = Settings.fromJson(jsonDecode(s) as Map<String, dynamic>);
+    final ev = _prefs!.getString('events');
+    if (ev != null) {
+      events.addAll((jsonDecode(ev) as List).map((e) => AppEvent.fromJson(e as Map<String, dynamic>)));
+    }
+    final sb = _prefs!.getString('sabry');
+    if (sb != null) {
+      sabry.addAll((jsonDecode(sb) as List).map((e) => SabryEntry.fromJson(e as Map<String, dynamic>)));
+    }
+    for (final e in sabry) {
+      _addSabryDevice(e);
+    }
+    await notifier.init();
+    unawaited(connect());
+  }
+
+  Future<void> saveSettings(Settings s) async {
+    settings = s;
+    await _prefs?.setString('settings', jsonEncode(s.toJson()));
+    devices.removeWhere((k, d) => d.kind != DeviceKind.sabry);
+    notifyListeners();
+    await connect();
+  }
+
+  void _saveEvents() => _prefs?.setString('events', jsonEncode(events.map((e) => e.toJson()).toList()));
+  void _saveSabry() => _prefs?.setString('sabry', jsonEncode(sabry.map((e) => e.toJson()).toList()));
+
+  void clearEvents() {
+    events.clear();
+    _saveEvents();
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------------ MQTT
+  bool get connected => _client?.connectionStatus?.state == MqttConnectionState.connected;
+
+  Future<void> disconnect() async {
+    await _sub?.cancel();
+    _sub = null;
+    try {
+      _client?.disconnect();
+    } catch (_) {}
+    _client = null;
+  }
+
+  Future<void> connect() async {
+    await disconnect();
+    if (settings.host.trim().isEmpty) {
+      conn = ConnState.off;
+      connMsg = 'مفيش سيرفر';
+      notifyListeners();
+      return;
+    }
+    final clientId = 'snapp-${DateTime.now().millisecondsSinceEpoch.toRadixString(16)}';
+    final c = MqttServerClient.withPort(settings.host.trim(), clientId, settings.port);
+    c.logging(on: false);
+    c.keepAlivePeriod = 30;
+    c.connectTimeoutPeriod = 10000;
+    c.autoReconnect = true;
+    c.resubscribeOnAutoReconnect = true;
+    c.setProtocolV311();
+    if (settings.tls) {
+      c.secure = true;
+      c.securityContext = SecurityContext.defaultContext;
+    }
+    c.onConnected = () {
+      conn = ConnState.on;
+      connMsg = '';
+      notifyListeners();
+    };
+    c.onDisconnected = () {
+      conn = ConnState.off;
+      notifyListeners();
+    };
+    c.onAutoReconnect = () {
+      conn = ConnState.connecting;
+      notifyListeners();
+    };
+    c.onAutoReconnected = () {
+      conn = ConnState.on;
+      notifyListeners();
+    };
+    _client = c;
+    conn = ConnState.connecting;
+    connMsg = '';
+    notifyListeners();
+    try {
+      await c.connect(settings.user.isEmpty ? null : settings.user, settings.pass.isEmpty ? null : settings.pass);
+    } catch (e) {
+      conn = ConnState.off;
+      connMsg = 'فشل الاتصال: $e';
+      try {
+        c.disconnect();
+      } catch (_) {}
+      notifyListeners();
+      return;
+    }
+    if (c.connectionStatus?.state != MqttConnectionState.connected) {
+      conn = ConnState.off;
+      connMsg = 'السيرفر رفض الاتصال (${c.connectionStatus?.returnCode})';
+      notifyListeners();
+      return;
+    }
+    conn = ConnState.on;
+    _sub = c.updates?.listen((list) {
+      for (final m in list) {
+        final msg = m.payload;
+        if (msg is! MqttPublishMessage) continue;
+        final text = utf8.decode(msg.payload.message, allowMalformed: true);
+        _onMessage('${m.topic}', text);
+      }
+    });
+    _subscribeAll();
+    notifyListeners();
+  }
+
+  void _subscribe(String topic) {
+    if (connected) _client!.subscribe(topic, MqttQos.atMostOnce);
+  }
+
+  void publish(String topic, String msg, {bool retain = false}) {
+    if (!connected) {
+      onToast?.call('مش متصل بالسيرفر');
+      return;
+    }
+    final b = MqttClientPayloadBuilder()..addUTF8String(msg);
+    _client!.publishMessage(topic, MqttQos.atLeastOnce, b.payload!, retain: retain);
+  }
+
+  void _subscribeAll() {
+    final p = settings.prefix;
+    for (final t in ['$p/+/info', '$p/+/status', '$p/+/+/state', '$p/+/event', '$p/+/config', '$p/+/config/result']) {
+      _subscribe(t);
+    }
+    _subscribe('tasmota/discovery/+/config');
+    for (final d in devices.values) {
+      if (d.kind == DeviceKind.sabry) _subscribe('${d.topic}/status/#');
+      if (d.kind == DeviceKind.tasmota) _tasmotaSubscribe(d);
+    }
+  }
+
+  // ------------------------------------------------------------------ توجيه الرسايل
+  void _onMessage(String topic, String msg) {
+    try {
+      if (topic.startsWith('tasmota/discovery/')) {
+        _tasmotaDiscovery(topic, msg);
+      } else if (_sabryMessage(topic, msg)) {
+        // اتعالجت
+      } else if (_tasmotaMessage(topic, msg)) {
+        // اتعالجت
+      } else if (topic.startsWith('${settings.prefix}/')) {
+        _smartnodeMessage(topic.substring(settings.prefix.length + 1).split('/'), msg);
+      }
+    } catch (e) {
+      debugPrint('message error $topic: $e');
+    }
+    notifyListeners();
+  }
+
+  Map<String, dynamic>? _json(String s) {
+    try {
+      final v = jsonDecode(s);
+      return v is Map<String, dynamic> ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _logEvent(Device d, String compName, String type, String ev) {
+    final alarm = isAlarmEvent(type, ev);
+    events.insert(0, AppEvent(DateTime.now(), d.name, compName, type, ev, alarm));
+    if (events.length > 200) events.removeRange(200, events.length);
+    _saveEvents();
+    if (alarm && settings.notify) {
+      notifier.show('تنبيه من ${d.name}', '$compName: ${eventText(type, ev)}');
+    }
+  }
+
+  // ------------------------------------------------------------------ SmartNode
+  void _smartnodeMessage(List<String> r, String msg) {
+    if (r.isEmpty) return;
+    final id = r[0];
+    if (msg.isEmpty) {
+      if (r.length == 2 && r[1] == 'info') devices.remove('sn_$id');
+      return;
+    }
+    final d = devices.putIfAbsent('sn_$id', () => Device(DeviceKind.smartnode, 'sn_$id', id)..topic = id);
+    final j = _json(msg);
+    if (r.length == 2 && r[1] == 'info' && j != null) {
+      d.hasInfo = true;
+      d.name = '${j['name'] ?? id}';
+      d.chip = '${j['chip'] ?? ''}';
+      d.fw = '${j['fw'] ?? ''}';
+      d.ip = '${j['ip'] ?? ''}';
+      final old = {for (final c in d.comps) c.id: c.state};
+      d.comps.clear();
+      for (final c in (j['components'] as List? ?? [])) {
+        final m = c as Map<String, dynamic>;
+        final comp = Comp(id: '${m['id']}', type: '${m['type']}', name: '${m['name'] ?? m['id']}', ctrl: m['ctrl'] == true);
+        comp.state = old[comp.id] ?? {};
+        d.comps.add(comp);
+      }
+    } else if (r.length == 2 && r[1] == 'status') {
+      d.online = msg == 'online';
+    } else if (r.length == 2 && r[1] == 'event' && j != null) {
+      final cid = '${j['c']}';
+      final comp = d.comp(cid);
+      final ev = '${j['e']}';
+      d.lastEv[cid] = ev;
+      if (comp != null && j['s'] is Map<String, dynamic>) comp.state = j['s'] as Map<String, dynamic>;
+      _logEvent(d, '${j['name'] ?? cid}', comp?.type ?? '', ev);
+    } else if (r.length == 2 && r[1] == 'config' && j != null) {
+      d.config = j;
+    } else if (r.length == 3 && r[1] == 'config' && r[2] == 'result') {
+      onToast?.call(msg == 'ok' ? '${d.name}: الإعدادات اتحفظت والجهاز بيعيد التشغيل' : '${d.name}: خطأ: $msg');
+    } else if (r.length == 3 && r[2] == 'state' && j != null) {
+      final comp = d.comp(r[1]);
+      if (comp != null) comp.state = j;
+    }
+  }
+
+  // ------------------------------------------------------------------ Tasmota
+  String tasTopic(Device d, int pfx, String cmd) =>
+      d.fullTopic.replaceAll('%prefix%', d.tp[pfx]).replaceAll('%topic%', d.topic).replaceAll('%hostname%', d.topic) + cmd;
+
+  void _tasmotaSubscribe(Device d) {
+    _subscribe(tasTopic(d, 1, '+'));
+    _subscribe(tasTopic(d, 2, '+'));
+  }
+
+  void _tasmotaDiscovery(String topic, String msg) {
+    if (!topic.endsWith('/config')) return;
+    final mac = topic.split('/')[2];
+    final id = 'tas_$mac';
+    if (msg.isEmpty) {
+      devices.remove(id);
+      return;
+    }
+    final j = _json(msg);
+    if (j == null || j['t'] == null) return;
+    final isNew = !devices.containsKey(id);
+    final d = devices.putIfAbsent(id, () => Device(DeviceKind.tasmota, id, '${j['dn'] ?? j['t']}'));
+    d.hasInfo = true;
+    d.name = '${j['dn'] ?? j['t']}';
+    d.topic = '${j['t']}';
+    d.ip = '${j['ip'] ?? ''}';
+    d.fw = '${j['sw'] ?? ''}';
+    d.chip = '${j['md'] ?? 'Tasmota'}';
+    d.fullTopic = '${j['ft'] ?? '%prefix%/%topic%/'}';
+    final tp = j['tp'];
+    if (tp is List && tp.length >= 3) d.tp = tp.map((e) => '$e').toList();
+    final rl = j['rl'] as List? ?? [];
+    final fn = j['fn'] as List? ?? [];
+    d.comps.removeWhere((c) => c.type == 'relay');
+    for (var i = 0; i < rl.length; i++) {
+      if (rl[i] == 1 || rl[i] == 2) {
+        final name = i < fn.length && fn[i] != null && '${fn[i]}'.isNotEmpty ? '${fn[i]}' : 'ريلاي ${i + 1}';
+        final pos = i < d.comps.length ? i : d.comps.length;
+        d.comps.insert(pos, Comp(id: 'POWER${i + 1}', type: 'relay', name: name, ctrl: true));
+      }
+    }
+    if (isNew || connected) {
+      _tasmotaSubscribe(d);
+      publish(tasTopic(d, 0, 'STATE'), '');
+      publish(tasTopic(d, 0, 'STATUS'), '10');
+    }
+  }
+
+  bool _tasmotaMessage(String topic, String msg) {
+    for (final d in devices.values) {
+      if (d.kind != DeviceKind.tasmota) continue;
+      final stat = tasTopic(d, 1, ''), tele = tasTopic(d, 2, '');
+      String? key;
+      if (topic.startsWith(stat)) {
+        key = topic.substring(stat.length);
+      } else if (topic.startsWith(tele)) {
+        key = topic.substring(tele.length);
+      }
+      if (key == null) continue;
+      if (key == 'LWT') {
+        d.online = msg == 'Online';
+      } else if (key.startsWith('POWER')) {
+        _tasPower(d, key, msg, log: true);
+      } else {
+        final j = _json(msg);
+        if (j != null) {
+          j.forEach((k, v) {
+            if (k.startsWith('POWER') && v is String) _tasPower(d, k, v, log: key == 'RESULT');
+          });
+          if (key == 'SENSOR') _tasSensors(d, j);
+          final sns = j['StatusSNS'];
+          if (sns is Map<String, dynamic>) _tasSensors(d, sns);
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  void _tasPower(Device d, String key, String v, {bool log = false}) {
+    final cid = key == 'POWER' ? 'POWER1' : key;
+    final c = d.comp(cid);
+    if (c == null) return;
+    final changed = c.state['state'] != v;
+    c.state = {'state': v};
+    if (log && changed) _logEvent(d, c.name, 'relay', v);
+  }
+
+  void _tasSensors(Device d, Map<String, dynamic> j) {
+    j.forEach((sensor, val) {
+      if (val is! Map<String, dynamic>) return;
+      val.forEach((field, v) {
+        if (v is! num) return;
+        final cid = 'S_${sensor}_$field';
+        var c = d.comp(cid);
+        if (c == null) {
+          c = Comp(id: cid, type: 'sensor', name: '$sensor $field');
+          d.comps.add(c);
+        }
+        final unit = field == 'Temperature' ? '°C' : field == 'Humidity' ? '%' : field == 'Pressure' ? 'hPa' : '';
+        c.state = {'value': v, 'unit': unit};
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------ Sabry Garage
+  void _addSabryDevice(SabryEntry e) {
+    final d = Device(DeviceKind.sabry, 'sab_${e.prefix}', e.name)
+      ..topic = e.prefix
+      ..hasInfo = true
+      ..chip = 'ESP8266 NodeMCU';
+    for (var i = 0; i < 4; i++) {
+      d.comps.add(Comp(id: 'relay${i + 1}', type: 'relay', name: i < e.names.length && e.names[i].isNotEmpty ? e.names[i] : 'ريلاي ${i + 1}', ctrl: true));
+    }
+    d.comps.add(Comp(id: 'buzzer', type: 'buzzer', name: 'البازر', ctrl: true));
+    devices[d.id] = d;
+  }
+
+  void addSabry(String prefix, String name) {
+    prefix = prefix.trim().replaceAll(RegExp(r'/+$'), '');
+    if (prefix.isEmpty) return;
+    final e = SabryEntry(prefix, name.trim().isEmpty ? 'Sabry Garage' : name.trim(), []);
+    sabry.removeWhere((x) => x.prefix == prefix);
+    sabry.add(e);
+    _saveSabry();
+    _addSabryDevice(e);
+    _subscribe('$prefix/status/#');
+    notifyListeners();
+  }
+
+  void renameSabryRelay(Device d, int index, String name) {
+    final e = sabry.firstWhere((x) => x.prefix == d.topic, orElse: () => SabryEntry(d.topic, d.name, []));
+    while (e.names.length < 4) {
+      e.names.add('');
+    }
+    e.names[index] = name;
+    d.comps[index].name = name.isEmpty ? 'ريلاي ${index + 1}' : name;
+    _saveSabry();
+    notifyListeners();
+  }
+
+  bool _sabryMessage(String topic, String msg) {
+    for (final d in devices.values) {
+      if (d.kind != DeviceKind.sabry) continue;
+      final pre = '${d.topic}/status/';
+      if (!topic.startsWith(pre)) continue;
+      final key = topic.substring(pre.length);
+      d.online = true;
+      final v = msg.trim().toUpperCase();
+      final on = v == 'ON' || v == '1' || v == 'TRUE';
+      if (key == 'all') {
+        for (final c in d.relays) {
+          c.state = {'state': on ? 'ON' : 'OFF'};
+        }
+      } else {
+        final c = d.comp(key);
+        if (c != null) {
+          final changed = c.state['state'] != (on ? 'ON' : 'OFF');
+          c.state = c.type == 'buzzer' ? {'state': on ? 'ON' : 'OFF', 'mode': on ? 'ON' : 'OFF'} : {'state': on ? 'ON' : 'OFF'};
+          if (changed && c.type == 'relay') _logEvent(d, c.name, 'relay', on ? 'ON' : 'OFF');
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // ------------------------------------------------------------------ أوامر
+  void command(Device d, Comp c, String value) {
+    switch (d.kind) {
+      case DeviceKind.smartnode:
+        publish('${settings.prefix}/${d.topic}/${c.id}/set', value);
+      case DeviceKind.tasmota:
+        publish(tasTopic(d, 0, c.id), value);
+      case DeviceKind.sabry:
+        var v = value;
+        if (v == 'TOGGLE') v = c.state['state'] == 'ON' ? 'OFF' : 'ON';
+        if (v.startsWith('BEEP') || v == 'ALARM') v = 'ON';
+        publish('${d.topic}/control/${c.id}', v);
+    }
+  }
+
+  void allRelays(Device d, bool on) {
+    switch (d.kind) {
+      case DeviceKind.smartnode:
+        publish('${settings.prefix}/${d.topic}/cmd', on ? 'ALL_ON' : 'ALL_OFF');
+      case DeviceKind.tasmota:
+        publish(tasTopic(d, 0, 'POWER0'), on ? 'ON' : 'OFF');
+      case DeviceKind.sabry:
+        publish('${d.topic}/control/all', on ? 'ON' : 'OFF');
+    }
+  }
+
+  void restart(Device d) {
+    switch (d.kind) {
+      case DeviceKind.smartnode:
+        publish('${settings.prefix}/${d.topic}/cmd', 'restart');
+      case DeviceKind.tasmota:
+        publish(tasTopic(d, 0, 'Restart'), '1');
+      case DeviceKind.sabry:
+        onToast?.call('الجهاز ده مش بيستقبل أمر إعادة تشغيل من بعيد');
+    }
+  }
+
+  /// يبعت إعدادات المصمم (components + rules + system) لجهاز SmartNode
+  void sendConfig(Device d, Map<String, dynamic> config) {
+    publish('${settings.prefix}/${d.topic}/config/set', jsonEncode(config));
+  }
+
+  void requestConfig(Device d) => publish('${settings.prefix}/${d.topic}/cmd', 'config');
+
+  void removeDevice(Device d) {
+    if (d.kind == DeviceKind.smartnode) {
+      publish('${settings.prefix}/${d.topic}/info', '', retain: true);
+      publish('${settings.prefix}/${d.topic}/status', '', retain: true);
+    } else if (d.kind == DeviceKind.sabry) {
+      sabry.removeWhere((x) => x.prefix == d.topic);
+      _saveSabry();
+    }
+    devices.remove(d.id);
+    notifyListeners();
+  }
+
+  List<Device> get sortedDevices {
+    final l = devices.values.where((d) => d.hasInfo).toList();
+    l.sort((a, b) => a.name.compareTo(b.name));
+    return l;
+  }
+}
