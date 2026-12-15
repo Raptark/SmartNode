@@ -26,7 +26,9 @@ function buildPlan(projectKey, boardKey, ans) {
   // مصدر الكهربا
   if (!board.kincony && ans.power === 'adapter') parts.push({ pid: 'adapter', key: 'psu', label: 'الأدابتر', comps: () => [] });
   if (!board.kincony && ans.power === 'hlk') parts.push({ pid: 'hlk', key: 'psu', label: 'الباور', comps: () => [] });
-  return { board, boardKey, proj, projectKey, ans, parts, rules: out.rules };
+  // مشاريع بسوفت خاص (زي البوابة): رجول ثابتة لازم تطابق السوفت
+  if (proj.fixPins) parts.forEach(p => { if (proj.fixPins[p.pid]) p.fix = Object.assign({}, proj.fixPins[p.pid], p.fix || {}); });
+  return { board, boardKey, proj, projectKey, ans, parts, rules: out.rules || [] };
 }
 
 // ------------------------------------------------------------------ توزيع الرجول
@@ -40,6 +42,7 @@ function allocate(plan) {
   if (!b.wifi) plan.parts.filter(p => AVR_UNSUPPORTED.includes(p.pid)).forEach(p => errors.push(`"${p.label}" محتاج بوردة فيها واي فاي (ESP8266 أو ESP32). اختار بوردة من النوع ده، أو شيل القطعة دي.`));
   const pick = list => { const l = (list || []).find(x => !used.has(x)); if (l) used.add(l); return l; };
   const reqs = [];
+  if (plan.proj.boards && !plan.proj.boards.includes(plan.boardKey)) errors.push(`المشروع ده بيشتغل على ${plan.proj.boards.map(k => BOARDS[k].name).join(' أو ')} بس، لأن السوفت بتاعه متجرب عليهم.`);
   plan.parts.forEach(inst => { inst.map = {}; inst.onboard = false; });
   if (b.kincony) onboardParts(plan, errors);
   if (b.kincony && hasSpi) errors.push('قارئ الكروت RC522 محتاج رجول SPI، وبوردات KinCony مفيهاش. اختار الدخول بالكيباد أو بالزرار أو من الموبايل بس، أو استخدم ESP32 DevKit للقارئ.');
@@ -47,8 +50,13 @@ function allocate(plan) {
     if (inst.onboard) return;
     PARTS[inst.pid].pins.forEach(p => { if (!(inst.skip || []).includes(p.n)) reqs.push({ inst, pin: p.n, role: p.role }); });
   });
+  // الرجول الثابتة الأول
+  reqs.forEach(r => {
+    const f = r.inst.fix && r.inst.fix[r.pin];
+    if (f && !isPowerRole(r.role)) { r.inst.map[r.pin] = f; used.add(f); r.fixed = true; }
+  });
   for (const role of ROLE_ORDER) {
-    for (const r of reqs.filter(x => x.role === role)) {
+    for (const r of reqs.filter(x => x.role === role && !x.fixed)) {
       let l = null;
       if (role.startsWith('spi_')) l = U.spi[role.slice(4)];
       else if (role.startsWith('i2c_')) l = U.i2c[role.slice(4)];
@@ -168,7 +176,9 @@ function layout(plan) {
       const cands = geo.pins[c.label];
       const g = cands.filter(p => p.side === it.side).sort((a, d) => Math.abs(by + a.y - py) - Math.abs(by + d.y - py))[0] || cands[0];
       let color, cname;
-      if (c.role === 'v5') [color, cname] = COLORS.v5;
+      const own = it.inst.colors && it.inst.colors[c.pin];
+      if (own) [color, cname] = own;
+      else if (c.role === 'v5') [color, cname] = COLORS.v5;
       else if (c.role === 'v3') [color, cname] = COLORS.v3;
       else if (c.role === 'gnd') [color, cname] = COLORS.gnd;
       else { [color, cname] = COLORS.sig[sigIdx % COLORS.sig.length]; sigIdx++; }
@@ -253,6 +263,7 @@ function makeSteps(plan, L) {
   if (b.kincony) steps.push({ key: null, title: 'الكهربا', lines: ['البوردة بتشتغل على أدابتر 12V DC (1A أو أكتر) على أطراف DC12V و GND.', 'الكابل الـ USB بتحرق بيه السوفت من الكمبيوتر أول مرة بس.'] });
   else if (plan.ans.power === 'usb' || !plan.ans.power) steps.push({ key: null, title: 'الكهربا', lines: ['المشروع هيشتغل من شاحن موبايل 5V 2A بالكابل في منفذ USB البوردة.', esp ? 'نفس الكابل بتحرق بيه السوفت من الكمبيوتر أول مرة.' : 'نفس الكابل بترفع بيه الكود من الكمبيوتر.'] });
   steps.push({ key: null, title: 'خلصت التوصيل', lines: [esp ? 'راجع كل سلك على الجدول. وبعدين روح لتبويب "الكود والتشغيل" واحرق SmartNode وحط الإعدادات.' : 'راجع كل سلك على الجدول. وبعدين روح لتبويب "الكود والتشغيل" وارفع الكود.', 'أول مرة شغّل من الكمبيوتر بالـ USB، ولو كل حاجة تمام ركّب الشاحن.'] });
+  if (plan.proj.extraSteps) steps.splice(Math.max(steps.length - 1, 0), 0, ...plan.proj.extraSteps(plan.ans, plan));
   return steps;
 }
 
@@ -280,6 +291,7 @@ function makeBom(plan) {
   if (plan.parts.some(p => p.pid === 'buzzer_npn' || p.pid === 'hlk') || (esp && plan.parts.some(p => PARTS[p.pid].bomEsp))) extra.push(EXTRAS.shrink);
   extra.push(EXTRAS.box);
   }
+  if (plan.proj.extraBom) extra.push(...plan.proj.extraBom(plan.ans));
   const seen = new Set();
   extra.forEach(x => { if (seen.has(x.name)) return; seen.add(x.name); rows.push({ name: x.name, shop: x.shop, qty: x.qty, extra: true }); });
   return rows;

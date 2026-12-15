@@ -15,6 +15,7 @@ function withDefaults() {
   const a = Object.assign({}, S.ans);
   allQuestions().forEach(q => { if (a[q.id] === undefined) a[q.id] = Array.isArray(q.def) ? q.def.slice() : q.def; });
   a._needBuzzer = !!PROJECTS[S.project].needBuzzer;
+  Object.assign(a, PROJECTS[S.project].fixedAns || {});   // إجابات ثابتة (السوفت الخاص محتاجها كده)
   return a;
 }
 function qlist() {
@@ -22,7 +23,8 @@ function qlist() {
   const a = withDefaults(), b = BOARDS[S.board];
   let pre = { hasRelay: false };
   try { pre.hasRelay = PROJECTS[S.project].build({ board: b, ans: a }).parts.some(p => p.key === 'relays'); } catch (e) {}
-  return allQuestions().filter(q => !q.when || q.when(a, b, pre));
+  const fixed = PROJECTS[S.project].fixedAns || {};
+  return allQuestions().filter(q => !(q.id in fixed) && (!q.when || q.when(a, b, pre)));
 }
 
 function setProgress() {
@@ -46,12 +48,12 @@ const nav = (backOk, nextOk, nextLabel = 'التالي') =>
 function rProject() {
   return `<div class="hero"><h2>عايز تعمل إيه؟ ✨</h2><p>اختار المشروع، وهسألك كام سؤال بسيط، وبعدين أجهزلك كل حاجة.</p>
   <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div></div>
-  <div class="grid">${Object.entries(PROJECTS).map(([k, p]) => `<button class="opt ${S.project === k ? 'sel' : ''}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span><b>${p.name}</b><span class="d">${p.desc}</span></button>`).join('')}</div>
+  <div class="grid">${Object.entries(PROJECTS).filter(([k, p]) => !p.hidden).map(([k, p]) => `<button class="opt ${S.project === k ? 'sel' : ''}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span><b>${p.name}</b><span class="d">${p.desc}</span></button>`).join('')}</div>
   ${nav(false, !!S.project)}`;
 }
 function rBoard() {
   return `<div class="hero"><h2>نوع البوردة؟</h2><p>البوردات متقسمة حسب الشريحة اللي جواها. ولو لسه مشترتش: NodeMCU هي الأرخص وفيها واي فاي، و KinCony لو عايز حاجة جاهزة للوحة الكهربا.</p></div>
-  ${FAMILIES.map(f => `<section class="fambox"><h3>${f.name} <span class="chip">${f.tag}</span><span class="chip b">${f.chipNote}</span></h3><p class="mut" style="margin:6px 0 0">${f.desc}</p>
+  ${FAMILIES.map(f => ({ ...f, boards: f.boards.filter(k => !PROJECTS[S.project].boards || PROJECTS[S.project].boards.includes(k)) })).filter(f => f.boards.length).map(f => `<section class="fambox"><h3>${f.name} <span class="chip">${f.tag}</span><span class="chip b">${f.chipNote}</span></h3><p class="mut" style="margin:6px 0 0">${f.desc}</p>
   <div class="grid">${f.boards.map(k => { const b = BOARDS[k]; return `<button class="opt ${S.board === k ? 'sel' : ''}" onclick="pick('board','${k}')">${boardThumb(k)}<b>${b.name}</b>${b.aka ? `<span class="d" style="display:block">${b.aka}</span>` : ''}<span class="d">${b.desc}</span>${b.kincony ? `<div class="chips"><span>${b.relays.length} ريلاي</span><span>${b.allDins || 0} مدخل</span><span>${b.use.analog.length} أنالوج</span>${b.buzzer != null ? '<span>بازر</span>' : ''}</div>` : ''}</button>`; }).join('')}</div>
   ${(f.info || []).map(i => `<div class="infocard">${i.photo ? `<img src="${i.photo}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span style="font-size:30px">ℹ️</span>'}<div><b style="color:var(--tx)">${i.name}</b><br>${i.text}</div></div>`).join('')}</section>`).join('')}
   ${nav(true, !!S.board)}`;
@@ -95,8 +97,11 @@ function back() {
 
 // ------------------------------------------------------------------ النتيجة
 let R = null;
+// مشروع البوابة بقارئ بعيد ليه وحدتين: الأساسية ووحدة القارئ (D1 mini)
+function hasUnit2() { const p = PROJECTS[S.project]; return !!(p && p.unit2 && p.unit2(withDefaults())); }
 function compute() {
-  const plan = allocate(buildPlan(S.project, S.board, withDefaults()));
+  const u2 = hasUnit2() && S.unit === 'reader' ? PROJECTS[S.project].unit2(withDefaults()) : null;
+  const plan = allocate(buildPlan(u2 ? u2.project : S.project, u2 ? u2.board : S.board, withDefaults()));
   if (plan.errors.length) return { plan, errors: plan.errors };
   const L = layout(plan), cfg = toConfig(plan);
   return { plan, L, steps: makeSteps(plan, L), bom: makeBom(plan), cfg, sketch: plan.board.wifi ? null : genSketch(plan, cfg) };
@@ -113,6 +118,7 @@ function rResult() {
   if (p.tips && !R.errors) h += `<div class="tipbox"><b>💡 نصايح قبل ما تبدأ</b><ul>${p.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
   if (R.errors) return h + R.errors.map(e => `<div class="err">${e}</div>`).join('') + `<div class="nav"><button class="b" onclick="back()">رجوع للأسئلة</button><button class="b p" onclick="S.screen='board';render()">غيّر البوردة</button></div>`;
   const tabs = [['bom', '🛒 المكونات'], ['wire', '🔌 التوصيل'], ['table', '📋 جدول الأسلاك'], ['code', '💻 الكود والتشغيل']];
+  if (hasUnit2()) h += `<div class="units"><button class="${S.unit !== 'reader' ? 'on' : ''}" onclick="S.unit='main';S.step=0;render()">🏠 الوحدة الأساسية<small>${b.name} + الريلاي (جوه)</small></button><button class="${S.unit === 'reader' ? 'on' : ''}" onclick="S.unit='reader';S.step=0;render()">📡 وحدة القارئ<small>D1 mini + القارئ (جنب الباب)</small></button></div>`;
   h += `<div class="tabs">${tabs.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="S.tab='${k}';render()">${l}</button>`).join('')}</div><div id="tab"></div>`;
   h += `<div class="nav"><button class="b" onclick="back()">عدّل الإجابات</button><button class="b p" onclick="S={screen:'project',project:null,board:null,ans:{},qi:0,tab:'bom',step:0};render()">مشروع جديد</button></div>`;
   return h;
@@ -192,6 +198,7 @@ function rTable() {
 
 function rCode() {
   const b = R.plan.board;
+  if (R.plan.proj.firmware) return rFirmwareCode(R.plan);
   if (b.wifi) {
     const json = JSON.stringify(R.cfg, null, 2);
     return `<div class="card"><h3 style="margin-top:0">الكود: SmartNode (واحد لكل المشاريع)</h3>
@@ -314,3 +321,16 @@ window.SN = { open(project, board) { S.project = project; S.board = board; S.ans
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 render();
+
+// ------------------------------------------------------------------ مشاريع بسوفت خاص (البوابة)
+function rFirmwareCode(plan) {
+  const base = flashUrl().replace(/[^/]*$/, '');
+  const fw = plan.proj.firmware(plan.ans);
+  const btn = (m, label) => `<esp-web-install-button manifest="${base}${m}"><button slot="activate" class="b p" style="flex:none">${label}</button></esp-web-install-button>`;
+  return `<div class="card"><h3 style="margin-top:0">${fw.title}</h3><p>${fw.intro}</p>
+  <div class="flashrow">${btn(fw.manifest, '⚡ احرق السوفت على البوردة')}</div>
+  <p class="mut">وصّل البوردة بالكمبيوتر بكابل USB داتا، وافتح الصفحة دي من Chrome أو Edge. الحرق بياخد حوالي دقيقة.</p>
+  <ol>${fw.steps.map(x => `<li style="margin:6px 0">${x}</li>`).join('')}</ol>
+  ${fw.note ? `<div class="help">${fw.note}</div>` : ''}
+  <p class="mut">الكود كامل على GitHub: <a href="https://github.com/Raptark/SmartNode/tree/main/${fw.src}" target="_blank">${fw.src}</a> (بيتفتح في PlatformIO أو Arduino IDE).</p></div>`;
+}
