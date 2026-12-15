@@ -68,12 +68,12 @@ void main() {
   } else {
     final pkg = RegExp(r'package\s+([\w.]+)').firstMatch(act.readAsStringSync())!.group(1)!;
     for (final n in ['MainActivity', 'DoorKey', 'DoorHceService']) {
-      final src = File('tool/android/$n.kt').readAsStringSync().replaceFirst('__PKG__', pkg);
+      final src = File('tool/android_src/$n.kt').readAsStringSync().replaceFirst('__PKG__', pkg);
       File('${act.parent.path}/$n.kt').writeAsStringSync(src);
     }
     Directory('${main.path}/res/xml').createSync(recursive: true);
-    File('tool/android/apduservice.xml').copySync('${main.path}/res/xml/apduservice.xml');
-    File('tool/android/hce_strings.xml').copySync('${main.path}/res/values/hce_strings.xml');
+    File('tool/android_src/apduservice.xml').copySync('${main.path}/res/xml/apduservice.xml');
+    File('tool/android_src/hce_strings.xml').copySync('${main.path}/res/values/hce_strings.xml');
     print('✔ مفتاح البوابة NFC ($pkg)');
   }
 

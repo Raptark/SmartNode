@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- requireDeviceUnlock="true": لازم قفل الموبايل يكون مفتوح عشان يفتح الباب. خليها false لو عايزه يشتغل والشاشة منورة بس -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/hce_desc"
+    android:requireDeviceUnlock="true">
+    <aid-group android:category="other" android:description="@string/hce_desc">
+        <aid-filter android:name="F0444F4F524B54" />
+    </aid-group>
+</host-apdu-service>
