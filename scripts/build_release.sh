@@ -29,4 +29,11 @@ cp .pio/build/esp01/firmware.bin "$OUT/smartnode-esp01.bin"
 cp "$B32/firmware.bin" "$OUT/ota-esp32.bin"
 cp .pio/build/esp8266/firmware.bin "$OUT/ota-esp8266.bin"
 
+# البوابة (DoorKit): البوردة الأساسية بنسختين + القارئ البعيد
+pio run -d gate -e gate -e gate_cable
+pio run -d gate_reader -e reader
+cp gate/.pio/build/gate/firmware.bin "$OUT/gate.bin"
+cp gate/.pio/build/gate_cable/firmware.bin "$OUT/gate-cable.bin"
+cp gate_reader/.pio/build/reader/firmware.bin "$OUT/gate-reader.bin"
+
 echo "Done. ارفع فولدر web/ على GitHub Pages: الابلكيشن على الرابط الرئيسي وصفحة الحرق على /flash"
