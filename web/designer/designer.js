@@ -44,14 +44,16 @@ const nav = (backOk, nextOk, nextLabel = 'التالي') =>
   `<div class="nav">${backOk ? '<button class="b" onclick="back()">رجوع</button>' : ''}<button class="b p" onclick="next()" ${nextOk ? '' : 'disabled'}>${nextLabel}</button></div>`;
 
 function rProject() {
-  return `<h2>عايز تعمل إيه؟</h2><p class="mut">اختار المشروع، وأنا هسألك كام سؤال بسيط، وبعدين أجهزلك كل حاجة: قايمة الشرا، والتوصيل خطوة بخطوة، والكود.</p>
+  return `<div class="hero"><h2>عايز تعمل إيه؟ ✨</h2><p>اختار المشروع، وهسألك كام سؤال بسيط، وبعدين أجهزلك كل حاجة.</p>
+  <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div></div>
   <div class="grid">${Object.entries(PROJECTS).map(([k, p]) => `<button class="opt ${S.project === k ? 'sel' : ''}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span><b>${p.name}</b><span class="d">${p.desc}</span></button>`).join('')}</div>
   ${nav(false, !!S.project)}`;
 }
 function rBoard() {
-  return `<h2>نوع البوردة؟</h2><p class="mut">البوردات متقسمة حسب نوع الشريحة اللي جواها. ولو لسه مشترتش، أي بوردة ESP8266 هي الأرخص وفيها واي فاي.</p>
-  ${FAMILIES.map(f => `<h3 style="margin:18px 0 0">${f.name} <span class="mut" style="font-weight:400">· ${f.tag}</span></h3><p class="mut" style="margin:2px 0 0">${f.desc}</p>
-  <div class="grid">${f.boards.map(k => { const b = BOARDS[k]; return `<button class="opt ${S.board === k ? 'sel' : ''}" onclick="pick('board','${k}')">${boardThumb(k)}<span class="fam">${f.name}</span><b>${b.name}</b>${b.aka ? `<span class="d" style="display:block">${b.aka}</span>` : ''}<span class="d">${b.desc}</span></button>`; }).join('')}</div>`).join('')}
+  return `<div class="hero"><h2>نوع البوردة؟</h2><p>البوردات متقسمة حسب الشريحة اللي جواها. ولو لسه مشترتش: NodeMCU هي الأرخص وفيها واي فاي، و KinCony لو عايز حاجة جاهزة للوحة الكهربا.</p></div>
+  ${FAMILIES.map(f => `<section class="fambox"><h3>${f.name} <span class="chip">${f.tag}</span><span class="chip b">${f.chipNote}</span></h3><p class="mut" style="margin:6px 0 0">${f.desc}</p>
+  <div class="grid">${f.boards.map(k => { const b = BOARDS[k]; return `<button class="opt ${S.board === k ? 'sel' : ''}" onclick="pick('board','${k}')">${boardThumb(k)}<b>${b.name}</b>${b.aka ? `<span class="d" style="display:block">${b.aka}</span>` : ''}<span class="d">${b.desc}</span>${b.kincony ? `<div class="chips"><span>${b.relays.length} ريلاي</span><span>${b.allDins || 0} مدخل</span><span>${b.use.analog.length} أنالوج</span>${b.buzzer != null ? '<span>بازر</span>' : ''}</div>` : ''}</button>`; }).join('')}</div>
+  ${(f.info || []).map(i => `<div class="infocard">${i.photo ? `<img src="${i.photo}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span style="font-size:30px">ℹ️</span>'}<div><b style="color:var(--tx)">${i.name}</b><br>${i.text}</div></div>`).join('')}</section>`).join('')}
   ${nav(true, !!S.board)}`;
 }
 function rQuestion() {
@@ -108,6 +110,7 @@ function rResult() {
     return `<span>${q.q.replace('؟', '')}: <b>${lab}</b></span>`;
   }).join('');
   let h = `<h2>${p.icon} ${p.name}</h2><div class="mut">على ${b.name} · ${familyOf(S.board).name}</div><details style="margin-top:6px"><summary class="mut">إجاباتك (${qlist().length})</summary><div class="chips">${chips}</div></details>`;
+  if (p.tips && !R.errors) h += `<div class="tipbox"><b>💡 نصايح قبل ما تبدأ</b><ul>${p.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
   if (R.errors) return h + R.errors.map(e => `<div class="err">${e}</div>`).join('') + `<div class="nav"><button class="b" onclick="back()">رجوع للأسئلة</button><button class="b p" onclick="S.screen='board';render()">غيّر البوردة</button></div>`;
   const tabs = [['bom', '🛒 المكونات'], ['wire', '🔌 التوصيل'], ['table', '📋 جدول الأسلاك'], ['code', '💻 الكود والتشغيل']];
   h += `<div class="tabs">${tabs.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="S.tab='${k}';render()">${l}</button>`).join('')}</div><div id="tab"></div>`;
@@ -125,8 +128,8 @@ function afterResult() {
 
 function rBom() {
   const main = R.bom.filter(x => !x.extra), extra = R.bom.filter(x => x.extra);
-  return `<p class="mut">اعرض الشاشة دي على البياع، أو انسخله الاسم الإنجليزي. الصور رسومات توضيحية، ولو حطيت صورة حقيقية في فولدر <code>photos</code> بالاسم اللي تحت كل قطعة، هتظهر مكان الرسمة.</p>
-  <div class="bom">${main.map(x => `<div class="item"><div class="ph">${x.art()}<img src="photos/${x.photo}.jpg" alt="" onerror="this.remove()"><span class="fn">photos/${x.photo}.jpg</span></div>
+  return `<p class="mut">اعرض الشاشة دي على البياع، أو انسخله الاسم الإنجليزي. صورة البوردة حقيقية، وجنب كل قطعة زرار "📷 صور حقيقية" بيوريك شكلها في المحلات.</p>
+  <div class="bom">${main.map(x => `<div class="item"><div class="ph">${x.art()}${x.photo && !BOARDS[x.photo] ? `<img src="photos/${x.photo}.jpg" alt="" onerror="this.remove()">` : ''}</div>
     <div class="in"><span class="qty">× ${x.qty}</span><b>${esc(x.name)}</b><div class="shopname">${esc(x.shop)}</div><p class="mut" style="margin:8px 0 0">${x.desc}</p>
     <div class="links">${imgLinks(x.shop)}</div></div></div>`).join('')}</div>
   <h3>وكمان</h3><div class="extras">${extra.map(x => `<div><span>${esc(x.name)}<div class="shopname" style="display:inline-block;margin:4px 0 0">${esc(x.shop)}</div><div class="links">${imgLinks(x.shop)}</div></span><b>${esc(x.qty)}</b></div>`).join('')}</div>`;

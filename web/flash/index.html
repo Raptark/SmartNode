@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SmartNode - حرق البوردة من المتصفح</title>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0f1419;color:#e6edf3}
+body{margin:0;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;color:#eef4fb;min-height:100vh;background:radial-gradient(800px 500px at 110% -10%,rgba(11,95,217,.38),transparent 60%),radial-gradient(700px 520px at -15% 35%,rgba(22,192,98,.24),transparent 60%),radial-gradient(700px 600px at 50% 130%,rgba(242,104,60,.18),transparent 60%),#07111f;background-attachment:fixed}
 main{max-width:640px;margin:auto;padding:32px 20px}
 h1{font-size:26px;margin:0 0 8px}p,li{color:#b5c0cb;line-height:1.7}
-.box{background:#1a212b;border:1px solid #2a3441;border-radius:14px;padding:20px;margin:20px 0}
-esp-web-install-button button{font:inherit;font-size:17px;padding:12px 22px;border-radius:10px;border:0;background:#2f9e6f;color:#fff;cursor:pointer}
-code{background:#0b0f14;padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
+.box{background:rgba(255,255,255,.06);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.11);border-radius:24px;padding:20px;margin:20px 0;box-shadow:0 12px 34px rgba(0,0,0,.22)}
+h1{display:flex;align-items:center;gap:12px;font-weight:800}h1 .logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#16c062,#0b5fd9);box-shadow:0 6px 18px rgba(22,192,98,.35);font-size:22px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.kinds div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;font-size:14px}.kinds b{display:block}
+esp-web-install-button button{font:inherit;font-weight:800;font-size:17px;padding:13px 24px;border-radius:14px;border:0;background:linear-gradient(135deg,#16c062,#12a7a0 55%,#0b5fd9);box-shadow:0 8px 22px rgba(22,192,98,.3);color:#fff;cursor:pointer}
+code{background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed}
 </style>
 </head>
 <body>
 <main>
-<h1>SmartNode</h1>
+<h1><span class="logo">⚡</span>حرق SmartNode</h1>
 <p>حرق السوفت على ESP32 أو ESP8266 من غير ما تنزّل أي برنامج. <a href="../" style="color:#2f9e6f">رجوع للابلكيشن</a></p>
 
 <div class="box">
@@ -34,7 +37,13 @@ code{background:#0b0f14;padding:2px 6px;border-radius:6px;direction:ltr;unicode-
 <esp-web-install-button manifest="manifest-esp01.json">
   <button slot="activate" style="background:#334155">احرق نسخة ESP-01</button>
 </esp-web-install-button>
-<p style="font-size:14px">Wemos D1 R2 (بوردة أردوينو 8266) و NodeMCU و D1 mini و ESP32 كلهم بيتحرقوا من الزرار الأول.</p>
+<p style="font-size:14px;margin-bottom:4px">الزرار الأول بيحرق كل دول، والنوع بيتعرف لوحده:</p>
+<div class="kinds">
+<div><b>📶 ESP8266</b>NodeMCU · D1 mini · أردوينو 8266 (D1 R2)</div>
+<div><b>📶 ESP32</b>DevKit 30 رجل · DevKitC 38 رجل</div>
+<div><b>🏭 KinCony</b>KC868-A2 · A4 · A4S · A6 · A8 · A8S · A16 · A16S · A32 · E16S</div>
+</div>
+<p style="font-size:13px">بوردات KinCony: اضغط زرار <b>DL</b> وإنت بتوصل الكابل لو الحرق ماابتداش.</p>
 </div>
 
 <div class="box">

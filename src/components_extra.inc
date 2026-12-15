@@ -226,7 +226,7 @@ class FlowComp : public NumericSensor {
   static void IRAM_ATTR isr(void* arg) { static_cast<FlowComp*>(arg)->pulses++; }
 public:
   FlowComp(JsonObjectConst o) : NumericSensor(o, 2000) { pin = o["pin"] | -1; k = o["factor"] | 7.5f; }
-  void begin() override { if (pin < 0) return; pinMode(pin, INPUT_PULLUP); attachInterruptArg(digitalPinToInterrupt(pin), isr, this, FALLING); lastT = millis(); }
+  void begin() override { if (pin < 0) return; ioMode(pin, INPUT_PULLUP); attachInterruptArg(digitalPinToInterrupt(pin), isr, this, FALLING); lastT = millis(); }
   void loop() override {
     if (pin < 0 || !due()) return;
     uint32_t p = pulses, dp = p - lastPulses, dt = millis() - lastT; lastPulses = p; lastT = millis();

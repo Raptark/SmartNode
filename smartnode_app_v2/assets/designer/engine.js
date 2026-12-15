@@ -18,14 +18,14 @@ function buildPlan(projectKey, boardKey, ans) {
   const ctx = { board, ans };
   const out = proj.build(ctx);
   const parts = out.parts.slice();
-  const esp = board.wifi;
+  const esp = board.wifi && !board.kincony; // KinCony: الريسيت والكهربا على البوردة نفسها
   // زرار الريسيت
   if (esp && ans.reset === 'yes') parts.push({ pid: 'reset_btn', key: 'reset1', label: 'زرار الريسيت', comps: () => [] });
   // مكثف لو في ريلاي أو بازر على ESP
   if (esp && parts.some(p => /relay|ssr|buzzer|servo|ws2812/.test(p.pid))) parts.push({ pid: 'cap', key: 'cap1', label: 'المكثف', comps: () => [] });
   // مصدر الكهربا
-  if (ans.power === 'adapter') parts.push({ pid: 'adapter', key: 'psu', label: 'الأدابتر', comps: () => [] });
-  if (ans.power === 'hlk') parts.push({ pid: 'hlk', key: 'psu', label: 'الباور', comps: () => [] });
+  if (!board.kincony && ans.power === 'adapter') parts.push({ pid: 'adapter', key: 'psu', label: 'الأدابتر', comps: () => [] });
+  if (!board.kincony && ans.power === 'hlk') parts.push({ pid: 'hlk', key: 'psu', label: 'الباور', comps: () => [] });
   return { board, boardKey, proj, projectKey, ans, parts, rules: out.rules };
 }
 
@@ -40,8 +40,11 @@ function allocate(plan) {
   if (!b.wifi) plan.parts.filter(p => AVR_UNSUPPORTED.includes(p.pid)).forEach(p => errors.push(`"${p.label}" محتاج بوردة فيها واي فاي (ESP8266 أو ESP32). اختار بوردة من النوع ده، أو شيل القطعة دي.`));
   const pick = list => { const l = (list || []).find(x => !used.has(x)); if (l) used.add(l); return l; };
   const reqs = [];
+  plan.parts.forEach(inst => { inst.map = {}; inst.onboard = false; });
+  if (b.kincony) onboardParts(plan, errors);
+  if (b.kincony && hasSpi) errors.push('قارئ الكروت RC522 محتاج رجول SPI، وبوردات KinCony مفيهاش. اختار الدخول بالكيباد أو بالزرار أو من الموبايل بس، أو استخدم ESP32 DevKit للقارئ.');
   plan.parts.forEach(inst => {
-    inst.map = {};
+    if (inst.onboard) return;
     PARTS[inst.pid].pins.forEach(p => { if (!(inst.skip || []).includes(p.n)) reqs.push({ inst, pin: p.n, role: p.role }); });
   });
   for (const role of ROLE_ORDER) {
@@ -53,8 +56,8 @@ function allocate(plan) {
       else if (role === 'reset') l = U.reset && !used.has(U.reset) ? (used.add(U.reset), U.reset) : pick(U.in);
       else if (role === 'analog') { l = pick(U.analog); if (!l) errors.push(`البوردة ${b.short} مفيهاش مدخل أنالوج فاضي لـ "${r.inst.label}". فيها ${U.analog.length} بس. اختار ESP32 أو قلّل الحساسات الأنالوج.`); }
       else if (role === 'out') { l = pick(U.out) || pick(U.in.filter(x => !/^A[67]$/.test(x))); }
-      else if (role === 'in') { l = pick(U.in) || pick(U.out); }
-      if (!l && role !== 'analog') errors.push(`مفيش رجول فاضية كفاية في ${b.short} لـ "${r.inst.label}". ${b.chip === 'esp32' ? 'قلّل المكونات، أو قسّم المشروع على بوردتين.' : 'اختار بوردة أكبر (ESP32) أو قلّل المكونات.'}`);
+      else if (role === 'in') { l = (b.kincony && CONTACTS.includes(r.inst.pid) && pick(U.din)) || pick(U.in) || pick(U.out); }
+      if (!l && role !== 'analog' && !(b.kincony && role.startsWith('spi_'))) errors.push(`مفيش رجول فاضية كفاية في ${b.short} لـ "${r.inst.label}". ${b.chip === 'esp32' ? 'قلّل المكونات، أو قسّم المشروع على بوردتين.' : 'اختار بوردة أكبر (ESP32) أو قلّل المكونات.'}`);
       r.inst.map[r.pin] = l;
     }
   }
@@ -71,15 +74,53 @@ function allocate(plan) {
 
 const pinToken = (b, label) => b.gpio[label];
 
+// ------------------------------------------------------------------ KinCony: اللي موجود على البوردة نفسها
+// الريلايهات والبازر وريموت IR مركبين على البوردة، فمش محتاجين توصيل ولا شرا
+const CONTACTS = ['button', 'exit_btn', 'wall_switch', 'reed'];
+function onboardParts(plan, errors) {
+  const b = plan.board;
+  let ri = 0;
+  plan.parts.forEach(inst => {
+    const P = PARTS[inst.pid];
+    const sig = P.pins.filter(p => !isPowerRole(p.role) && !(inst.skip || []).includes(p.n));
+    if (/^(relay[124]|ssr1)$/.test(inst.pid)) {
+      inst.onboard = true;
+      sig.forEach(p => {
+        const r = b.relays[ri++];
+        if (r) inst.map[p.n] = r[0];
+        else errors.push(`البوردة ${b.short} فيها ${b.relays.length} ريلاي بس، والمشروع محتاج أكتر. اختار بوردة KinCony أكبر.`);
+      });
+    } else if (/^buzzer_/.test(inst.pid) && b.buzzer != null) {
+      inst.onboard = true;
+      b.gpio.BUZ = b.buzzer;
+      sig.forEach(p => inst.map[p.n] = 'BUZ');
+    } else if (b.onboard && b.onboard[inst.pid] != null) {
+      inst.onboard = true;
+      const lab = inst.pid.toUpperCase();
+      b.gpio[lab] = b.onboard[inst.pid];
+      sig.forEach(p => inst.map[p.n] = lab);
+    }
+  });
+}
+
 // ------------------------------------------------------------------ مكونات SmartNode + الأوامر
 function toConfig(plan) {
   const b = plan.board, comps = [];
-  plan.parts.forEach(inst => comps.push(...inst.comps(n => pinToken(b, inst.map[n]))));
-  const rules = plan.rules.map(([when, event, d, cmd]) => ({ when, event, do: d, cmd }));
+  plan.parts.forEach(inst => {
+    const list = inst.comps(n => pinToken(b, inst.map[n]));
+    if (b.kincony && inst.onboard) list.forEach(c => {
+      delete c.open_drain;
+      if (c.type === 'relay') { if (b.relayInv) c.inverted = true; else delete c.inverted; }
+      if (c.type === 'buzzer') delete c.inverted;
+    });
+    comps.push(...list);
+  });
+  const rules = plan.rules.map(([when, event, d, cmd, delay]) => Object.assign({ when, event, do: d, cmd }, delay ? { delay } : {}));
   const cfg = { components: comps, rules };
   if (b.wifi) {
     const rb = plan.parts.find(p => p.pid === 'reset_btn');
     cfg.system = { reset_pin: rb ? pinToken(b, rb.map['1']) : 0 };
+    if (b.kincony && b.sys) Object.assign(cfg.system, JSON.parse(JSON.stringify(b.sys)));
   }
   return cfg;
 }
@@ -88,7 +129,7 @@ function toConfig(plan) {
 function layout(plan) {
   const b = plan.board, geo = boardGeometry(b), W = 1320;
   const bx = Math.round((W - geo.w) / 2), by = 90;
-  const items = plan.parts.map(inst => {
+  const items = plan.parts.filter(inst => !inst.onboard).map(inst => {
     const P = PARTS[inst.pid];
     const conns = P.pins.filter(p => inst.map[p.n]).map(p => ({ pin: p.n, role: (plan.reqs.find(r => r.inst === inst && r.pin === p.n) || {}).netRole || p.role, label: inst.map[p.n] }));
     const sig = conns.filter(c => !isPowerRole(c.role) && !['v5', 'v3', 'gnd'].includes(c.role));
@@ -192,7 +233,14 @@ function makeSteps(plan, L) {
   const b = plan.board, esp = b.wifi, steps = [];
   const usbPos = plan.boardKey === 'nano' || plan.boardKey === 'uno' ? 'لفوق' : 'لتحت';
   steps.push({ key: null, title: 'جهّز البوردة', lines: [`حط البوردة ${b.name} قدامك، وخلي منفذ الـ USB ${usbPos} زي الرسمة. كل رجل مكتوب جنبها اسمها، والاسم مطبوع على البوردة نفسها كمان.`, 'متوصّلش البوردة بالكهربا ولا بالكمبيوتر غير لما تخلص كل الأسلاك.'] });
-  const order = plan.parts.filter(p => p.key !== 'psu' && p.pid !== 'cap').concat(plan.parts.filter(p => p.pid === 'cap'), plan.parts.filter(p => p.key === 'psu'));
+  const ob = plan.parts.filter(p => p.onboard);
+  if (ob.length) steps.push({ key: null, title: 'اللي جوه البوردة', lines: ob.map(inst => {
+    const labs = Object.values(inst.map).join(' و ');
+    if (/^(relay|ssr)/.test(inst.pid)) return `<b>${inst.label}</b>: على ريلاي <code>${labs}</code> اللي على البوردة. الحمل بيتوصل على طرفي COM و NO بتوعه.`;
+    if (/^buzzer/.test(inst.pid)) return `<b>${inst.label}</b>: البازر اللي على البوردة، مش محتاج توصيل.`;
+    return `<b>${inst.label}</b>: موجود على البوردة، مش محتاج توصيل.`;
+  }), notes: ['افصل الكهربا قبل ما توصل أي حمل 220 على الريلايهات.'] });
+  const order = plan.parts.filter(p => !p.onboard && p.key !== 'psu' && p.pid !== 'cap').concat(plan.parts.filter(p => p.pid === 'cap'), plan.parts.filter(p => p.key === 'psu'));
   order.forEach(inst => {
     const P = PARTS[inst.pid], ws = L.wires.filter(w => w.it.inst === inst);
     const lines = ws.map(w => `<b style="color:${w.color === '#1b1b1b' ? 'inherit' : w.color}">سلك ${w.cname}</b>: من <code>${w.c.pin}</code> في ${inst.label} ← لـ <code>${w.c.label}</code> في البوردة`);
@@ -202,7 +250,8 @@ function makeSteps(plan, L) {
     ws.forEach(w => { const n = b.notes[w.c.label]; if (n && !notes.includes(n)) notes.push(n); });
     steps.push({ key: inst.key, title: `وصّل ${inst.label}`, part: P.name, lines, notes });
   });
-  if (plan.ans.power === 'usb' || !plan.ans.power) steps.push({ key: null, title: 'الكهربا', lines: ['المشروع هيشتغل من شاحن موبايل 5V 2A بالكابل في منفذ USB البوردة.', esp ? 'نفس الكابل بتحرق بيه السوفت من الكمبيوتر أول مرة.' : 'نفس الكابل بترفع بيه الكود من الكمبيوتر.'] });
+  if (b.kincony) steps.push({ key: null, title: 'الكهربا', lines: ['البوردة بتشتغل على أدابتر 12V DC (1A أو أكتر) على أطراف DC12V و GND.', 'الكابل الـ USB بتحرق بيه السوفت من الكمبيوتر أول مرة بس.'] });
+  else if (plan.ans.power === 'usb' || !plan.ans.power) steps.push({ key: null, title: 'الكهربا', lines: ['المشروع هيشتغل من شاحن موبايل 5V 2A بالكابل في منفذ USB البوردة.', esp ? 'نفس الكابل بتحرق بيه السوفت من الكمبيوتر أول مرة.' : 'نفس الكابل بترفع بيه الكود من الكمبيوتر.'] });
   steps.push({ key: null, title: 'خلصت التوصيل', lines: [esp ? 'راجع كل سلك على الجدول. وبعدين روح لتبويب "الكود والتشغيل" واحرق SmartNode وحط الإعدادات.' : 'راجع كل سلك على الجدول. وبعدين روح لتبويب "الكود والتشغيل" وارفع الكود.', 'أول مرة شغّل من الكمبيوتر بالـ USB، ولو كل حاجة تمام ركّب الشاحن.'] });
   return steps;
 }
@@ -212,19 +261,25 @@ function makeBom(plan) {
   const b = plan.board, esp = b.wifi, rows = [];
   rows.push({ photo: plan.boardKey, name: b.name, shop: b.shop, desc: b.desc, qty: 1, art: () => boardThumb(plan.boardKey) });
   const counts = {};
-  plan.parts.forEach(p => counts[p.pid] = (counts[p.pid] || 0) + 1);
+  plan.parts.filter(p => !p.onboard).forEach(p => counts[p.pid] = (counts[p.pid] || 0) + 1);
   for (const [pid, n] of Object.entries(counts)) {
     const P = PARTS[pid];
     rows.push({ photo: P.photo, name: P.name, shop: P.shop, desc: P.desc, qty: n, art: () => `<svg viewBox="-6 -6 ${P.w + 12} ${P.h + 12}" class="thumb">${SVG_DEFS}${P.art(P.w, P.h)}</svg>` });
   }
   const extra = [];
   plan.parts.forEach(p => { const P = PARTS[p.pid]; (P.bom || []).forEach(x => extra.push(x)); if (esp) (P.bomEsp || []).forEach(x => extra.push(x)); });
+  if (b.kincony) {
+    if (Object.keys(counts).length) extra.push(Object.assign({}, EXTRAS.wires, { name: 'سلك 0.5 مم للأطراف (حساسات ومداخل)', shop: '0.5mm² wire / 22AWG' }));
+    extra.push({ name: 'أدابتر 12V DC 1A أو أكتر', shop: '12V 1A DC power adapter', qty: 1 });
+    extra.push(Object.assign({}, EXTRAS.usb, { name: 'كابل USB للبوردة (للحرق أول مرة)' }));
+  } else {
   extra.push(EXTRAS.wires);
   extra.push(plan.ans.power === 'usb' || !plan.ans.power ? EXTRAS.usb : Object.assign({}, EXTRAS.usb, { name: 'كابل USB للبوردة (للحرق والبرمجة)' }));
   const pw = plan.reqs.filter(r => r.netRole === 'v5' || r.netRole === 'gnd').length;
   if (pw > 5) extra.push(EXTRAS.wago);
   if (plan.parts.some(p => p.pid === 'buzzer_npn' || p.pid === 'hlk') || (esp && plan.parts.some(p => PARTS[p.pid].bomEsp))) extra.push(EXTRAS.shrink);
   extra.push(EXTRAS.box);
+  }
   const seen = new Set();
   extra.forEach(x => { if (seen.has(x.name)) return; seen.add(x.name); rows.push({ name: x.name, shop: x.shop, qty: x.qty, extra: true }); });
   return rows;
@@ -233,7 +288,7 @@ function makeBom(plan) {
 // ------------------------------------------------------------------ كود أردوينو (Uno / Nano)
 function genSketch(plan, cfg) {
   const b = plan.board, comps = cfg.components, rules = cfg.rules;
-  const kind = t => ({ relay: 'relay', light: 'relay', button: 'button', switch: 'switch', pir: 'pir', motion: 'pir', door: 'binary', reed: 'binary', water: 'binary', binary: 'binary', gas: 'analog', ldr: 'analog', analog: 'analog', dht22: 'dht', dht11: 'dht', dht: 'dht', ultrasonic: 'ultrasonic', buzzer: 'buzzer', rfid: 'rfid', keypad: 'keypad', servo: 'servo', ws2812: 'ws2812' }[t]);
+  const kind = t => ({ relay: 'relay', light: 'relay', button: 'button', switch: 'switch', pir: 'pir', motion: 'pir', door: 'binary', reed: 'binary', water: 'binary', binary: 'binary', gas: 'analog', ldr: 'analog', soil: 'analog', rain: 'analog', analog: 'analog', dht22: 'dht', dht11: 'dht', dht: 'dht', ultrasonic: 'ultrasonic', buzzer: 'buzzer', rfid: 'rfid', keypad: 'keypad', servo: 'servo', ws2812: 'ws2812' }[t]);
   const inc = [], glob = [], setup = [], loop = [], act = [];
   const has = k => comps.some(c => kind(c.type) === k);
   const num = v => (v === undefined || v === null) ? null : Number(v);
@@ -254,6 +309,7 @@ function genSketch(plan, cfg) {
         `void set_${id}(bool v) {`, `  if (v == st_${id}) { if (v) t_${id} = millis(); return; }`, `  st_${id} = v; if (v) t_${id} = millis();`,
         `  digitalWrite(PIN_${id}, v ? ${on} : ${off});`, `  onEvent("${id}", v ? "ON" : "OFF");`, '}');
       setup.push(`digitalWrite(PIN_${id}, ${off}); pinMode(PIN_${id}, OUTPUT);`);
+      if (c.default_on) setup.push(`set_${id}(true);   // شغال من أول ما البوردة تشتغل`);
       if (c.pulse_ms) loop.push(`if (st_${id} && millis() - t_${id} >= ${c.pulse_ms}UL) set_${id}(false);   // يقفل لوحده`);
       act.push(`if (!strcmp(id, "${id}")) { if (!strcmp(cmd, "ON")) set_${id}(true); else if (!strcmp(cmd, "OFF")) set_${id}(false); else if (!strcmp(cmd, "TOGGLE")) set_${id}(!st_${id}); return; }`);
     } else if (K === 'button') {

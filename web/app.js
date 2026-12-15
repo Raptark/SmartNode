@@ -352,7 +352,48 @@ function renderSettings() {
     <li>في الإعدادات اختار شبكة البيت، واكتب بيانات MQTT دي:<br>
       السيرفر: <code>${esc(host || '...')}</code> · البورت: <code>${tls ? '8883' : '1883'}</code> · TLS: <b>${tls ? 'أيوه' : 'لأ'}</b><br>
       نفس الـ User والباسورد · Prefix: <code>${esc(s.prefix || 'smarthome')}</code></li>
-    <li>احفظ، والجهاز هيظهر هنا لوحده.</li></ol>`;
+    <li>احفظ، والجهاز هيظهر هنا لوحده.</li></ol>
+    <h3 style="margin-top:18px">شارك البيت مع أهلك</h3>
+    <p style="color:var(--mut);font-size:13px">اعرض الكود ده: يتمسح من أبلكيشن الأندرويد (الإعدادات ← امسح كود)، أو بكاميرا أي موبايل فيفتح الأبلكيشن ده متظبط. ⚠️ الكود فيه باسورد السيرفر.</p>
+    <button class="b" onclick="showHomeQR()" ${host ? '' : 'disabled'}>📱 اعرض كود البيت</button>
+    <div id="homeqr" style="margin-top:10px"></div>`;
+}
+// ---------------------------------------------------------------- كود البيت (QR)
+const b64u = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return decodeURIComponent(escape(atob(t))); };
+function homeLink() {
+  let host = '', tls = true;
+  try { const u = new URL(S.url); host = u.hostname; tls = u.protocol === 'wss:'; } catch (e) {}
+  const j = { v: 1, h: host, p: tls ? 8883 : 1883, t: tls ? 1 : 0, u: S.user || '', k: S.pass || '', x: S.prefix || 'smarthome' };
+  return location.origin + location.pathname.replace(/index\.html$/, '') + '#sn=' + b64u(JSON.stringify(j));
+}
+function loadScript(src) {
+  return new Promise((ok, bad) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = bad; document.head.appendChild(e); });
+}
+async function showHomeQR() {
+  const box = $('homeqr'), link = homeLink();
+  try {
+    if (!window.qrcode) await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');
+    const q = qrcode(0, 'M'); q.addData(link); q.make();
+    box.innerHTML = `<div style="background:#fff;display:inline-block;padding:10px;border-radius:10px">${q.createSvgTag({ cellSize: 4, margin: 2 })}</div>`;
+  } catch (e) { box.innerHTML = '<p>مقدرتش أعمل الـ QR (محتاج نت). ابعت اللينك ده بدله:</p>'; }
+  box.innerHTML += `<p><button class="b" onclick="navigator.share ? navigator.share({title:'كود البيت', url: homeLink()}).catch(()=>{}) : navigator.clipboard.writeText(homeLink()).then(()=>toast('اتنسخ'))">ابعته كرسالة</button></p>`;
+}
+function importFromHash() {
+  const m = location.hash.match(/[#&]sn=([\w-]+)/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const j = JSON.parse(unb64u(m[1]));
+    if (!j.h) return;
+    // HiveMQ Cloud وأغلب السيرفرات: الويب بيتصل بـ wss على 8884/mqtt
+    const url = (j.t === 0 ? 'ws://' : 'wss://') + j.h + (j.t === 0 ? ':8083/mqtt' : ':8884/mqtt');
+    if (S && S.url && !confirm('تغيّر بيانات السيرفر الحالية ببيانات البيت ده؟\n' + j.h)) return;
+    S = { url, user: j.u || '', pass: j.k || '', prefix: j.x || 'smarthome' };
+    LS.set('sn_settings', S);
+    for (const k in devices) delete devices[k];
+    toast('البيت اتضاف. الأجهزة هتظهر في ثواني');
+  } catch (e) { alert('الكود ده مش من أبلكيشن SmartNode'); }
 }
 function saveSettings() {
   const url = $('s_url').value.trim();
@@ -389,5 +430,6 @@ function toast(msg, alarm) {
 // ------------------------------------------------------------------ تشغيل
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (NATIVE && $('installcard')) $('installcard').hidden = true;
+importFromHash();
 go('home');
 connect();

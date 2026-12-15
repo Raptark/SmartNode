@@ -64,7 +64,7 @@ const PARTS = {
   },
   relay4: {
     name: 'موديول ريلاي 4 قنوات 5V', shop: '4 Channel Relay Module 5V', photo: 'relay4',
-    desc: '4 ريلايهات في موديول واحد، يعني تتحكم في 4 حاجات منفصلين. ده نفس الموديول اللي في كنترولر Sabry Garage.',
+    desc: '4 ريلايهات في موديول واحد، يعني تتحكم في 4 حاجات منفصلين. ده نفس الموديول اللي في كنترولر S.Garage.',
     w: 300, h: 210, art: relayModule(4),
     pins: [{ n: 'IN1', role: 'out' }, { n: 'IN2', role: 'out' }, { n: 'IN3', role: 'out' }, { n: 'IN4', role: 'out' }, { n: 'VCC', role: 'v5' }, { n: 'GND', role: 'gnd' }],
     note: 'لو الموديول عليه جمبر JD-VCC، سيبه زي ما هو متركب على VCC.'
@@ -188,6 +188,22 @@ const PARTS = {
     art: (w, h) => pcb(w, h, '#1d5ea8') + `<circle cx="34" cy="${h / 2}" r="16" fill="#f2c94c" stroke="#a0782a"/><path d="M24 ${h / 2 - 6}q5 6 10 0t10 0M24 ${h / 2 + 4}q5 6 10 0t10 0" stroke="#b33" fill="none"/>` + pot(w - 30, h / 2) + led(w / 2, h - 16),
     pins: [{ n: 'AO', role: 'analog' }, { n: 'VCC', role: 'vio' }, { n: 'GND', role: 'gnd' }],
     note: 'DO مش بيتوصل. الحد بين الليل والنهار بيتظبط من الأبلكيشن.'
+  },
+  soil: {
+    name: 'حساس رطوبة التربة (Capacitive)', shop: 'Capacitive Soil Moisture Sensor v1.2', photo: 'soil',
+    desc: 'بيتغرز في التربة ويقيس الرطوبة. النوع الـ Capacitive مش بيصدّي زي أبو شوكتين.',
+    w: 90, h: 190,
+    art: (w, h) => `<path d="M10 10h${w - 20}v${h - 60}l-${(w - 20) / 2} 40l-${(w - 20) / 2}-40z" fill="#1d1d1d" stroke="#000"/><rect x="18" y="18" width="${w - 36}" height="40" rx="3" fill="#2b2b2b"/><text x="${w / 2}" y="${h - 70}" text-anchor="middle" class="pt" style="font-size:9px">SOIL</text>`,
+    pins: [{ n: 'AOUT', role: 'analog' }, { n: 'VCC', role: 'vio' }, { n: 'GND', role: 'gnd' }],
+    note: 'اغرزه في التربة لحد الخط الأبيض بس، والجزء الإلكتروني يفضل فوق ومايتبلش.'
+  },
+  laser: {
+    name: 'موديول ليزر KY-008', shop: 'KY-008 Laser Module 5V', photo: 'laser',
+    desc: 'بيطلّع شعاع ليزر أحمر بيتوجّه على حساس الضوء. لما حد يقطع الشعاع، الإنذار يضرب.',
+    w: 140, h: 80,
+    art: (w, h) => pcb(w, h, '#1d5ea8') + `<rect x="${w - 46}" y="${h / 2 - 12}" width="40" height="24" rx="4" fill="#c9c9c9" stroke="#777"/><circle cx="${w - 6}" cy="${h / 2}" r="5" fill="#e53935"/>`,
+    pins: [{ n: 'S', role: 'out' }, { n: 'VCC', role: 'v5' }, { n: 'GND', role: 'gnd' }],
+    note: 'متبصش في الشعاع ومتوجهوش على عين حد.'
   },
   hcsr04: {
     name: 'حساس مسافة HC-SR04 + مقاومتين (1k و 2k)', shop: 'Ultrasonic HC-SR04 + 1K + 2K resistors', photo: 'hcsr04',

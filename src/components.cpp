@@ -1,5 +1,6 @@
 // كل المكونات المدعومة. كل مكون بيتعمل من سطر في components[] في الإعدادات.
 #include "components.h"
+#include "io.h"
 #include <DHT.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
@@ -83,10 +84,10 @@ class Relay : public Component {
   // تشغيل = OUTPUT LOW ، إطفاء = INPUT (الموديول يشد الإشارة لفوق لوحده فيقفل صح)
   void apply() {
     if (od) {
-      if (on) { pinMode(pin, OUTPUT); digitalWrite(pin, LOW); }
-      else pinMode(pin, INPUT);
+      if (on) { ioMode(pin, OUTPUT); ioWrite(pin, LOW); }
+      else ioMode(pin, INPUT);
     } else {
-      digitalWrite(pin, (on ^ inv) ? HIGH : LOW);
+      ioWrite(pin, (on ^ inv) ? HIGH : LOW);
     }
     if (on) onAt = millis();
     dirty = true;
@@ -98,7 +99,7 @@ public:
   }
   void begin() override {
     if (pin < 0) return;
-    if (!od) { digitalWrite(pin, (on ^ inv) ? HIGH : LOW); pinMode(pin, OUTPUT); }
+    if (!od) { ioWrite(pin, (on ^ inv) ? HIGH : LOW); ioMode(pin, OUTPUT); }
     apply();
   }
   void set(bool v) {
@@ -134,7 +135,7 @@ public:
   Dimmer(JsonObjectConst o) { pin = o["pin"] | -1; inv = o["inverted"] | false; }
   void begin() override {
     if (pin < 0) return;
-    pinMode(pin, OUTPUT);
+    ioMode(pin, OUTPUT);
 #if defined(ESP8266)
     analogWriteRange(255);
 #endif
@@ -159,7 +160,7 @@ class Button : public Component {
   bool raw = false, stable = false, longFired = false;
   uint32_t lastChange = 0, pressAt = 0, releaseAt = 0; uint8_t clicks = 0;
   bool readActive() {
-    bool high = digitalRead(pin) == HIGH;
+    bool high = ioRead(pin) == HIGH;
     bool active = pullup ? !high : high;
     return inv ? !active : active;
   }
@@ -175,7 +176,7 @@ public:
   }
   void begin() override {
     if (pin < 0) return;
-    pinMode(pin, pullup ? INPUT_PULLUP : INPUT);
+    ioMode(pin, pullup ? INPUT_PULLUP : INPUT);
     raw = stable = readActive();
   }
   void loop() override {
@@ -199,10 +200,10 @@ public:
     pin = o["pin"] | -1; inv = o["inverted"] | false;
     timeoutMs = (uint32_t)(o["timeout"] | 0) * 1000UL;
   }
-  void begin() override { if (pin >= 0) pinMode(pin, INPUT); }
+  void begin() override { if (pin >= 0) ioMode(pin, INPUT); }
   void loop() override {
     if (pin < 0) return;
-    bool v = digitalRead(pin) == HIGH; if (inv) v = !v;
+    bool v = ioRead(pin) == HIGH; if (inv) v = !v;
     if (v) { lastSeen = millis(); if (!active) { active = true; emit("ON"); } }
     else if (active && millis() - lastSeen >= timeoutMs) { active = false; emit("OFF"); }
   }
@@ -212,7 +213,7 @@ public:
 // ---------------------------------------------------------------- Binary (door, water leak, flame, smoke, vibration...)
 class BinarySensor : public Component {
   int pin; bool pullup, inv; String cls; bool st = false, raw = false; uint32_t chg = 0; uint16_t debounce;
-  bool readV() { bool v = digitalRead(pin) == HIGH; return inv ? !v : v; }
+  bool readV() { bool v = ioRead(pin) == HIGH; return inv ? !v : v; }
 public:
   BinarySensor(JsonObjectConst o, const String& defCls) {
     pin = o["pin"] | -1; pullup = o["pullup"] | false; inv = o["inverted"] | false;
@@ -221,7 +222,7 @@ public:
   }
   void begin() override {
     if (pin < 0) return;
-    pinMode(pin, pullup ? INPUT_PULLUP : INPUT);
+    ioMode(pin, pullup ? INPUT_PULLUP : INPUT);
     st = raw = readV();
   }
   void loop() override {
@@ -348,13 +349,13 @@ public:
   Ultrasonic(JsonObjectConst o) : NumericSensor(o, 1000) { trig = o["trig"] | -1; echo = o["echo"] | -1; }
   void begin() override {
     if (trig < 0 || echo < 0) return;
-    pinMode(trig, OUTPUT); pinMode(echo, INPUT); digitalWrite(trig, LOW);
+    ioMode(trig, OUTPUT); ioMode(echo, INPUT); ioWrite(trig, LOW);
   }
   void loop() override {
     if (trig < 0 || echo < 0 || !due()) return;
-    digitalWrite(trig, LOW); delayMicroseconds(2);
-    digitalWrite(trig, HIGH); delayMicroseconds(10);
-    digitalWrite(trig, LOW);
+    ioWrite(trig, LOW); delayMicroseconds(2);
+    ioWrite(trig, HIGH); delayMicroseconds(10);
+    ioWrite(trig, LOW);
     unsigned long d = pulseIn(echo, HIGH, 30000UL);
     if (!d) { if (!err) { err = true; dirty = true; } return; }
     if (err) { err = false; dirty = true; }
@@ -372,14 +373,14 @@ class Buzzer : public Component {
   void setOut(bool v) {
     out = v;
     if (passive) { if (v) tone(pin, freq); else noTone(pin); }
-    else digitalWrite(pin, (v ^ inv) ? HIGH : LOW);
+    else ioWrite(pin, (v ^ inv) ? HIGH : LOW);
   }
   void setMode(Mode m) { mode = m; dirty = true; }
 public:
   Buzzer(JsonObjectConst o) {
     pin = o["pin"] | -1; passive = o["passive"] | false; inv = o["inverted"] | false; freq = o["freq"] | 2000;
   }
-  void begin() override { if (pin < 0) return; pinMode(pin, OUTPUT); setOut(false); }
+  void begin() override { if (pin < 0) return; ioMode(pin, OUTPUT); setOut(false); }
   void loop() override {
     if (pin < 0) return;
     if (mode == M_BEEP && millis() - t >= 150) {

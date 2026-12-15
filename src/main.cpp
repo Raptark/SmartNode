@@ -6,6 +6,7 @@
 #include "net.h"
 #include "web.h"
 #include "telegram.h"
+#include "io.h"
 #include <time.h>
 
 uint32_t restartAt = 0;
@@ -132,6 +133,7 @@ void setup() {
 
   loadConfig();
 
+  ioSetup(cfg["system"].as<JsonObjectConst>());   // شرائح PCF8574 (بوردات KinCony) قبل المكونات
   size_t i = 0;
   for (JsonVariantConst v : cfg["components"].as<JsonArrayConst>()) {
     JsonObjectConst o = v.as<JsonObjectConst>();

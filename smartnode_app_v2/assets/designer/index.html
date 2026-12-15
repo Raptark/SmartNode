@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مصمم مشاريع SmartNode</title>
-<meta name="theme-color" content="#0f1419">
+<meta name="theme-color" content="#07111f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1419;--card:#1a212b;--card2:#212a36;--line:#2a3441;--tx:#e6edf3;--mut:#8b98a5;--ac:#2f9e6f;--acs:#173d2e;--warn:#e0a33a;--bad:#e05252;--bench:#24453c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -82,12 +84,59 @@ ol li{margin-bottom:6px}
 .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.links a{text-decoration:none;color:var(--tx)}
 .devgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px;margin-top:8px}.devgrid label{font-size:13px;color:var(--mut)}
 .devgrid input{width:100%;font:inherit;color:var(--tx);background:#0b0f14;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:3px}
+
+/* ===================== التصميم الجديد: زجاجي + ألوان مبهجة ===================== */
+:root{--bg:#07111f;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.085);--line:rgba(255,255,255,.11);--tx:#eef4fb;--mut:#9fb0c3;
+  --ac:#16c062;--ac2:#0b5fd9;--acs:rgba(22,192,98,.16);--warn:#ffc83d;--bad:#ff5a5f;--bench:#0f2a22;--glass:blur(18px) saturate(140%)}
+html,body{font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg)}
+body{min-height:100vh;background:
+  radial-gradient(900px 520px at 100% -10%,rgba(11,95,217,.35),transparent 60%),
+  radial-gradient(700px 480px at -10% 30%,rgba(22,192,98,.22),transparent 60%),
+  radial-gradient(800px 600px at 60% 120%,rgba(242,104,60,.16),transparent 60%),var(--bg);background-attachment:fixed}
+header{background:rgba(7,17,31,.55);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-bottom:1px solid var(--line)}
+header h1{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+header h1 .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 18px rgba(22,192,98,.35);font-size:18px}
+.prog{background:rgba(255,255,255,.08);height:5px}.prog i{background:linear-gradient(90deg,var(--ac),#3fd5ff,var(--ac2))}
+h2{font-weight:800;font-size:25px}h3{font-weight:800}
+.opt{background:var(--card);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:transform .18s,border-color .18s,box-shadow .18s}
+.opt:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.22);box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.opt.sel{border-color:var(--ac);background:linear-gradient(160deg,rgba(22,192,98,.18),rgba(11,95,217,.12));box-shadow:0 0 0 3px rgba(22,192,98,.18),0 16px 40px rgba(0,0,0,.3)}
+.opt .ic{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;font-size:28px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid var(--line);margin-bottom:6px}
+.opt .fam{background:rgba(11,95,217,.25);color:#cfe1ff;border:1px solid rgba(11,95,217,.45)}
+.opt .real{height:150px;margin:-4px -4px 10px;border-radius:16px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.opt .real img{max-width:92%;max-height:140px;object-fit:contain;transition:transform .3s}.opt:hover .real img{transform:scale(1.04)}
+.fambox{margin-top:22px;padding:16px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line)}
+.fambox h3{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chip{font-size:12px;font-weight:700;padding:3px 11px;border-radius:30px;background:rgba(22,192,98,.16);color:#9ff0c4;border:1px solid rgba(22,192,98,.35)}
+.chip.b{background:rgba(11,95,217,.18);color:#bcd6ff;border-color:rgba(11,95,217,.4)}
+.infocard{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px;border-radius:18px;border:1px dashed rgba(255,255,255,.2);color:var(--mut);font-size:14px}
+.infocard img{width:84px;height:64px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px;margin:4px 0 18px;background:linear-gradient(135deg,rgba(22,192,98,.22),rgba(11,95,217,.25));border:1px solid rgba(255,255,255,.14)}
+.hero h2{margin:0 0 4px;font-size:27px}.hero p{margin:0;color:#d3e2f1}
+.hero .steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hero .steps span{background:rgba(7,17,31,.45);border:1px solid var(--line);border-radius:30px;padding:5px 12px;font-size:13px}
+.hero:after{content:"";position:absolute;inset:auto -60px -80px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%)}
+.b{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);font-weight:700;transition:transform .12s,filter .15s}
+.b:active{transform:scale(.97)}
+.b.p{background:linear-gradient(135deg,var(--ac),#12a7a0 55%,var(--ac2));border:0;box-shadow:0 8px 22px rgba(22,192,98,.3)}
+.b.p:hover{filter:brightness(1.08)}
+.nav{background:rgba(7,17,31,.6);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-top:1px solid var(--line);margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+.tabs button{background:var(--card);border-color:var(--line);font-weight:700}.tabs button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent}
+.item,.extras,.card,table{background:var(--card);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:22px}
+.ph{background:#fff;border-radius:0}
+.help{background:rgba(11,95,217,.14);border-color:rgba(11,95,217,.4);border-radius:18px}
+.err{background:rgba(255,90,95,.13);border-color:rgba(255,90,95,.55);border-radius:18px}
+.tipbox{margin-top:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,200,61,.14),rgba(242,104,60,.1));border:1px solid rgba(255,200,61,.35)}
+.tipbox ul{margin:6px 0 0;padding-inline-start:20px}.tipbox li{margin:3px 0}
+.chips span{background:rgba(255,255,255,.07);border-color:var(--line)}
+pre,code,.shopname,.devgrid input{background:rgba(0,0,0,.35)}
+.bench{border-radius:22px;border:1px solid var(--line)}
+.bench .bh{background:linear-gradient(135deg,var(--ac),var(--ac2))}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 </head>
 <body>
-<header><div class="top"><h1>مصمم مشاريع SmartNode</h1><span class="mut" id="stepinfo"></span></div><div class="prog"><i id="progbar" style="width:0"></i></div></header>
+<header><div class="top"><h1><span class="logo">⚡</span>مصمم مشاريع SmartNode</h1><span class="mut" id="stepinfo"></span></div><div class="prog"><i id="progbar" style="width:0"></i></div></header>
 <main id="app"></main>
 <script src="boards.js"></script>
 <script src="parts.js"></script>
