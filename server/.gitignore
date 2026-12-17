@@ -1,0 +1,9 @@
+.env
+.profiles
+data/
+media/
+backups/
+immich/
+espresense/config.yaml
+mosquitto/config/passwd
+mosquitto/config/conf.d/bridge.conf
