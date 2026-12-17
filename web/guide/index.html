@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>دليل البيت الذكي | SmartNode</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07111f;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.085);--line:rgba(255,255,255,.11);--tx:#eef4fb;--mut:#9fb0c3;--ac:#16c062;--ac2:#0b5fd9;--warn:#ffc83d;--glass:blur(18px) saturate(150%)}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--tx);background:var(--bg);line-height:1.75}
+body{min-height:100vh;background:radial-gradient(800px 500px at 110% -10%,rgba(11,95,217,.38),transparent 60%),radial-gradient(700px 520px at -15% 35%,rgba(22,192,98,.24),transparent 60%),radial-gradient(700px 600px at 50% 130%,rgba(242,104,60,.18),transparent 60%),var(--bg);background-attachment:fixed}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(7,17,31,.6);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;flex:1}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 18px rgba(22,192,98,.35);font-size:18px}
+header a{color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+main{max-width:920px;margin:0 auto;padding:16px 14px 60px}
+.hero{padding:18px 4px 6px}
+.hero h2{margin:0 0 6px;font-size:26px;font-weight:800}
+.hero p{margin:0;color:var(--mut)}
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}
+nav.toc a{flex:none;color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);scroll-margin-top:70px}
+section h3{margin:0 0 8px;font-size:19px;font-weight:800}
+section>p:first-of-type{margin-top:0}
+.mut{color:var(--mut)}
+a{color:#7cc4ff}
+.tw{overflow-x:auto;margin:10px -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{text-align:start;font-weight:800;color:var(--mut);font-size:12.5px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.ok{color:var(--ac);font-weight:700}
+.lvls{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}
+.lvl{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lvl b{display:block;font-size:16px;margin-bottom:4px}
+.lvl .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:800;margin-inline-end:6px}
+pre{direction:ltr;text-align:left;background:#050b14;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:10px 0}
+.copy{font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
+ol,ul{padding-inline-start:22px}
+li{margin:4px 0}
+code{direction:ltr;unicode-bidi:embed;background:#050b14;border-radius:6px;padding:1px 6px;font-size:13px}
+.map{width:100%;height:auto;display:block;margin:6px 0}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
+.mmap{display:none}
+@media (max-width:640px){
+  .map{display:none}
+  .mmap{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:8px 0}
+  .mmap .bx{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center}
+  .mmap .bx b{display:block;font-size:16px;margin-bottom:4px}
+  .mmap .bx span{display:block;font-size:14px}
+  .mmap .bx small{color:var(--mut)}
+  .mmap .hub{background:linear-gradient(135deg,rgba(22,192,98,.25),rgba(11,95,217,.25));border:2px solid var(--ac)}
+  .mmap .ar{text-align:center;color:var(--mut);font-size:20px;line-height:1}
+  .tw{overflow:visible;margin:10px 0;padding:0}
+  table{min-width:0!important}
+  table tr:first-child{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0}
+  td{border:0!important;padding:3px 0;white-space:normal!important}
+  td:first-child{font-size:16px;padding-bottom:4px}
+  td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px;font-weight:700}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="logo">🏠</span>دليل البيت الذكي</h1>
+  <a href="../designer/">المصمم</a>
+  <a href="../">بيتي</a>
+</header>
+<main>
+  <div class="hero">
+    <h2>كل الأنظمة والأبلكيشنات، وإزاي تتربط بـ SmartNode</h2>
+    <p>مشاريع الأردوينو بتشتغل لوحدها من غير أي حاجة من دول. الدليل ده للي عايز يكبّر بيته الذكي خطوة خطوة.</p>
+  </div>
+
+  <nav class="toc">
+    <a href="#map">الخريطة</a><a href="#start">ابدأ منين</a><a href="#systems">الأنظمة</a><a href="#devices">أجهزة جاهزة</a><a href="#projects">مشاريع جاهزة</a><a href="#ha">Home Assistant</a><a href="#server">السيرفر الكامل</a><a href="#apps">أبلكيشنات يومية</a>
+  </nav>
+
+  <section id="map">
+    <h3>الخريطة: إزاي كل حاجة بتتربط</h3>
+    <svg class="map" viewBox="0 0 760 276" role="img" aria-label="كل حاجة بتتكلم مع بعض من خلال سيرفر MQTT واحد" font-family="Cairo, sans-serif" font-size="13" direction="rtl">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb0c3"/></marker>
+      <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#16c062" stop-opacity=".25"/><stop offset="1" stop-color="#0b5fd9" stop-opacity=".25"/></linearGradient></defs>
+      <g fill="none" stroke="#9fb0c3" stroke-width="1.3"><path d="M496 154H460" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M300 154H264" marker-start="url(#ar)" marker-end="url(#ar)"/></g>
+      <rect x="496" y="40" width="240" height="212" rx="14" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/>
+      <g text-anchor="middle" fill="#eef4fb"><text x="616" y="68" font-size="15" font-weight="800">الأجهزة</text>
+      <text x="616" y="98">أجهزة SmartNode و KinCony</text><text x="616" y="121">بوابة DoorKit</text><text x="616" y="144">Tasmota و OpenBeken (Tuya)</text><text x="616" y="167">شرايط WLED</text><text x="616" y="190">حساسات Zigbee2MQTT</text><text x="616" y="213">ESPresense وقارئ العداد</text>
+      <text x="616" y="238" font-size="11.5" fill="#9fb0c3">بتبعت حالتها وتستقبل أوامر</text></g>
+      <rect x="300" y="110" width="160" height="88" rx="14" fill="url(#g)" stroke="#16c062" stroke-width="2"/>
+      <g text-anchor="middle"><text x="380" y="148" font-size="15" font-weight="800" fill="#eef4fb">سيرفر MQTT</text><text x="380" y="172" font-size="11.5" fill="#9fb0c3">Mosquitto أو سيرفر على النت</text></g>
+      <rect x="24" y="40" width="240" height="212" rx="14" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)"/>
+      <g text-anchor="middle" fill="#eef4fb"><text x="144" y="68" font-size="15" font-weight="800">التحكم والتنبيه</text>
+      <text x="144" y="98">أبلكيشن بيتي (APK والويب)</text><text x="144" y="121">Home Assistant</text><text x="144" y="144">Node-RED و openHAB و Domoticz</text><text x="144" y="167">Frigate و n8n و Uptime Kuma</text><text x="144" y="190">بوت تيليجرام</text><text x="144" y="213">إشعارات ntfy</text>
+      <text x="144" y="238" font-size="11.5" fill="#9fb0c3">كلهم ممكن يشتغلوا في نفس الوقت</text></g>
+    </svg>
+    <div class="mmap" aria-hidden="true">
+      <div class="bx"><b>الأجهزة</b><span>أجهزة SmartNode و KinCony · بوابة DoorKit</span><span>Tasmota و OpenBeken · شرايط WLED</span><span>حساسات Zigbee · ESPresense · قارئ العداد</span></div>
+      <div class="ar">⇅</div>
+      <div class="bx hub"><b>سيرفر MQTT</b><small>Mosquitto أو سيرفر على النت</small></div>
+      <div class="ar">⇅</div>
+      <div class="bx"><b>التحكم والتنبيه</b><span>أبلكيشن بيتي · Home Assistant</span><span>Node-RED · Frigate · n8n</span><span>بوت تيليجرام · إشعارات ntfy</span></div>
+    </div>
+    <p>أي جهاز في ناحية الأجهزة يقدر يتحكم فيه أي أبلكيشن في ناحية التحكم، لأن الاتنين بيتكلموا على نفس سيرفر MQTT. عشان كده مش لازم تختار بين بيتي و Home Assistant.</p>
+  </section>
+
+  <section id="start">
+    <h3>ابدأ منين: 3 مستويات</h3>
+    <div class="lvls">
+      <div class="lvl"><b><span class="n">1</span>من غير سيرفر</b>أجهزة SmartNode + أبلكيشن بيتي + سيرفر MQTT مجاني على النت + إشعارات ntfy + بوت تيليجرام. <span class="ok">شغال دلوقتي.</span></div>
+      <div class="lvl"><b><span class="n">2</span>سيرفر صغير في البيت</b>Raspberry Pi أو Mini PC عليه Home Assistant و Mosquitto. كل الأجهزة تظهر لوحدها، وتضيف أجهزة Tuya و WLED.</div>
+      <div class="lvl"><b><span class="n">3</span>بيت كامل</b>Zigbee، و ESPresense في الأوض، وكاميرات Frigate، وقراية العدادات، وأبلكيشنات الصور والأفلام والباسوردات على نفس السيرفر. <a href="#server">بأمر واحد</a>.</div>
+    </div>
+  </section>
+
+  <section id="systems">
+    <h3>أنظمة البيت الذكي</h3>
+    <p>Home Assistant هو الاختيار الأول: أكبر مجتمع، وبيلاقي أجهزة SmartNode لوحده. الباقيين ينفعوا لو عندك سبب.</p>
+    <div class="tw"><table>
+      <tr><th>النظام</th><th>بيعمل إيه</th><th>يتربط بـ SmartNode إزاي</th><th>ينفع لمين</th></tr>
+      <tr><td><a href="https://www.home-assistant.io/" target="_blank" rel="noopener">Home Assistant</a></td><td>لوحات، أوامر تلقائية، فويس، أبلكيشن موبايل، آلاف الإضافات</td><td>MQTT Discovery: الأجهزة بتظهر لوحدها</td><td>أي حد، وهو الافتراضي</td></tr>
+      <tr><td><a href="https://nodered.org/" target="_blank" rel="noopener">Node-RED</a></td><td>أوامر تلقائية بالسحب والتوصيل</td><td>نفس توبيكات MQTT</td><td>اللي عايز منطق معقد من غير كود</td></tr>
+      <tr><td><a href="https://www.openhab.org/" target="_blank" rel="noopener">openHAB</a></td><td>نظام كامل مبني على Java</td><td>MQTT Binding وبيقرا Home Assistant Discovery</td><td>اللي متعود عليه</td></tr>
+      <tr><td><a href="https://www.domoticz.com/" target="_blank" rel="noopener">Domoticz</a></td><td>نظام خفيف على أجهزة ضعيفة</td><td>MQTT AutoDiscovery</td><td>Raspberry Pi قديم</td></tr>
+      <tr><td><a href="https://www.iobroker.net/" target="_blank" rel="noopener">ioBroker</a></td><td>نظام مشهور في ألمانيا بإضافات كتير</td><td>MQTT adapter</td><td>اللي عايز واجهات VIS</td></tr>
+    </table></div>
+  </section>
+
+  <section id="devices">
+    <h3>سوفت البوردات والأجهزة الجاهزة</h3>
+    <p>كلهم بيتكلموا MQTT، فبيشتغلوا جنب SmartNode. "يظهر لوحده" = أبلكيشن بيتي v5 بيضيفه من غير ما تكتب حاجة.</p>
+    <div class="tw"><table>
+      <tr><th>السوفت</th><th>بيشتغل على</th><th>إمتى تستخدمه</th><th>في أبلكيشن بيتي</th></tr>
+      <tr><td>SmartNode</td><td>ESP8266 و ESP32 و KinCony</td><td>مشاريعك اللي بتعملها من <a href="../designer/">المصمم</a></td><td>يظهر لوحده</td></tr>
+      <tr><td><a href="https://tasmota.github.io/docs/" target="_blank" rel="noopener">Tasmota</a></td><td>Sonoff و Shelly وأي ESP</td><td>جهاز جاهز من السوق جواه ESP</td><td>يظهر لوحده</td></tr>
+      <tr><td><a href="https://github.com/openshwprojects/OpenBK7231T_App" target="_blank" rel="noopener">OpenBeken</a></td><td>شرايح BK7231 و BL602 في أجهزة Tuya</td><td>البريزة والمفتاح Tuya الرخيص</td><td>يظهر لوحده لو اسمه بيبدأ بـ obk</td></tr>
+      <tr><td><a href="https://kno.wled.ge/" target="_blank" rel="noopener">WLED</a></td><td>ESP32 و ESP8266</td><td>شرايط ليد بتأثيرات</td><td>تضيفه بالتوبيك مرة واحدة</td></tr>
+      <tr><td><a href="https://www.zigbee2mqtt.io/" target="_blank" rel="noopener">Zigbee2MQTT</a></td><td>كمبيوتر + دونجل Zigbee</td><td>حساسات بطارية ومفاتيح ولمبات Zigbee</td><td>يظهر لوحده</td></tr>
+      <tr><td><a href="https://esphome.io/" target="_blank" rel="noopener">ESPHome</a></td><td>ESP32 و ESP8266 و RP2040</td><td>لو هتشتغل جوه Home Assistant بس</td><td>لأ، عبر Home Assistant</td></tr>
+      <tr><td><a href="https://espeasy.readthedocs.io/" target="_blank" rel="noopener">ESPEasy</a></td><td>ESP8266 و ESP32</td><td>بديل Tasmota بإعدادات من صفحة ويب</td><td>عبر Home Assistant</td></tr>
+    </table></div>
+    <p class="mut">أدلة التحويل خطوة بخطوة (OpenBeken و Tasmota و Zigbee) موجودة في <a href="../designer/">المصمم</a> ← "أنظمة وأجهزة جاهزة تتربط ببيتي".</p>
+  </section>
+
+  <section id="projects">
+    <h3>مشاريع جاهزة تستاهل تتعمل</h3>
+    <div class="tw"><table>
+      <tr><th>المشروع</th><th>بيعمل إيه</th><th>هتحتاج</th><th>الربط</th></tr>
+      <tr><td><a href="https://espresense.com/" target="_blank" rel="noopener">ESPresense</a></td><td>يعرف كل واحد في أنهي أوضة بالبلوتوث من موبايله أو ساعته</td><td>بوردة ESP32 لكل أوضة</td><td>Home Assistant، وأوامر "لما يدخل الأوضة"</td></tr>
+      <tr><td><a href="https://github.com/jomjol/AI-on-the-edge-device" target="_blank" rel="noopener">AI on the Edge</a></td><td>يقرا عداد المية أو الغاز أو الكهربا بالكاميرا</td><td>ESP32-CAM + كارت microSD</td><td>MQTT و Home Assistant</td></tr>
+      <tr><td><a href="https://opensprinkler.com/" target="_blank" rel="noopener">OpenSprinkler</a></td><td>ري ذكي على حسب الطقس</td><td>جهاز OpenSprinkler، أو مشروع الري في المصمم</td><td>MQTT</td></tr>
+      <tr><td><a href="https://frigate.video/" target="_blank" rel="noopener">Frigate</a></td><td>كاميرات تفرّق الشخص من العربية من الحيوان</td><td>كمبيوتر + كاميرات RTSP</td><td>أحداثه بتشغّل نور أو بازر SmartNode</td></tr>
+    </table></div>
+    <p>فكرة تربط الكل: Frigate يشوف شخص قدام البوابة بالليل ← Home Assistant ينوّر الكشاف من SmartNode ← ntfy يبعتلك إشعار ← تفتح البوابة من أبلكيشن بيتي.</p>
+  </section>
+
+  <section id="ha">
+    <h3>ربط SmartNode بـ Home Assistant</h3>
+    <p>أجهزة SmartNode (0.4.0 وبعده) وبوابة DoorKit بتعلن نفسها لـ Home Assistant لوحدها، من غير YAML.</p>
+    <ol>
+      <li>شغّل سيرفر MQTT (Mosquitto جوه Home Assistant، أو نفس سيرفر أبلكيشن بيتي).</li>
+      <li>في Home Assistant: الإعدادات ← الأجهزة والخدمات ← أضف MQTT بنفس السيرفر واليوزر.</li>
+      <li>في صفحة الجهاز: شغّل MQTT، وسيب خيار "Home Assistant" متعلّم (متشغل من الأول).</li>
+      <li>لو جهاز ماظهرش: أبلكيشن بيتي ← الإعدادات ← Home Assistant ← "خلّي كل الأجهزة تعلن نفسها تاني".</li>
+    </ol>
+    <div class="tw"><table style="min-width:420px">
+      <tr><th>في SmartNode</th><th>بيظهر في Home Assistant كـ</th></tr>
+      <tr><td>ريلاي، بازر</td><td>مفتاح</td></tr>
+      <tr><td>ديمر</td><td>لمبة بسطوع</td></tr>
+      <tr><td>شريط WS2812</td><td>لمبة ألوان + تأثير Rainbow</td></tr>
+      <tr><td>زرار، حركة، باب، غاز، مية، دخان</td><td>حساس تشغيل وقفل</td></tr>
+      <tr><td>DHT و BME280 و PZEM والمية والمسافة والضوء</td><td>حساسات بأرقام ووحدات</td></tr>
+      <tr><td>سيرفو</td><td>ستارة أو باب</td></tr>
+      <tr><td>RFID وكيباد</td><td>آخر قراية</td></tr>
+      <tr><td>بوابة DoorKit</td><td>زرار "افتح الباب"، حالة الباب، آخر محاولة</td></tr>
+    </table></div>
+  </section>
+
+  <section id="server">
+    <h3>سيرفر المستوى 3 بأمر واحد</h3>
+    <p>على Mini PC أو Raspberry Pi 5 (Ubuntu أو Raspberry Pi OS 64-bit)، افتح Terminal واكتب:</p>
+    <pre id="cmd">curl -fsSL https://raw.githubusercontent.com/Raptark/SmartNode/main/server/install.sh | sudo bash</pre>
+    <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{this.textContent='اتنسخ ✓'})">انسخ الأمر</button>
+    <p>بيركّب Docker، ويسألك تشغّل إيه، ويعمل باسوردات قوية، وفي الآخر بيطبعلك بيانات MQTT للأجهزة والأبلكيشن وكل اللينكات.</p>
+    <div class="tw"><table>
+      <tr><th>الجزء</th><th>فيه</th></tr>
+      <tr><td>الأساسي</td><td>Mosquitto، Home Assistant، Node-RED، صفحة بداية لكل حاجة، Uptime Kuma</td></tr>
+      <tr><td>Zigbee</td><td>Zigbee2MQTT</td></tr>
+      <tr><td>الأوض</td><td>ESPresense Companion</td></tr>
+      <tr><td>الكاميرات</td><td>Frigate</td></tr>
+      <tr><td>الحياة اليومية</td><td>AdGuard، ntfy، Vaultwarden، Jellyfin، Paperless، Mealie، Grocy، Actual، n8n، Nextcloud، Immich</td></tr>
+      <tr><td>من بره البيت</td><td>Tailscale، أو ربط بسيرفر MQTT على النت</td></tr>
+    </table></div>
+    <p>Home Assistant بييجي معاه أوامر SmartNode جاهزة: إشعار ntfy لأي إنذار، قفل محبس المياه لو حصل تسريب، نور بره لما الكاميرا تشوف حد بالليل، وتنبيه لو جهاز فصل 10 دقايق.</p>
+    <p class="mut">المستوى الكامل تقيل: Frigate و Immich محتاجين Mini PC (Intel N100، 16 جيجا رام). الشرح والملفات: <a href="https://github.com/Raptark/SmartNode/tree/main/server" target="_blank" rel="noopener">فولدر server على GitHub</a>.</p>
+  </section>
+
+  <section id="apps">
+    <h3>أبلكيشنات مفيدة للحياة اليومية</h3>
+    <p>بتشتغل على نفس السيرفر، مجانية ومفتوحة، وبياناتك بتفضل عندك. اللستة الكاملة في <a href="https://github.com/awesome-selfhosted/awesome-selfhosted" target="_blank" rel="noopener">awesome-selfhosted</a>.</p>
+    <div class="tw"><table>
+      <tr><th>الأبلكيشن</th><th>بديل لـ</th><th>بيفيدك في إيه</th><th>علاقته بالبيت الذكي</th></tr>
+      <tr><td><a href="https://immich.app/" target="_blank" rel="noopener">Immich</a></td><td>Google Photos</td><td>نسخ صور وفيديوهات الموبايلات كلها أوتوماتيك، وبحث بالوشوش</td><td>—</td></tr>
+      <tr><td><a href="https://nextcloud.com/" target="_blank" rel="noopener">Nextcloud</a></td><td>Google Drive</td><td>ملفات وكاليندر وكونتاكتس للعيلة</td><td>—</td></tr>
+      <tr><td><a href="https://jellyfin.org/" target="_blank" rel="noopener">Jellyfin</a></td><td>Netflix لملفاتك</td><td>أفلام ومسلسلات على التليفزيون والموبايل</td><td>يطفي النور لما الفيلم يبدأ</td></tr>
+      <tr><td><a href="https://github.com/dani-garcia/vaultwarden" target="_blank" rel="noopener">Vaultwarden</a></td><td>LastPass</td><td>باسوردات العيلة متشفرة</td><td>—</td></tr>
+      <tr><td><a href="https://adguard.com/adguard-home/overview.html" target="_blank" rel="noopener">AdGuard Home</a> / <a href="https://pi-hole.net/" target="_blank" rel="noopener">Pi-hole</a></td><td>—</td><td>حجب الإعلانات والمواقع الضارة لكل أجهزة البيت</td><td>يمنع أجهزة Tuya تكلّم السحابة</td></tr>
+      <tr><td><a href="https://docs.paperless-ngx.com/" target="_blank" rel="noopener">Paperless-ngx</a></td><td>درج الورق</td><td>أرشيف الفواتير والضمانات والأوراق الرسمية بالبحث</td><td>—</td></tr>
+      <tr><td><a href="https://mealie.io/" target="_blank" rel="noopener">Mealie</a> / <a href="https://grocy.info/" target="_blank" rel="noopener">Grocy</a></td><td>—</td><td>وصفات ولستة مشتريات ومخزون المطبخ</td><td>Grocy يقولك إيه اللي خلص</td></tr>
+      <tr><td><a href="https://actualbudget.org/" target="_blank" rel="noopener">Actual Budget</a></td><td>تطبيقات الميزانية</td><td>مصروف البيت الشهري</td><td>—</td></tr>
+      <tr><td><a href="https://github.com/louislam/uptime-kuma" target="_blank" rel="noopener">Uptime Kuma</a></td><td>—</td><td>يتأكد إن السيرفر والأجهزة شغالة</td><td>ينبّهك لو جهاز SmartNode وقع</td></tr>
+      <tr><td><a href="https://n8n.io/" target="_blank" rel="noopener">n8n</a></td><td>Zapier</td><td>أتمتة بين الأبلكيشنات والبوت</td><td>يربط تيليجرام وجوجل شيت بـ MQTT</td></tr>
+      <tr><td><a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a></td><td>—</td><td>إشعارات الموبايل من أي حاجة</td><td>SmartNode والبوابة بيبعتوله الإنذارات</td></tr>
+    </table></div>
+    <p>لو هتبدأ باتنين بس: Immich و AdGuard، لأنهم بيفرقوا في الحياة اليومية من أول يوم.</p>
+  </section>
+
+  <footer>SmartNode · <a href="../designer/">المصمم</a> · <a href="../flash/">صفحة الحرق</a> · <a href="https://github.com/Raptark/SmartNode" target="_blank" rel="noopener">GitHub</a></footer>
+</main>
+<script>
+document.querySelectorAll('table').forEach(t => { const h = [...t.rows[0].cells].map(c => c.textContent);
+  [...t.rows].slice(1).forEach(r => [...r.cells].forEach((c, i) => c.dataset.l = h[i])); });
+</script>
+</body>
+</html>

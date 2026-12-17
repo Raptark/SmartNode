@@ -52,7 +52,7 @@ const nav = (backOk, nextOk, nextLabel = 'التالي') =>
 
 function rProject() {
   return `<div class="hero"><h2>عايز تعمل إيه؟ ✨</h2><p>اختار المشروع، وهسألك كام سؤال بسيط، وبعدين أجهزلك كل حاجة.</p>
-  <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div></div>
+  <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div><p style="margin-top:10px"><a href="https://raptark.github.io/SmartNode/guide/" target="_blank" rel="noopener" style="color:#7cc4ff;font-weight:700">📖 دليل البيت الذكي: الأنظمة والأبلكيشنات وربطها بـ Home Assistant</a></p></div>
   ${[['', 'مشاريع SmartNode', 'سوفت واحد لكل المشاريع، وبيتحكم من أبلكيشن بيتي و Home Assistant.'], ['ext', 'مشاريع بسوفت جاهز من مشاريع مفتوحة مشهورة', 'توصيل وقايمة شرا من هنا، والسوفت من صفحة المشروع نفسه، وبيتربط ببيتي و Home Assistant.'], ['guide', 'أنظمة وأجهزة جاهزة تتربط ببيتي', 'أدلة خطوة بخطوة.']].map(([g, t, d]) => `<section class="fambox"><h3>${t}</h3><p class="mut" style="margin:6px 0 0">${d}</p>
   <div class="grid">${Object.entries(PROJECTS).filter(([k, p]) => !p.hidden && (p.group || '') === g).map(([k, p]) => `<button class="opt ${S.project === k ? 'sel' : ''}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span><b>${p.name}</b><span class="d">${p.desc}</span></button>`).join('')}</div></section>`).join('')}
   ${nav(false, !!S.project)}`;
