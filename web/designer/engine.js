@@ -48,7 +48,7 @@ function allocate(plan) {
   if (b.kincony && hasSpi) errors.push('قارئ الكروت RC522 محتاج رجول SPI، وبوردات KinCony مفيهاش. اختار الدخول بالكيباد أو بالزرار أو من الموبايل بس، أو استخدم ESP32 DevKit للقارئ.');
   plan.parts.forEach(inst => {
     if (inst.onboard) return;
-    PARTS[inst.pid].pins.forEach(p => { if (!(inst.skip || []).includes(p.n)) reqs.push({ inst, pin: p.n, role: p.role }); });
+    PARTS[inst.pid].pins.forEach(p => { if (!(inst.skip || []).includes(p.n)) reqs.push({ inst, pin: p.n, role: p.role, optional: (inst.optional || []).includes(p.n) }); });
   });
   // الرجول الثابتة الأول
   reqs.forEach(r => {
@@ -56,7 +56,7 @@ function allocate(plan) {
     if (f && !isPowerRole(r.role)) { r.inst.map[r.pin] = f; used.add(f); r.fixed = true; }
   });
   for (const role of ROLE_ORDER) {
-    for (const r of reqs.filter(x => x.role === role && !x.fixed)) {
+    for (const r of reqs.filter(x => x.role === role && !x.fixed && !x.optional)) {
       let l = null;
       if (role.startsWith('spi_')) l = U.spi[role.slice(4)];
       else if (role.startsWith('i2c_')) l = U.i2c[role.slice(4)];
@@ -68,6 +68,13 @@ function allocate(plan) {
       if (!l && role !== 'analog' && !(b.kincony && role.startsWith('spi_'))) errors.push(`مفيش رجول فاضية كفاية في ${b.short} لـ "${r.inst.label}". ${b.chip === 'esp32' ? 'قلّل المكونات، أو قسّم المشروع على بوردتين.' : 'اختار بوردة أكبر (ESP32) أو قلّل المكونات.'}`);
       r.inst.map[r.pin] = l;
     }
+  }
+  // القنوات الاحتياطي في آخر الآخر: بتاخد اللي فاضل من الرجول، ولو خلصت تتساب من غير توصيل
+  plan.spareLeft = 0;
+  for (const r of reqs.filter(x => x.optional)) {
+    const l = pick(U.out);   // مخارج بس: من غير RX و TX عشان إرسال الإعدادات بالكابل يفضل شغال
+    if (l) r.inst.map[r.pin] = l;
+    else { plan.spareLeft++; r.skipped = true; }
   }
   // الكهربا
   for (const r of reqs.filter(x => isPowerRole(x.role))) {
@@ -263,6 +270,8 @@ function makeSteps(plan, L) {
   if (b.kincony) steps.push({ key: null, title: 'الكهربا', lines: ['البوردة بتشتغل على أدابتر 12V DC (1A أو أكتر) على أطراف DC12V و GND.', 'الكابل الـ USB بتحرق بيه السوفت من الكمبيوتر أول مرة بس.'] });
   else if (plan.ans.power === 'usb' || !plan.ans.power) steps.push({ key: null, title: 'الكهربا', lines: ['المشروع هيشتغل من شاحن موبايل 5V 2A بالكابل في منفذ USB البوردة.', esp ? 'نفس الكابل بتحرق بيه السوفت من الكمبيوتر أول مرة.' : 'نفس الكابل بترفع بيه الكود من الكمبيوتر.'] });
   steps.push({ key: null, title: 'خلصت التوصيل', lines: [esp ? 'راجع كل سلك على الجدول. وبعدين روح لتبويب "الكود والتشغيل" واحرق SmartNode وحط الإعدادات.' : 'راجع كل سلك على الجدول. وبعدين روح لتبويب "الكود والتشغيل" وارفع الكود.', 'أول مرة شغّل من الكمبيوتر بالـ USB، ولو كل حاجة تمام ركّب الشاحن.'] });
+  const rs = steps.find(x => x.key === 'relays');
+  if (rs && plan.spareLeft) (rs.notes = rs.notes || []).push(`${plan.spareLeft} قناة في الموديول فاضلة من غير توصيل لأن رجول البوردة خلصت. تقدر تستخدمها بعدين لو غيّرت لبوردة أكبر (ESP32 أو KinCony).`);
   if (plan.proj.extraSteps) steps.splice(Math.max(steps.length - 1, 0), 0, ...plan.proj.extraSteps(plan.ans, plan));
   return steps;
 }

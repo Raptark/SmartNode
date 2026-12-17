@@ -12,17 +12,24 @@ function relayFlags(ans, board) {
 }
 function relayPid(count, ans) {
   if (ans.relay_type === 'ssr' && count === 1) return 'ssr1';
-  return count === 1 ? 'relay1' : count === 2 ? 'relay2' : 'relay4';
+  const ch = +ans.relay_ch || 0;   // المستخدم اختار حجم الموديول بنفسه
+  if (ch >= count && [1, 2, 4, 8, 16].includes(ch)) return 'relay' + ch;
+  return count === 1 ? 'relay1' : count === 2 ? 'relay2' : count <= 4 ? 'relay4' : count <= 8 ? 'relay8' : 'relay16';
 }
 // موديول ريلاي واحد لكذا ريلاي
 function relays(ctx, list) { // list: [{id, name, pulse}]
   const pid = relayPid(list.length, ctx.ans);
   const pinNames = PARTS[pid].pins.filter(p => p.role === 'out').map(p => p.n);
+  // القنوات الزيادة في الموديول: مفاتيح احتياطي في الأبلكيشن (لو فيه رجول فاضية)، أو متسابة
+  const spare = ctx.ans.relay_spare === 'no' ? [] : pinNames.slice(list.length).map((n, i) => ({ id: 'out' + (list.length + i + 1), name: 'مخرج ' + (list.length + i + 1), spare: true }));
+  const all = list.concat(spare);
   return {
-    pid, key: 'relays', label: list.map(r => r.name).join(' + '),
-    skip: pinNames.slice(list.length),
-    comps: pinOf => list.map((r, i) => Object.assign({ type: 'relay', id: r.id, name: r.name, pin: pinOf(pinNames[i]) },
-      relayFlags(ctx.ans, ctx.board), r.pulse ? { pulse_ms: r.pulse } : {}))
+    pid, key: 'relays', label: list.map(r => r.name).join(' + ') + (spare.length ? ` (+ ${spare.length} احتياطي)` : ''),
+    skip: pinNames.slice(all.length),
+    optional: pinNames.slice(list.length, all.length),
+    used: list.length,
+    comps: pinOf => all.map((r, i) => Object.assign({ type: 'relay', id: r.id, name: r.name, pin: pinOf(pinNames[i]) },
+      relayFlags(ctx.ans, ctx.board), r.pulse ? { pulse_ms: r.pulse } : {})).filter(c => c.pin !== undefined)
   };
 }
 function buzzer(ctx, id = 'buzzer1', name = 'البازر') {
@@ -490,6 +497,24 @@ const COMMON_QUESTIONS = [
       { v: 'ssr', label: 'SSR صامت (Omron G3MB)', help: 'من غير صوت تكة، بس للأحمال اللي شغالة على كهربا البيت (AC) بس. متاح للريلاي الواحد.' }
     ],
     when: (a, b, pre) => pre.hasRelay && !b.kincony
+  },
+  {
+    id: 'relay_ch', type: 'choice', def: 'auto', q: 'موديول الريلاي كام قناة؟',
+    help: 'على قد اللي هتشغّله: لمبة واحدة يكفيها قناة واحدة، ولوحة كهربا بيت كامل محتاجة 8 أو 16. القنوات الزيادة بتظهر "مخرج احتياطي" في الأبلكيشن، تقدر توصّل عليها أي حاجة بعدين.',
+    options: [
+      { v: 'auto', label: 'على قد المشروع بالظبط', help: 'أرخص حاجة: عدد القنوات = عدد الحاجات اللي المشروع بيشغّلها.' },
+      { v: '1', label: 'قناة واحدة', help: 'لمبة، أو باب، أو موتور واحد.' },
+      { v: '2', label: 'قناتين', help: 'نور ومروحة مثلاً.' },
+      { v: '4', label: '4 قنوات', help: 'أوضة كاملة.' },
+      { v: '8', label: '8 قنوات', help: 'شقة صغيرة أو دور. محتاج أدابتر 5V 2A.' },
+      { v: '16', label: '16 قناة', help: 'لوحة كهربا بيت كامل. محتاج باور منفصل، والأحسن ESP32 أو بوردة KinCony A16.' }
+    ],
+    when: (a, b, pre) => pre.hasRelay && !b.kincony && a.relay_type !== 'ssr'
+  },
+  {
+    id: 'relay_spare', type: 'yesno', def: 'yes', q: 'القنوات الزيادة تبقى مفاتيح احتياطي في الأبلكيشن؟',
+    help: 'لو الموديول أكبر من المشروع: كل قناة زيادة بتتوصل على رجل فاضية في البوردة وتظهر "مخرج 5" مثلاً، فتوصّل عليها أي حمل بعدين من غير حرق تاني. لو الرجول خلصت، القنوات اللي فاضلة بتفضل من غير توصيل.',
+    when: (a, b, pre) => pre.hasRelay && !b.kincony && a.relay_ch && a.relay_ch !== 'auto' && +a.relay_ch > (pre.relayCount || 1)
   },
   Q_BUZZER_TYPE,
   {

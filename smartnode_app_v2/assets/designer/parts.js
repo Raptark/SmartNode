@@ -69,6 +69,20 @@ const PARTS = {
     pins: [{ n: 'IN1', role: 'out' }, { n: 'IN2', role: 'out' }, { n: 'IN3', role: 'out' }, { n: 'IN4', role: 'out' }, { n: 'VCC', role: 'v5' }, { n: 'GND', role: 'gnd' }],
     note: 'لو الموديول عليه جمبر JD-VCC، سيبه زي ما هو متركب على VCC.'
   },
+  relay8: {
+    name: 'موديول ريلاي 8 قنوات 5V', shop: '8 Channel Relay Module 5V (optocoupler)', photo: 'relay8',
+    desc: '8 ريلايهات على بوردة واحدة: لوحة كهربا شقة صغيرة أو أوضة كاملة. كل ريلاي لحد 10 أمبير.',
+    w: 560, h: 210, art: relayModule(8),
+    pins: [{ n: 'IN1', role: 'out' }, { n: 'IN2', role: 'out' }, { n: 'IN3', role: 'out' }, { n: 'IN4', role: 'out' }, { n: 'IN5', role: 'out' }, { n: 'IN6', role: 'out' }, { n: 'IN7', role: 'out' }, { n: 'IN8', role: 'out' }, { n: 'VCC', role: 'v5' }, { n: 'GND', role: 'gnd' }],
+    note: 'الـ 8 ريلايهات شغالين مع بعض بيسحبوا حوالي 600 مللي أمبير. استخدم شاحن أو أدابتر 5V 2A، ولو عليه جمبر JD-VCC سيبه زي ما هو.'
+  },
+  relay16: {
+    name: 'موديول ريلاي 16 قناة', shop: '16 Channel Relay Module 5V (or 12V)', photo: 'relay16',
+    desc: '16 ريلاي: لوحة كهربا بيت كامل. في منه 5V و 12V، واتأكد إنك جايب 5V لو هتشغّله من نفس باور البوردة.',
+    w: 980, h: 210, art: relayModule(16),
+    pins: [{ n: 'IN1', role: 'out' }, { n: 'IN2', role: 'out' }, { n: 'IN3', role: 'out' }, { n: 'IN4', role: 'out' }, { n: 'IN5', role: 'out' }, { n: 'IN6', role: 'out' }, { n: 'IN7', role: 'out' }, { n: 'IN8', role: 'out' }, { n: 'IN9', role: 'out' }, { n: 'IN10', role: 'out' }, { n: 'IN11', role: 'out' }, { n: 'IN12', role: 'out' }, { n: 'IN13', role: 'out' }, { n: 'IN14', role: 'out' }, { n: 'IN15', role: 'out' }, { n: 'IN16', role: 'out' }, { n: 'VCC', role: 'v5' }, { n: 'GND', role: 'gnd' }],
+    note: 'الـ 16 ريلاي بيسحبوا لحد 1.2 أمبير: استخدم أدابتر منفصل 5V 3A للموديول، والأرضي مشترك مع البوردة. البوردة غالبًا مش هيبقى فيها رجول كفاية لكل القنوات، والقنوات اللي مش متوصلة بتفضل احتياطي.'
+  },
   ssr1: {
     name: 'ريلاي SSR قناة واحدة (Omron G3MB-202P)', shop: 'SSR Relay Module G3MB-202P 5V 1 Channel', photo: 'ssr1',
     desc: 'ريلاي صامت ملهوش صوت تكة، وعمره أطول. بس بيشتغل مع أحمال كهربا البيت (AC) بس، زي النور والمروحة، ومينفعش مع الانتركم أو الأقفال اللي شغالة DC.',

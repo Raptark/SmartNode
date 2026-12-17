@@ -22,7 +22,10 @@ function qlist() {
   if (!S.project || !S.board) return [];
   const a = withDefaults(), b = BOARDS[S.board];
   let pre = { hasRelay: false };
-  try { pre.hasRelay = PROJECTS[S.project].build({ board: b, ans: a }).parts.some(p => p.key === 'relays'); } catch (e) {}
+  try {
+    const rp = PROJECTS[S.project].build({ board: b, ans: a }).parts.find(p => p.key === 'relays');
+    pre.hasRelay = !!rp; pre.relayCount = rp ? (rp.used || 1) : 0;
+  } catch (e) {}
   const fixed = PROJECTS[S.project].fixedAns || {};
   return allQuestions().filter(q => !(q.id in fixed) && (!q.when || q.when(a, b, pre)));
 }
