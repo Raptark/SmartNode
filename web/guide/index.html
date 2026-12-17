@@ -80,7 +80,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
   </div>
 
   <nav class="toc">
-    <a href="#map">الخريطة</a><a href="#start">ابدأ منين</a><a href="#systems">الأنظمة</a><a href="#devices">أجهزة جاهزة</a><a href="#projects">مشاريع جاهزة</a><a href="#ha">Home Assistant</a><a href="#server">السيرفر الكامل</a><a href="#apps">أبلكيشنات يومية</a>
+    <a href="#map">الخريطة</a><a href="#app">أبلكيشن بيتي</a><a href="#start">ابدأ منين</a><a href="#systems">الأنظمة</a><a href="#devices">أجهزة جاهزة</a><a href="#projects">مشاريع جاهزة</a><a href="#ha">Home Assistant</a><a href="#server">السيرفر الكامل</a><a href="#apps">أبلكيشنات يومية</a>
   </nav>
 
   <section id="map">
@@ -110,10 +110,25 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
     <p>أي جهاز في ناحية الأجهزة يقدر يتحكم فيه أي أبلكيشن في ناحية التحكم، لأن الاتنين بيتكلموا على نفس سيرفر MQTT. عشان كده مش لازم تختار بين بيتي و Home Assistant.</p>
   </section>
 
+  <section id="app">
+    <h3>أبلكيشن بيتي v6: وحدة التحكم في كل حاجة</h3>
+    <p>بيتي بيشغّل ويقفل ويتابع كل حاجة متوصلة بـ MQTT، زي Tuya بس من غير سحابة شركة: مشاريع SmartNode، والبوابات، وأجهزة Tuya بعد تحويلها، و Sonoff و Shelly، وشرايط WLED، وحساسات Zigbee. الأجهزة بتشتغل بيه لوحده من غير Home Assistant ومن غير سيرفر في البيت.</p>
+    <div class="tw"><table>
+      <tr><th>التبويب</th><th>بيعمل إيه</th></tr>
+      <tr><td>الرئيسية</td><td>حالة البيت، ومشاريعي، والأدوات اللي مشاريعك محتاجاها بتظهر لوحدها</td></tr>
+      <tr><td>أجهزتي</td><td>SmartNode والبوابات و Tasmota و OpenBeken و WLED و Zigbee و S.Garage</td></tr>
+      <tr><td>لوحتي</td><td>زراير وقرايات على مزاجك</td></tr>
+      <tr><td>المصمم</td><td>اختار المشروع، واشتري، ووصّل، واحرق من الموبايل</td></tr>
+      <tr><td>سيرفري</td><td>بيلاقي سيرفر البيت لوحده ويفتح أبلكيشناته جوه بيتي</td></tr>
+    </table></div>
+    <p><b>الحرق من الموبايل:</b> كابل OTG من الموبايل للبوردة، والأبلكيشن بيحرق SmartNode ويبعت المشروع والواي فاي والسيرفر، فالبوردة تظهر في أجهزتي لوحدها من غير كمبيوتر. شغال على ESP8266 و ESP32 العادية، والبوابة والقارئ البعيد بنفس الطريقة.</p>
+    <p class="mut">الأبلكيشن على أندرويد (APK). من الكمبيوتر: <a href="../">بيتي ويب</a> و <a href="../flash/">صفحة الحرق</a> على Chrome.</p>
+  </section>
+
   <section id="start">
     <h3>ابدأ منين: 3 مستويات</h3>
     <div class="lvls">
-      <div class="lvl"><b><span class="n">1</span>من غير سيرفر</b>أجهزة SmartNode + أبلكيشن بيتي + سيرفر MQTT مجاني على النت + إشعارات ntfy + بوت تيليجرام. <span class="ok">شغال دلوقتي.</span></div>
+      <div class="lvl"><b><span class="n">1</span>من غير سيرفر</b>أجهزة SmartNode + أبلكيشن بيتي + سيرفر MQTT مجاني على النت + إشعارات ntfy + بوت تيليجرام، والحرق من الموبايل بكابل OTG. <span class="ok">شغال دلوقتي.</span></div>
       <div class="lvl"><b><span class="n">2</span>سيرفر صغير في البيت</b>Raspberry Pi أو Mini PC عليه Home Assistant و Mosquitto. كل الأجهزة تظهر لوحدها، وتضيف أجهزة Tuya و WLED.</div>
       <div class="lvl"><b><span class="n">3</span>بيت كامل</b>Zigbee، و ESPresense في الأوض، وكاميرات Frigate، وقراية العدادات، وأبلكيشنات الصور والأفلام والباسوردات على نفس السيرفر. <a href="#server">بأمر واحد</a>.</div>
     </div>
