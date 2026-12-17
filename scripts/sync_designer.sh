@@ -3,7 +3,7 @@
 # شغّله بعد أي تعديل في designer/ أو لما تضيف صور في designer/photos
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for dst in web/designer smartnode_app_v2/assets/designer smartnode_app_v3/assets/designer smartnode_app_v4/assets/designer; do
+for dst in web/designer smartnode_app_v2/assets/designer smartnode_app_v3/assets/designer smartnode_app_v4/assets/designer smartnode_app_v5/assets/designer; do
   rm -rf "$dst"; mkdir -p "$dst"
   cp -r designer/. "$dst/"
 done
