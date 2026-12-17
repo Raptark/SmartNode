@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>دليل SmartNode الكامل</title>
+<style>
+@font-face{font-family:Cairo;src:url(fonts/Cairo-Regular.ttf);font-weight:400}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-Bold.ttf);font-weight:700}
+@font-face{font-family:Cairo;src:url(fonts/Cairo-ExtraBold.ttf);font-weight:800}
+@page{size:A4;margin:15mm 14mm 17mm;@bottom-center{content:"دليل SmartNode · صفحة " counter(page);font-family:Cairo;font-size:8.5pt;color:#7a8794}}
+*{box-sizing:border-box}
+body{font-family:Cairo,"DejaVu Sans",sans-serif;font-size:10.8pt;line-height:1.75;color:#1d2530;margin:0}
+h1{font-size:30pt;margin:0;color:#0b2a3f;line-height:1.3}
+h2{font-size:17pt;color:#0b2a3f;margin:0 0 10px;padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,#e6f7ee,#e7effc);break-after:avoid}
+h2 .n{display:inline-block;min-width:30px;height:30px;line-height:30px;text-align:center;border-radius:9px;background:linear-gradient(135deg,#16c062,#0b5fd9);color:#fff;font-size:13pt;margin-inline-end:8px}
+h3{font-size:12.6pt;color:#0d5a3e;margin:14px 0 5px;break-after:avoid}
+p{margin:5px 0}
+.ch{break-before:page}
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;break-after:page;padding:0 6mm;background:radial-gradient(400px 300px at 85% 10%,#d9f5e6,transparent 70%),radial-gradient(420px 320px at 10% 90%,#dbe7fb,transparent 70%)}
+.cover .logo{width:92px;height:92px;border-radius:26px;background:linear-gradient(135deg,#16c062,#0b5fd9);display:flex;align-items:center;justify-content:center;font-size:48pt;box-shadow:0 14px 30px rgba(11,95,217,.25);margin-bottom:22px}
+.cover .sub{font-size:14pt;color:#3f4e5c;margin:10px 0 18px;max-width:150mm}
+.cover .who{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 20px}
+.cover .who span{background:#fff;border:1px solid #cfdbe6;border-radius:999px;padding:3px 12px;font-size:10pt;font-weight:600}
+.toc{columns:2;column-gap:12mm;font-size:10.6pt;line-height:2;margin:0;padding:0;list-style:none;counter-reset:t}
+.toc li{counter-increment:t;break-inside:avoid}
+.toc li:before{content:counter(t) ". ";font-weight:700;color:#0b5fd9}
+.box{border-radius:12px;padding:9px 14px;margin:9px 0;break-inside:avoid}
+.tip{background:#e8f7ef;border-inline-start:5px solid #16c062}
+.warn{background:#fff5e6;border-inline-start:5px solid #e08a1e}
+.danger{background:#fdecec;border-inline-start:5px solid #d64545}
+.note{background:#eaf1fc;border-inline-start:5px solid #0b5fd9}
+.box b:first-child{display:block;margin-bottom:1px}
+code,.ltr{direction:ltr;unicode-bidi:isolate;font-family:"DejaVu Sans Mono",monospace;font-size:8.9pt;background:#eef2f6;border-radius:4px;padding:0 4px}
+pre{direction:ltr;text-align:left;font-family:"DejaVu Sans Mono",monospace;font-size:8.8pt;background:#0f1b2a;color:#d7f5e5;border-radius:10px;padding:9px 12px;white-space:pre-wrap;word-break:break-all;break-inside:avoid;margin:8px 0}
+table{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;font-size:9.6pt;border:1px solid #d6dfe8;border-radius:10px;overflow:hidden}
+th{background:#0b2a3f;color:#fff;text-align:start;padding:6px 8px;font-weight:700}
+td{border-top:1px solid #e1e7ee;padding:5px 8px;vertical-align:top}
+tr{break-inside:avoid}
+tr:nth-child(even) td{background:#f5f8fb}
+ol.steps{padding:0;list-style:none;counter-reset:s;margin:6px 0}
+ol.steps>li{counter-increment:s;position:relative;padding-inline-start:38px;margin:7px 0;break-inside:avoid}
+ol.steps>li:before{content:counter(s);position:absolute;right:0;top:1px;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#16c062,#0b5fd9);color:#fff;text-align:center;line-height:26px;font-weight:800;font-size:10pt}
+figure{margin:8px 0;text-align:center;break-inside:avoid}
+figure img{max-width:100%;max-height:98mm;border:1px solid #cfd8e0;border-radius:10px}
+figure.tall img{max-height:120mm}
+figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
+.row{display:flex;gap:8px;justify-content:center;align-items:flex-start;break-inside:avoid}.row figure{flex:1;margin:4px 0}
+.row figure img{max-height:112mm}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.card{border:1px solid #d6dfe8;border-radius:12px;padding:8px 12px;break-inside:avoid;background:#fbfdff}
+.card b{display:block;font-size:11pt;color:#0b2a3f}
+.card span{font-size:9.6pt;color:#4a5866}
+.path{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.path div{flex:1;min-width:30mm;border-radius:12px;padding:8px 10px;color:#fff;font-size:9.6pt;break-inside:avoid}
+.path div b{display:block;font-size:11.5pt}
+.kbd{display:inline-block;border:1px solid #b9c3cd;border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:9pt;background:#fff}
+.small{font-size:9.2pt;color:#5b6876}
+</style></head><body>
+
+<!-- ============================================================ الغلاف -->
+<section class="cover">
+  <div class="logo">🏠</div>
+  <h1>دليل SmartNode الكامل</h1>
+  <div class="sub">إزاي تعمل بيت ذكي من الصفر: من اختيار المشروع وشرا القطع، للتوصيل والحرق من الموبايل، لحد ما تتحكم في كل حاجة من أبلكيشن بيتي، وتربطها بـ Home Assistant وسيرفر البيت لو حبيت.</div>
+  <div class="who"><span>🧑‍🎓 مبتدئ خالص</span><span>🔧 عندك بوردة وعايز تشغّلها</span><span>🏡 عايز بيت ذكي كامل</span></div>
+  <ol class="toc">
+    <li>إزاي تقرا الدليل ده</li>
+    <li>المنظومة في صفحة واحدة</li>
+    <li>قاموس الكلمات</li>
+    <li>هتحتاج إيه قبل ما تبدأ</li>
+    <li>سيرفر MQTT مجاني (مرة واحدة)</li>
+    <li>تسطيب أبلكيشن بيتي</li>
+    <li>جولة في الأبلكيشن</li>
+    <li>المصمم: اختار المشروع والبوردة</li>
+    <li>كل المشاريع الجاهزة</li>
+    <li>الأسئلة وفايدة كل سؤال</li>
+    <li>شرا القطع</li>
+    <li>التوصيل وقواعد الأمان</li>
+    <li>الحرق: 4 طرق</li>
+    <li>صفحة الجهاز</li>
+    <li>الكروت والأوامر التلقائية والمواعيد</li>
+    <li>التحكم اليومي من الأبلكيشن</li>
+    <li>البوابة DoorKit</li>
+    <li>الإشعارات: ntfy وتليجرام</li>
+    <li>أجهزة جاهزة من السوق</li>
+    <li>Home Assistant</li>
+    <li>سيرفر البيت الكامل</li>
+    <li>مشروع على مزاجك وتغيير المشروع</li>
+    <li>المكونات والأوامر</li>
+    <li>حل المشاكل</li>
+    <li>مقارنة بـ Tuya و IoT MQTT Panel</li>
+  </ol>
+  <p class="small" style="margin-top:18px">كل الصفحات: <span class="ltr">raptark.github.io/SmartNode</span> · نسخة ديسمبر 2026</p>
+</section>
+
+<!-- ============================================================ 1 -->
+<h2><span class="n">1</span>إزاي تقرا الدليل ده</h2>
+<p>مش لازم تقرا كله. اختار الطريق اللي يناسبك وامشي على الأجزاء دي بالترتيب:</p>
+<div class="path">
+  <div style="background:linear-gradient(135deg,#16c062,#0f8f4a)"><b>🧑‍🎓 أول مرة خالص</b>3 ← 4 ← 5 ← 6 ← 8 ← 10 ← 11 ← 12 ← 13 (أ) ← 16</div>
+  <div style="background:linear-gradient(135deg,#0b5fd9,#08408f)"><b>🔧 عندك بوردة جاهزة</b>5 ← 6 ← 13 ← 14 ← 15 ← 16</div>
+  <div style="background:linear-gradient(135deg,#f2683c,#b8461f)"><b>🏡 بيت ذكي كامل</b>كل اللي فات ← 18 ← 19 ← 20 ← 21</div>
+</div>
+<div class="box tip"><b>💡 القاعدة الذهبية</b>في أي سؤال مش متأكد منه، سيب الاختيار الافتراضي اللي المصمم أو الأبلكيشن حاطه ودوس "التالي". الافتراضي دايمًا هو الأسهل والأأمن.</div>
+<div class="box note"><b>📌 اللينكات اللي هتحتاجها</b>
+<table style="margin-top:6px">
+<tr><th>الصفحة</th><th>اللينك</th><th>بتعمل إيه</th></tr>
+<tr><td>بيتي ويب</td><td><span class="ltr">raptark.github.io/SmartNode</span></td><td>التحكم من أي متصفح</td></tr>
+<tr><td>المصمم</td><td><span class="ltr">raptark.github.io/SmartNode/designer</span></td><td>تختار المشروع، وتشتري، وتوصّل، وتحرق</td></tr>
+<tr><td>صفحة الحرق</td><td><span class="ltr">raptark.github.io/SmartNode/flash</span></td><td>حرق السوفت من الكمبيوتر</td></tr>
+<tr><td>دليل البيت الذكي</td><td><span class="ltr">raptark.github.io/SmartNode/guide</span></td><td>الأنظمة والأجهزة الجاهزة والربط</td></tr>
+<tr><td>سيرفر البيت</td><td><span class="ltr">raptark.github.io/SmartNode/server</span></td><td>Home Assistant وأبلكيشنات البيت بأمر واحد</td></tr>
+<tr><td>الأبلكيشن والكود</td><td><span class="ltr">github.com/Raptark/SmartNode</span></td><td>الـ APK وكل الملفات</td></tr>
+</table></div>
+
+<!-- ============================================================ 2 -->
+<h2 class="ch"><span class="n">2</span>المنظومة في صفحة واحدة</h2>
+<p>SmartNode بيت ذكي زي Tuya، بس كله بتاعك: البوردات بتعملها بنفسك، والسيرفر بتاعك، ومفيش سحابة شركة في النص.</p>
+<svg viewBox="0 0 760 300" width="100%" style="margin:6px 0" font-family="Cairo" font-size="13" direction="rtl">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7a8794"/></marker></defs>
+  <g fill="none" stroke="#7a8794" stroke-width="1.4"><path d="M500 150H462" marker-start="url(#a)" marker-end="url(#a)"/><path d="M298 150H260" marker-start="url(#a)" marker-end="url(#a)"/></g>
+  <rect x="500" y="20" width="240" height="262" rx="16" fill="#f3fbf6" stroke="#9fd9b8"/>
+  <g text-anchor="middle" fill="#1d2530"><text x="620" y="50" font-size="16" font-weight="800">الأجهزة</text>
+  <text x="620" y="82">مشاريع SmartNode (ESP و KinCony)</text><text x="620" y="108">بوابة DoorKit والقارئ البعيد</text><text x="620" y="134">أجهزة Tuya بعد OpenBeken</text><text x="620" y="160">Sonoff و Shelly بـ Tasmota</text><text x="620" y="186">شرايط WLED</text><text x="620" y="212">حساسات Zigbee</text><text x="620" y="238">أجهزة S.Garage</text>
+  <text x="620" y="266" font-size="11.5" fill="#5b6876">بتبعت حالتها وتستقبل أوامر</text></g>
+  <rect x="298" y="104" width="164" height="92" rx="16" fill="#e8f0fd" stroke="#0b5fd9" stroke-width="2"/>
+  <g text-anchor="middle"><text x="380" y="142" font-size="16" font-weight="800" fill="#0b2a3f">سيرفر MQTT</text><text x="380" y="166" font-size="11.5" fill="#5b6876">HiveMQ مجاني، أو سيرفر البيت</text></g>
+  <rect x="20" y="20" width="240" height="262" rx="16" fill="#f3f7fd" stroke="#a9c4ef"/>
+  <g text-anchor="middle" fill="#1d2530"><text x="140" y="50" font-size="16" font-weight="800">التحكم</text>
+  <text x="140" y="82">أبلكيشن بيتي (أندرويد)</text><text x="140" y="108">بيتي ويب (أي متصفح)</text><text x="140" y="134">بوت تليجرام</text><text x="140" y="160">إشعارات ntfy</text><text x="140" y="186">Home Assistant</text><text x="140" y="212">صفحة الجهاز نفسه (واي فاي)</text>
+  <text x="140" y="266" font-size="11.5" fill="#5b6876">كلهم ممكن يشتغلوا مع بعض</text></g>
+</svg>
+<h3>الأجزاء الخمسة</h3>
+<div class="cards">
+  <div class="card"><b>🧩 المصمم</b><span>بيسألك كام سؤال، ويطلّعلك قايمة الشرا بالصور، والتوصيل سلك سلك، والإعدادات، ويحرق البوردة.</span></div>
+  <div class="card"><b>💾 سوفت SmartNode</b><span>سوفت واحد لكل المشاريع. بتحرقه مرة، والمشروع بيتحدد من ملف إعدادات صغير بيتبعت للبوردة.</span></div>
+  <div class="card"><b>📱 أبلكيشن بيتي</b><span>وحدة التحكم في كل حاجة: الأجهزة واللوحة والبوابات والإنذارات والسيرفر، وبيحرق البوردات بكابل OTG.</span></div>
+  <div class="card"><b>🚪 البوابة DoorKit</b><span>سوفت خاص بالبوابات: كروت وأكواد وموبايلات ومستخدمين، والموبايل نفسه يبقى مفتاح.</span></div>
+  <div class="card"><b>🖥️ سيرفر البيت (اختياري)</b><span>جهاز صغير عليه Home Assistant والكاميرات و Zigbee وأبلكيشنات الصور والأفلام، بأمر واحد.</span></div>
+  <div class="card"><b>🌐 صفحات الويب</b><span>بيتي ويب والمصمم وصفحة الحرق والأدلة، كلهم مجانًا على الإنترنت.</span></div>
+</div>
+<div class="box tip"><b>💡 لازم سيرفر في البيت؟</b>لأ. البوردة والأبلكيشن وسيرفر MQTT مجاني على النت كفاية عشان كل حاجة تشتغل من أي مكان. سيرفر البيت للي عايز Home Assistant والكاميرات والأبلكيشنات الإضافية.</div>
+
+<!-- ============================================================ 3 -->
+<h2 class="ch"><span class="n">3</span>قاموس الكلمات</h2>
+<p>الكلمات دي هتقابلك كتير. ارجع للصفحة دي لو كلمة وقفتك.</p>
+<table>
+<tr><th style="width:24%">الكلمة</th><th>معناها ببساطة</th></tr>
+<tr><td>البوردة (ESP8266 / ESP32)</td><td>كمبيوتر صغير قد الكف، فيه واي فاي، بيقرا الحساسات ويشغّل الريلايهات. NodeMCU و D1 mini أشهر أنواع ESP8266.</td></tr>
+<tr><td>Arduino Uno / Nano</td><td>بوردة من غير واي فاي. المشروع بيشتغل عليها لوحده من غير موبايل.</td></tr>
+<tr><td>KinCony</td><td>بوردة جاهزة في علبة، فيها ريلايهات ومداخل كتير، للوح الكهربا والمشاريع الكبيرة.</td></tr>
+<tr><td>ريلاي (Relay)</td><td>مفتاح كهربا بيتحكم فيه بإشارة صغيرة من البوردة، بيشغّل النور والموتور والسخان.</td></tr>
+<tr><td>الرجل (GPIO / Pin)</td><td>طرف في البوردة بيتوصل بيه سلك القطعة. المصمم بيختارلك الرجول لوحده.</td></tr>
+<tr><td>الحرق (Flash)</td><td>تنزيل السوفت على البوردة، مرة واحدة في الأول.</td></tr>
+<tr><td>MQTT</td><td>"البوسطة" اللي الأجهزة والأبلكيشن بيبعتوا عليها رسايل لبعض. سريعة جدًا.</td></tr>
+<tr><td>سيرفر MQTT (Broker)</td><td>مكتب البوسطة: سيرفر صغير بيوصّل الرسايل. فيه مجاني على النت (HiveMQ)، أو على سيرفر البيت.</td></tr>
+<tr><td>توبيك (Topic)</td><td>عنوان الرسالة، زي <span class="ltr">smarthome/abc123/light1/set</span>.</td></tr>
+<tr><td>TLS</td><td>تشفير الاتصال. شغال مع السيرفرات اللي على النت، ومقفول مع سيرفر البيت.</td></tr>
+<tr><td>IP</td><td>عنوان الجهاز على شبكة البيت، زي <span class="ltr">192.168.1.10</span>.</td></tr>
+<tr><td>كابل OTG</td><td>كابل (أو وصلة) بيخلّي الموبايل يوصل بالبوردة زي الكمبيوتر، عشان تحرقها من الموبايل.</td></tr>
+<tr><td>CH340 / CP2102</td><td>الشريحة اللي في البوردة بتخليها تكلّم الكمبيوتر أو الموبايل بالكابل.</td></tr>
+<tr><td>Home Assistant</td><td>أشهر نظام بيت ذكي مجاني. اختياري، وبيلاقي أجهزتنا لوحده.</td></tr>
+<tr><td>ntfy</td><td>تطبيق مجاني بيوصّلك إشعارات الإنذار حتى والموبايل نايم.</td></tr>
+<tr><td>Docker</td><td>طريقة لتشغيل أبلكيشنات السيرفر كل واحد في علبة لوحده. سكريبت السيرفر بيتعامل معاه لوحده.</td></tr>
+<tr><td>Tailscale</td><td>بيخليك توصل لسيرفر البيت من بره بأمان من غير ما تفتح حاجة في الراوتر.</td></tr>
+</table>
+
+<!-- ============================================================ 4 -->
+<h2 class="ch"><span class="n">4</span>هتحتاج إيه قبل ما تبدأ</h2>
+<table>
+<tr><th>الحاجة</th><th>ليه</th><th>ملاحظة</th></tr>
+<tr><td>موبايل أندرويد + كابل OTG<br><span class="small">أو كمبيوتر عليه Chrome أو Edge</span></td><td>عشان تحرق البوردة</td><td>OTG من الموبايل هو الأسهل. متصفحات الموبايل نفسها مش بتعرف تحرق، الأبلكيشن هو اللي بيعرف</td></tr>
+<tr><td>كابل USB داتا</td><td>يوصّل البوردة</td><td>كابلات كتير بتشحن بس، ودي البوردة مش هتظهر بيها</td></tr>
+<tr><td>تعريف CH340 أو CP2102</td><td>للكمبيوتر بس</td><td>لو البورت مش ظاهر، دوّر على "CH340 driver" ونزّله. الموبايل مش محتاج تعريف</td></tr>
+<tr><td>واي فاي 2.4GHz</td><td>البوردات مش بتشتغل على 5GHz</td><td>أغلب الراوترات بتعمل الاتنين. لو الشبكتين بنفس الاسم مفيش مشكلة</td></tr>
+<tr><td>سيرفر MQTT مجاني</td><td>عشان تتحكم من بره البيت</td><td>الجزء 5. بيتعمل مرة واحدة</td></tr>
+<tr><td>تليجرام أو ntfy (اختياري)</td><td>الإنذارات</td><td>الجزء 18</td></tr>
+</table>
+<div class="box warn"><b>⚠️ الكهربا 220</b>أي مشروع فيه حمل على كهربا البيت (نور، موتور، سخان، شفاط) خلي فني كهربا يوصّل الجزء الـ 220 أو يراجعه. التوصيلات الصغيرة (5V و 3.3V) آمنة وتقدر تعملها بنفسك.</div>
+
+<!-- ============================================================ 5 -->
+<h2><span class="n">5</span>سيرفر MQTT مجاني على HiveMQ (مرة واحدة)</h2>
+<p>ده اللي بيخلّي الموبايل يكلّم البوردة من أي مكان. لو هتعمل <b>سيرفر البيت</b> (الجزء 21) ممكن تستخدمه بداله، بس HiveMQ أسهل في الأول.</p>
+<ol class="steps">
+<li>ادخل <span class="ltr">hivemq.com/mqtt/cloud-broker</span>، واعمل حساب مجاني، وبعدين Cluster من النوع المجاني (Serverless).</li>
+<li>افتح الـ Cluster وانسخ الـ <b>URL</b>. شكله <span class="ltr">xxxx.s1.eu.hivemq.cloud</span>.</li>
+<li>من <b>Access Management</b> اعمل <b>Username</b> و <b>Password</b>، واكتبهم في ورقة.</li>
+<li>البيانات دي بتتكتب في 3 أماكن:
+  <table style="margin-top:6px">
+  <tr><th>فين</th><th>السيرفر</th><th>البورت</th><th>TLS</th></tr>
+  <tr><td>أبلكيشن بيتي (أندرويد)</td><td><span class="ltr">xxxx.s1.eu.hivemq.cloud</span></td><td>8883</td><td>شغال</td></tr>
+  <tr><td>البوردة (المصمم أو صفحة الجهاز)</td><td><span class="ltr">xxxx.s1.eu.hivemq.cloud</span></td><td>8883</td><td>شغال</td></tr>
+  <tr><td>بيتي ويب</td><td><span class="ltr">wss://xxxx.s1.eu.hivemq.cloud:8884/mqtt</span></td><td>—</td><td>—</td></tr>
+  </table></li>
+</ol>
+<div class="box tip"><b>💡 حاجة واحدة بس تتكتب في البوردة</b>لو هتحرق من أبلكيشن بيتي بكابل OTG، الأبلكيشن بيبعت بيانات السيرفر للبوردة لوحده. يعني بتكتبها مرة واحدة في الأبلكيشن وخلاص.</div>
+
+<!-- ============================================================ 6 -->
+<h2 class="ch"><span class="n">6</span>تسطيب أبلكيشن بيتي</h2>
+<h3>أبلكيشن الأندرويد (الأنصح)</h3>
+<ol class="steps">
+<li>افتح <span class="ltr">github.com/Raptark/SmartNode/actions</span> وادخل بحساب GitHub (لازم تكون مسجل دخول عشان التنزيل يظهر).</li>
+<li>اختار <b>Build Flutter APK</b>، وافتح آخر تشغيل عليه علامة ✅.</li>
+<li>تحت في <b>Artifacts</b> نزّل <b>smartnode-flutter-apk</b>، وفك الضغط، وافتح <span class="ltr">app-release.apk</span>.</li>
+<li>لو الموبايل قال "مصدر غير معروف"، اسمح للمتصفح أو مدير الملفات يسطّب، وكمّل.</li>
+<li>افتح الأبلكيشن، ودوس ⚙️ فوق، واكتب بيانات السيرفر (الجزء 5)، ودوس حفظ. العلامة فوق هتبقى "متصل".</li>
+</ol>
+<h3>بيتي ويب (أي موبايل أو كمبيوتر)</h3>
+<ol class="steps">
+<li>افتح <span class="ltr">raptark.github.io/SmartNode</span>، وروح للإعدادات.</li>
+<li>اكتب <span class="ltr">wss://xxxx.s1.eu.hivemq.cloud:8884/mqtt</span> واليوزر والباسورد، ودوس "حفظ واتصال".</li>
+<li>من قايمة Chrome <span class="kbd">⋮</span> اختار "تثبيت التطبيق"، وهيظهر على الشاشة الرئيسية باسم "بيتي".</li>
+</ol>
+<div class="row"><figure><img src="img/app_events.jpg"><figcaption>سجل الأحداث في بيتي ويب</figcaption></figure><figure><img src="img/app_alarm.jpg"><figcaption>تنبيه كارت مرفوض</figcaption></figure></div>
+<div class="box note"><b>📌 العيلة كلها؟</b>من الإعدادات ← "شارك البيت": بيطلع كود QR. أي حد في العيلة يصوّره من أبلكيشنه، وكل الإعدادات والأجهزة تتنقل له.</div>
+
+<!-- ============================================================ 7 -->
+<h2 class="ch"><span class="n">7</span>جولة في الأبلكيشن (v6)</h2>
+<p>تحت 5 تبويبات، وفوق أيقونتين: 🔔 الأحداث و ⚙️ الإعدادات.</p>
+<table>
+<tr><th style="width:17%">التبويب</th><th>فيه إيه</th></tr>
+<tr><td>🏠 الرئيسية</td><td>حالة البيت في سطر: كام جهاز شغال، والإنذارات النهارده، والسيرفر، والاتصال.<br><b>"اللي بتستخدمه":</b> مربعات للأدوات اللي إنت محتاجها بس. لما تعمل مشروع بوابة مثلًا، مربع "البوابات" بيظهر لوحده. ومن "خصّص" تشغّل أو تقفل أي أداة.<br><b>"مشاريعي":</b> كل مشروع عملته في المصمم، ومنه تفتحه تاني أو تحرق بوردته.<br>لو أول مرة: 5 خطوات من الصفر.</td></tr>
+<tr><td>📟 أجهزتي</td><td>كل الأجهزة بتظهر لوحدها بمربعات جاهزة: SmartNode، والبوابات، و Tasmota، و OpenBeken، و WLED، و Zigbee، و S.Garage. دوس على جهاز عشان تشوف كل حاجة فيه.</td></tr>
+<tr><td>🎛️ لوحتي</td><td>لوحة على مزاجك زي IoT MQTT Panel: مفاتيح وزراير و Sliders وقرايات لأي توبيك.</td></tr>
+<tr><td>🧩 المصمم</td><td>نفس المصمم اللي على الموقع، وجواه زرار "احرق وجهّز البوردة" بكابل OTG.</td></tr>
+<tr><td>🖥️ سيرفري</td><td>لو عندك سيرفر في البيت: بيلاقيه لوحده، ويعرض كل أبلكيشن عليه (Home Assistant، الصور، الأفلام...) ويفتحه جوه بيتي. ولو معندكش: أمر التركيب والشرح.</td></tr>
+</table>
+<h3>الأدوات اللي ممكن تظهر في الرئيسية</h3>
+<div class="cards">
+  <div class="card"><b>أجهزتي · لوحتي · مشروع جديد</b><span>دايمًا موجودين.</span></div>
+  <div class="card"><b>احرق من الموبايل</b><span>الحرق بكابل OTG (الجزء 13).</span></div>
+  <div class="card"><b>البوابات</b><span>لما يبقى عندك بوابة DoorKit.</span></div>
+  <div class="card"><b>الإنذارات</b><span>الأحداث والتنبيهات.</span></div>
+  <div class="card"><b>الأوامر بالصوت</b><span>"ولّع نور الصالة"، "اقفل التكييف".</span></div>
+  <div class="card"><b>شرايط الليد · Zigbee · Tuya و Sonoff</b><span>بتظهر لوحدها لما الأجهزة دي تتلاقي.</span></div>
+  <div class="card"><b>سيرفر البيت · Home Assistant · الكاميرات</b><span>بتظهر لوحدها لما السيرفر يتلاقي.</span></div>
+  <div class="card"><b>شارك البيت</b><span>كود للعيلة.</span></div>
+</div>
+
+<!-- ============================================================ 8 -->
+<h2 class="ch"><span class="n">8</span>المصمم: اختار المشروع والبوردة</h2>
+<p>افتح المصمم من تبويب 🧩 في الأبلكيشن، أو من <span class="ltr">raptark.github.io/SmartNode/designer</span>.</p>
+<div class="row"><figure><img src="img/d_projects.jpg"><figcaption>أول شاشة: المشاريع بمستواها ووقتها</figcaption></figure><figure><img src="img/d_search.jpg"><figcaption>البحث والتصنيفات</figcaption></figure></div>
+<ul>
+<li><b>البحث:</b> اكتب كلمة زي "غاز" أو "باب" أو "زرع".</li>
+<li><b>التصنيفات:</b> الأمان، البيت، المطبخ، الزرع والمية، الكهربا، شغل ومحلات، إضاءة وترفيه، وسوفت جاهز، وأدلة.</li>
+<li><b>المستوى:</b> كل مشروع عليه علامة: سهل (~ ساعة)، متوسط (~ 2-3 ساعات)، متقدم (~ يوم). ابدأ بمشروع سهل.</li>
+<li><b>مشاريعي:</b> أي مشروع وصلت فيه للنتيجة بيتحفظ فوق، وتفتحه تاني بنفس إجاباتك.</li>
+<li>أول ما تدوس على مشروع، بيوديك على اختيار البوردة على طول.</li>
+</ul>
+<h3>أنهي بوردة أختار؟</h3>
+<div class="row"><figure class="tall" style="flex:.8"><img src="img/d_boards.jpg"><figcaption>البوردات متقسمة حسب الشريحة، بصورها الحقيقية</figcaption></figure>
+<div style="flex:1.2">
+<table>
+<tr><th>النوع</th><th>تختارها إمتى</th></tr>
+<tr><td>ESP8266<br><span class="small">NodeMCU · D1 mini · أردوينو 8266 · ESP-01</span></td><td>الأرخص وفيها واي فاي. مناسبة لأغلب المشاريع. فيها مدخل أنالوج واحد بس (حساس غاز أو ضوء واحد).</td></tr>
+<tr><td>ESP32</td><td>لو المكونات كتير، أو أكتر من حساس أنالوج، أو كيباد وكارت مع بعض.</td></tr>
+<tr><td>KinCony</td><td>بوردة جاهزة في علبة فيها ريلايهات (لحد 16) ومداخل. للوح الكهربا ومن غير لحام.</td></tr>
+<tr><td>ESP32-CAM</td><td>بتظهر بس لمشروع قراية العداد بالكاميرا.</td></tr>
+<tr><td>Uno · Nano</td><td>من غير واي فاي. المشروع بيشتغل لوحده، والكود بيترفع من Arduino IDE.</td></tr>
+</table>
+<div class="box tip"><b>💡 مش عارف؟</b>خد <b>NodeMCU</b>. أرخص وأسهل بوردة، وبتشتغل مع أغلب المشاريع.</div>
+</div></div>
+
+<!-- ============================================================ 9 -->
+<h2 class="ch"><span class="n">9</span>كل المشاريع الجاهزة</h2>
+<table>
+<tr><th style="width:16%">التصنيف</th><th>المشروع</th><th>بيعمل إيه</th></tr>
+<tr><td rowspan="9">🛡️ الأمان</td><td>فتح بوابة أو باب بالكارت</td><td>كارت RFID أو كود يفتح القفل، والموبايل يفتح من أي مكان</td></tr>
+<tr><td>البوابة DoorKit</td><td>بوابة كاملة: كروت وأكواد وموبايلات ومستخدمين، والقارئ قريب أو بعيد (الجزء 17)</td></tr>
+<tr><td>إنذار حركة</td><td>حركة وانت بره ← صفارة وإشعار</td></tr>
+<tr><td>تسريب مياه</td><td>مية على الأرض ← إنذار، ويقفل المحبس لو عندك محبس كهربا</td></tr>
+<tr><td>شباك أو باب اتفتح</td><td>حساس مغناطيسي ← إشعار</td></tr>
+<tr><td>حاجز ليزر</td><td>حد عدّى ← إنذار</td></tr>
+<tr><td>إنذار حريق</td><td>لهب أو دخان ← صفارة وإشعار</td></tr>
+<tr><td>خزنة أو درج بكود</td><td>كيباد وقفل</td></tr>
+<tr><td>زرار طوارئ لكبار السن <b>(جديد)</b></td><td>ضغطة ← صفارة ورسالة لكل العيلة، ضغطة طويلة ← يقف</td></tr>
+<tr><td rowspan="9">🏠 البيت</td><td>تحكم في النور والأجهزة</td><td>من 1 لـ 16 حاجة، من الحيطة أو الموبايل، والمواعيد</td></tr>
+<tr><td>نور بيشتغل بالحركة</td><td>حركة ← النور، ويطفي بعد المدة</td></tr>
+<tr><td>نور سلم أو طرقة <b>(جديد)</b></td><td>حساس تحت وحساس فوق</td></tr>
+<tr><td>شيش أو ستارة كهربا <b>(جديد)</b></td><td>طلوع ونزول بزرارين والموبايل والمواعيد، والاتجاهين عمرهم ما يشتغلوا مع بعض</td></tr>
+<tr><td>حمام ذكي <b>(جديد)</b></td><td>الشفاط بالرطوبة، والنور بالحركة</td></tr>
+<tr><td>جودة الهوا <b>(جديد)</b></td><td>حرارة ورطوبة وغاز، والشفاط لوحده</td></tr>
+<tr><td>تكييف ورطوبة</td><td>قرايات الجو وتشغيل حسب الحرارة</td></tr>
+<tr><td>ريموت IR</td><td>الموبايل يبقى ريموت التكييف والتليفزيون</td></tr>
+<tr><td>سخان، جراج، ركنة عربية، نور ليلي</td><td>مشاريع صغيرة جاهزة</td></tr>
+<tr><td rowspan="2">🍳 المطبخ</td><td>تسريب غاز</td><td>غاز ← صفارة، وشفاط، وإشعار</td></tr>
+<tr><td>مراقبة التلاجة والفريزر <b>(جديد)</b></td><td>الفريزر سخن ← إنذار قبل الأكل ما يبوظ</td></tr>
+<tr><td rowspan="3">🌱 الزرع والمية</td><td>موتور الخزان</td><td>الخزان قرب يفضى ← الموتور يشتغل، واتملا ← يقف</td></tr>
+<tr><td>الري (رطوبة التربة)، المطر</td><td>الري لوحده لما الزرع يعطش</td></tr>
+<tr><td>حوض سمك ذكي <b>(جديد)</b></td><td>السخان والنور والفلتر والأكل لوحدهم</td></tr>
+<tr><td rowspan="2">⚡ الكهربا</td><td>عداد الكهربا (PZEM)</td><td>الاستهلاك بالواط والكيلووات ساعة</td></tr>
+<tr><td>قراية العداد بالكاميرا</td><td>ESP32-CAM فوق العداد القديم (سوفت AI on the Edge)</td></tr>
+<tr><td>🏪 شغل ومحلات</td><td>حضور وانصراف بالكارت <b>(جديد)</b></td><td>كل كارت بيتسجل بالاسم والوقت في الأبلكيشن وتليجرام</td></tr>
+<tr><td rowspan="2">🌈 إضاءة وترفيه</td><td>شريط RGB، سلة ذكية</td><td>ألوان وتأثيرات</td></tr>
+<tr><td>شريط ليد بتأثيرات (WLED)</td><td>أكتر من 100 تأثير بسوفت WLED الجاهز</td></tr>
+<tr><td>🧩 سوفت جاهز</td><td>WLED · ESPresense · قراية العداد</td><td>التوصيل والقطع من المصمم، والسوفت من صفحة المشروع نفسه</td></tr>
+<tr><td>📖 أدلة</td><td colspan="2">سيرفر البيت الكامل · تحويل أجهزة Tuya · Tasmota · Zigbee · Home Assistant · كاميرات Frigate · ntfy</td></tr>
+</table>
+<p class="small">وفيه "مشروع على مزاجك" لو عايز تركّب أي قطع مع بعض (الجزء 22).</p>
+
+<!-- ============================================================ 10 -->
+<h2 class="ch"><span class="n">10</span>الأسئلة وفايدة كل سؤال</h2>
+<div class="row"><figure style="flex:.7"><img src="img/d_question.jpg"><figcaption>كل سؤال تحته فايدته</figcaption></figure>
+<div style="flex:1.3">
+<p>بعد البوردة، المصمم بيسأل أسئلة على حسب المشروع. ودي اللي بتتكرر:</p>
+<table>
+<tr><th>السؤال</th><th>تختار إيه</th></tr>
+<tr><td>نوع موديول الريلاي</td><td><b>العادي (Low level):</b> الأشهر. لو عليه جمبر H/L خليه على L.<br><b>High level:</b> لو مكتوب عليه كده.<br><b>SSR:</b> صامت، للأحمال الـ 220 بس.</td></tr>
+<tr><td>حجم موديول الريلاي</td><td>تلقائي، أو 1 أو 2 أو 4 أو 8 أو 16 قناة. لو اخترت أكبر من اللي المشروع محتاجه، القنوات الزيادة بتتوصل كـ "مخرج 1، مخرج 2..." تشغّلهم من الأبلكيشن (لو فيه رجول فاضية).</td></tr>
+<tr><td>عايز بازر؟</td><td>أيوه في أي مشروع فيه كارت أو إنذار.</td></tr>
+<tr><td>زرار ريسيت؟</td><td>أيوه لو البوردة هتتقفل في علبة: 5 ثواني ضغط وترجع جديدة.</td></tr>
+<tr><td>الكهربا</td><td><b>شاحن موبايل:</b> الأسهل والأأمن.<br><b>أدابتر 5V:</b> أنضف جوه العلبة.<br><b>HLK-PM01:</b> من الـ 220 مباشرة، لفني كهربا.</td></tr>
+</table>
+</div></div>
+
+<!-- ============================================================ 11 -->
+<h2><span class="n">11</span>شرا القطع</h2>
+<div class="row"><figure style="flex:.7"><img src="img/d_bom.jpg"><figcaption>تبويب 🛒 المكونات</figcaption></figure>
+<div style="flex:1.3">
+<ol class="steps">
+<li>كل قطعة مكتوب جنبها <b>اسمها الإنجليزي</b> اللي تقوله للبياع، والعدد، وبتعمل إيه.</li>
+<li>دوس <b>📷 صور حقيقية</b> وقارن القطعة اللي هتاخدها بالصور.</li>
+<li>دوس <b>🛒 سعرها في مصر</b> عشان تعرف السعر قبل ما تنزل.</li>
+<li>اعرض الشاشة على البياع، أو انسخ الأسماء.</li>
+<li>متنساش قسم <b>"وكمان"</b> تحت: أسلاك الجمبر، والكابل، والعلبة، والمقاومات.</li>
+</ol>
+<div class="box tip"><b>💡 اشتري زيادة</b>كارتين RFID زيادة، وريلاي احتياطي، وأسلاك جمبر زيادة. رخاص وبيوفروا مشوار.</div>
+</div></div>
+
+<!-- ============================================================ 12 -->
+<h2 class="ch"><span class="n">12</span>التوصيل وقواعد الأمان</h2>
+<figure><img src="img/d_wire2.jpg" style="max-height:105mm"><figcaption>تبويب 🔌 التوصيل: كل سلك بلونه من أنهي رجل لأنهي رجل (مشروع إنذار الغاز على NodeMCU)</figcaption></figure>
+<div>
+<p>في تبويب 🔌 <b>التوصيل</b> دوس "التالي"، وكل قطعة هتظهر وأسلاكها بتتمد بلونها. تحت الرسمة مكتوب كل سلك من أنهي رجل لأنهي رجل. و"تشغيل تلقائي" بيوريك المشروع كله. وتبويب 📋 <b>جدول الأسلاك</b> فيه نفس التوصيل في جدول تراجع منه.</p>
+<h3>قواعد ذهبية</h3>
+<div class="box danger"><b>⛔ الكهربا 220</b>افصل البريكر قبل ما تلمس أي سلك 220. وأي حاجة فيها 220 خلي فني كهربا يراجعها.</div>
+<ul>
+<li>وصّل كل الأسلاك والبوردة <b>مفصولة</b> عن الكهربا والكابل.</li>
+<li><b>3.3V ولا 5V؟</b> قارئ RC522 و BME280 على <b>3.3V بس</b>. الريلاي والسيرفو وشريط الليد على 5V أو VIN.</li>
+<li><b>مقسّم الجهد:</b> الحساسات اللي بتطلّع 5V محتاجة مقاومتين (MQ-2، رجل ECHO في HC-SR04، YF-S201). المصمم بيحطهم في الشرا ويشرحهم.</li>
+<li><b>الأرضي مشترك:</b> كل أطراف GND بتتوصل ببعض.</li>
+<li><b>مكثف 1000µF</b> بين 5V و GND لو فيه ريلاي أو سيرفو أو ليد. الرجل الطويلة على 5V.</li>
+<li>الملاحظات الصفرا في الخطوات مهمة: بتقولك رجول بتأثر على إقلاع البوردة.</li>
+</ul>
+</div>
+
+<!-- ============================================================ 13 -->
+<h2 class="ch"><span class="n">13</span>الحرق: 4 طرق</h2>
+<table>
+<tr><th>الطريقة</th><th>محتاج</th><th>مناسبة لـ</th></tr>
+<tr><td>(أ) من الموبايل بكابل OTG</td><td>أبلكيشن بيتي + كابل OTG</td><td>الأسهل: حرق وإعداد في خطوة واحدة من غير كمبيوتر</td></tr>
+<tr><td>(ب) من المصمم على الكمبيوتر</td><td>Chrome أو Edge + كابل</td><td>لو معاك كمبيوتر، أو الموبايل مش بيدعم OTG</td></tr>
+<tr><td>(ج) صفحة الحرق + صفحة الجهاز</td><td>Chrome + موبايل</td><td>لو هتجهّز البوردة من غير مشروع لسه</td></tr>
+<tr><td>(د) Arduino IDE</td><td>كمبيوتر</td><td>Uno و Nano بس</td></tr>
+</table>
+
+<h3>(أ) من الموبايل بكابل OTG: الأسهل</h3>
+<div class="row"><figure style="flex:.7"><img src="img/d_code_app.jpg"><figcaption>في المصمم جوه الأبلكيشن: "احرق وجهّز البوردة"</figcaption></figure>
+<div style="flex:1.3">
+<ol class="steps">
+<li>خلّص المشروع في المصمم جوه الأبلكيشن لحد تبويب <b>💻 الكود والتشغيل</b>.</li>
+<li>وصّل البوردة بالموبايل بكابل OTG، ودوس <b>📲 احرق وجهّز البوردة</b>.</li>
+<li>هتفتح صفحة "احرق من الموبايل": البوردة هتظهر في خطوة 1 (CH340 أو CP210x). وافق على إذن USB لما يطلع.</li>
+<li>في خطوة 3 اكتب <b>اسم شبكة البيت والباسورد</b> (بيتحفظوا للمرات الجاية). بيانات السيرفر بتتاخد من إعدادات الأبلكيشن لوحدها.</li>
+<li>دوس <b>احرق</b> وماتشيلش الكابل. الأبلكيشن بيعرف البوردة ESP8266 ولا ESP32، وينزّل السوفت المناسب، ويحرقه، ويتأكد منه.</li>
+<li>بعد الحرق بيبعت للبوردة المشروع والواي فاي والسيرفر. لما تظهر ✅ شيل الكابل، والجهاز هيظهر في <b>أجهزتي</b> خلال دقيقة.</li>
+</ol>
+<div class="box warn"><b>⚠️ لو قال "مقدرناش نوصل للبوردة"</b>دوس على زرار <b>BOOT</b> أو <b>FLASH</b> في البوردة واستمر دايس وانت بتضغط "احرق"، وسيبه بعد ما يبدأ. وجرّب كابل تاني.</div>
+<p class="small">من نفس الشاشة: "البوردة عليها SmartNode بالفعل" بيبعت الإعدادات بس من غير حرق. وتقدر تحرق البوابة والقارئ البعيد بنفس الطريقة. ESP32-S2 و S3 و C3 لسه من الكمبيوتر بس.</p>
+</div></div>
+
+<h3>(ب) من المصمم على الكمبيوتر</h3>
+<ol class="steps">
+<li>في تبويب 💻 <b>الكود والتشغيل</b> اكتب الواي فاي، والسيرفر، وتوكن تليجرام لو عايز.</li>
+<li>وصّل البوردة، ودوس <b>"1) احرق SmartNode"</b>، واختار البورت (CH340 أو CP210x)، واستنى حوالي دقيقة.</li>
+<li>دوس <b>"2) ابعت المشروع والإعدادات"</b> واختار نفس البورت. هتظهر "✅ خلصت!".</li>
+</ol>
+<div class="row"><figure><img src="img/devform.jpg"><figcaption>بيانات الواي فاي والسيرفر</figcaption></figure><figure><img src="img/serial.jpg"><figcaption>نتيجة الإرسال بالكابل</figcaption></figure></div>
+
+<h3>(ج) صفحة الحرق، وبعدين صفحة الجهاز</h3>
+<ol class="steps">
+<li>افتح <span class="ltr">raptark.github.io/SmartNode/flash</span> على Chrome، و"احرق SmartNode". (ESP-01 ليها زرار لوحدها، والبوابة والقارئ ليهم زراير.)</li>
+<li>من الموبايل اتصل بشبكة <span class="ltr">smartnode-xxxxxx</span>. صفحة الجهاز هتفتح لوحدها، أو افتح <span class="ltr">192.168.4.1</span>.</li>
+<li>كمّل من صفحة الجهاز (الجزء 14)، أو من الأبلكيشن: المصمم ← "ابعت لجهاز شغال".</li>
+</ol>
+
+<h3>(د) Arduino Uno و Nano</h3>
+<ol class="steps">
+<li>نزّل Arduino IDE من <span class="ltr">arduino.cc</span>، وسطّب المكتبات اللي المصمم كاتبها من Tools ← Manage Libraries.</li>
+<li>في تبويب الكود دوس "حفظ كملف .ino" وافتحه في Arduino IDE.</li>
+<li>اختار البوردة والبورت ودوس Upload. لو Nano فشل: Processor ← ATmega328P (Old Bootloader).</li>
+<li>افتح Serial Monitor على 9600 عشان تشوف الأحداث.</li>
+</ol>
+
+<!-- ============================================================ 14 -->
+<h2 class="ch"><span class="n">14</span>صفحة الجهاز</h2>
+<p>كل بوردة SmartNode ليها صفحة جواها. بتفتحها من الأبلكيشن (الجهاز ← "صفحة الجهاز")، أو بالـ IP بتاعها على نفس الواي فاي، أو من شبكة <span class="ltr">smartnode-xxxxxx</span> لو لسه ماتظبطتش.</p>
+<div class="row"><figure><img src="img/dev_settings.jpg"><figcaption>الإعدادات</figcaption></figure><figure><img src="img/dev_templates.jpg"><figcaption>مشاريع جاهزة</figcaption></figure><figure><img src="img/dev_rules.jpg"><figcaption>الأوامر التلقائية</figcaption></figure></div>
+<table>
+<tr><th style="width:22%">التبويب</th><th>فيه إيه</th></tr>
+<tr><td>الحالة</td><td>كل المكونات وقراياتها، وآخر كارت اتقرا (الـ UID).</td></tr>
+<tr><td>الإعدادات</td><td>الواي فاي، وسيرفر MQTT، وبوت تليجرام، و <b>Home Assistant</b> (متعلّم من الأول)، و <b>ntfy</b> (اسم القناة)، والاسم والباسورد.</td></tr>
+<tr><td>المكونات</td><td>مشاريع جاهزة، أو تضيف المكونات بإيدك، أو "متقدم: JSON" تلصق فيه إعدادات المصمم.</td></tr>
+<tr><td>الأوامر التلقائية</td><td>"لما يحصل كذا، اعمل كذا" (الجزء 15).</td></tr>
+<tr><td>المواعيد</td><td>تشغيل وإطفاء بالساعة والأيام.</td></tr>
+</table>
+<div class="box tip"><b>💡 نسيت الباسورد أو غيّرت الراوتر؟</b>اضغط زرار الريسيت (أو FLASH أو BOOT) 5 ثواني، والبوردة ترجع لإعدادات المصنع.</div>
+
+<!-- ============================================================ 15 -->
+<h2><span class="n">15</span>الكروت والأوامر التلقائية والمواعيد</h2>
+<h3>تسجيل الكروت (RFID)</h3>
+<ol class="steps">
+<li>المس الكارت للقارئ. الـ UID بتاعه هيظهر في "الحالة"، زي <span class="ltr">A1B2C3D4</span>.</li>
+<li>في المكونات ← قارئ الكروت ← "الكروت المسموحة" حط الـ UID. أكتر من كارت؟ افصل بفاصلة.</li>
+<li>احفظ. لحد ما تحط أول كارت، أي كارت بيطلّع CARD بس ومش بيفتح، ودي حماية مقصودة.</li>
+</ol>
+<div class="box tip"><b>💡 الكيباد</b>الكود الافتراضي 1234. غيّره من المكونات ← الكيباد. بتكتب الكود وبعدين #، و * بتمسح.</div>
+<h3>الأوامر التلقائية</h3>
+<p>بتشتغل جوه البوردة نفسها، يعني بتكمّل حتى لو النت قاطع.</p>
+<table>
+<tr><th>لما</th><th>يحصل</th><th>نفّذ على</th><th>الأمر</th><th>بعد</th></tr>
+<tr><td>حساس الحركة</td><td>ON</td><td>النور</td><td>ON</td><td>0</td></tr>
+<tr><td>حساس الحركة</td><td>OFF</td><td>النور</td><td>OFF</td><td>60 ثانية</td></tr>
+<tr><td>حساس الغاز</td><td>HIGH</td><td>البازر</td><td>ALARM</td><td>0</td></tr>
+<tr><td>مستقبل الريموت</td><td>كود الزرار</td><td>النور</td><td>TOGGLE</td><td>0</td></tr>
+</table>
+<p class="small">"بعد" معناها الأمر يتأخر. ولو جه أمر جديد لنفس المكون قبل الوقت، القديم بيتلغي، فالنور يفضل والع طول ما فيه حركة.</p>
+<h3>المواعيد</h3>
+<p>الساعة والأيام والمكون والأمر، زي "نور بره ON الساعة 18:30 كل يوم". الساعة بتتظبط من النت على توقيت مصر.</p>
+
+<!-- ============================================================ 16 -->
+<h2 class="ch"><span class="n">16</span>التحكم اليومي من الأبلكيشن</h2>
+<table>
+<tr><th style="width:22%">عايز</th><th>تعمل إيه</th></tr>
+<tr><td>تشغّل أو تطفي حاجة</td><td>أجهزتي ← دوس على المربع. أو من الرئيسية ← الأوامر بالصوت.</td></tr>
+<tr><td>تشوف تفاصيل جهاز</td><td>دوس على الجهاز: كل مكون، والقرايات، وصفحة الجهاز، ومعلوماته (الـ ID).</td></tr>
+<tr><td>تشغّل كله أو تطفي كله</td><td>من صفحة الجهاز في الأبلكيشن، أو من تليجرام <span class="ltr">/all_on</span>.</td></tr>
+<tr><td>تعمل لوحة على مزاجك</td><td>لوحتي ← إضافة ← نوع (مفتاح، زرار، Slider، قراية، نص) ← توبيك الإرسال والقراية.</td></tr>
+<tr><td>تشوف اللي حصل</td><td>🔔 فوق: كل الأحداث، والإنذارات بالأحمر.</td></tr>
+<tr><td>العيلة تتحكم</td><td>⚙️ ← شارك البيت ← QR.</td></tr>
+<tr><td>تفتح Home Assistant أو أبلكيشن السيرفر</td><td>سيرفري، أو مربعه في الرئيسية.</td></tr>
+</table>
+<h3>"لوحتي": توبيكات جاهزة</h3>
+<table>
+<tr><th>الجهاز</th><th>توبيك الإرسال</th><th>توبيك القراية</th><th>المفتاح (JSON)</th></tr>
+<tr><td>SmartNode</td><td><span class="ltr">smarthome/ID/lock1/set</span></td><td><span class="ltr">smarthome/ID/lock1/state</span></td><td>state</td></tr>
+<tr><td>Tasmota</td><td><span class="ltr">cmnd/اسم/POWER1</span></td><td><span class="ltr">stat/اسم/POWER1</span></td><td>فاضي</td></tr>
+<tr><td>S.Garage</td><td><span class="ltr">prefix/control/relay1</span></td><td><span class="ltr">prefix/status/relay1</span></td><td>فاضي</td></tr>
+</table>
+<figure><img src="img/panel.jpg" style="max-height:70mm"><figcaption>لوحتي</figcaption></figure>
+
+<!-- ============================================================ 17 -->
+<h2 class="ch"><span class="n">17</span>البوابة DoorKit</h2>
+<p>سوفت خاص للبوابات والأبواب: بوردة ESP8266 (NodeMCU) مع قارئ RC522، وريلاي للقفل، وبازر، وزرار ريسيت. اختار مشروع <b>"البوابة DoorKit"</b> في المصمم، وهو هيسألك القارئ فين:</p>
+<table>
+<tr><th>مكان القارئ</th><th>التوصيل</th><th>السوفت</th></tr>
+<tr><td>جنب البوردة</td><td>أسلاك عادية</td><td>البوابة</td></tr>
+<tr><td>بعيد لحد متر تقريبًا</td><td>كابل شبكة Cat5e بألوان محددة، ومكثفين (10µF و 100nF) جنب القارئ. المصمم بيوريك كل لون رايح فين</td><td>البوابة (كابل طويل): أبطأ شوية عشان الإشارة تستحمل الكابل</td></tr>
+<tr><td>بعيد خالص (بره البيت)</td><td>بوردة D1 mini تانية جنب القارئ، بتكلّم البوابة لاسلكي ومتشفّر</td><td>البوابة + القارئ البعيد. بتربطهم من زرار الربط</td></tr>
+</table>
+<h3>من الأبلكيشن (البوابات)</h3>
+<ul>
+<li><b>افتح</b> البوابة من أي مكان.</li>
+<li><b>الكروت والأكواد والموبايلات:</b> ضيف وامسح.</li>
+<li><b>المستخدمين:</b> أدمن بيتحكم في كل حاجة، ومستخدم عادي بيفتح بس.</li>
+<li><b>الموبايل مفتاح (NFC):</b> قرّب الموبايل من القارئ زي الكارت.</li>
+<li><b>تليجرام:</b> رسالة بكل محاولة فتح، مقبولة أو مرفوضة.</li>
+<li><b>Home Assistant و ntfy:</b> زرار "افتح الباب" وحالة الباب، وإشعار بكل كارت مرفوض.</li>
+</ul>
+<div class="box note"><b>📌 الإعداد الأول</b>بعد الحرق، اتصل من الموبايل بشبكة البوابة، وكمّل من صفحتها: الواي فاي، والأدمن، والكروت.</div>
+
+<!-- ============================================================ 18 -->
+<h2><span class="n">18</span>الإشعارات: ntfy وتليجرام</h2>
+<h3>ntfy: إشعار والموبايل مقفول (الأسهل)</h3>
+<ol class="steps">
+<li>نزّل تطبيق <b>ntfy</b> من Google Play (مجاني).</li>
+<li>في أبلكيشن بيتي: ⚙️ ← <b>🔔 ntfy</b> ← دوس "اسم عشوائي" (اسم صعب محدش يخمنه) ← "ابعته لكل الأجهزة".</li>
+<li>في تطبيق ntfy دوس + واكتب نفس الاسم. أو دوس "افتح في ntfy" من بيتي.</li>
+<li>كل العيلة تشترك في نفس الاسم. أي إنذار غاز أو دخان أو حريق أو مية أو كارت مرفوض هيوصل للكل.</li>
+</ol>
+<h3>بوت تليجرام</h3>
+<ol class="steps">
+<li>في تليجرام كلّم <b>@BotFather</b>، وابعت <span class="ltr">/newbot</span>، واكتب اسم ويوزر بيخلص بـ bot.</li>
+<li>انسخ الـ Token وحطه في المصمم قبل الإرسال، أو صفحة الجهاز ← الإعدادات ← بوت تليجرام.</li>
+<li>ابعت <span class="ltr">/start</span> للبوت، هيرد بالـ Chat ID. حطه في "المسموحين" واحفظ.</li>
+</ol>
+<div class="row"><figure style="flex:.6"><img src="img/tg_status.jpg"><figcaption>/status والزراير (صورة توضيحية)</figcaption></figure>
+<div style="flex:1.4"><table>
+<tr><th>الأمر</th><th>بيعمل إيه</th></tr>
+<tr><td><span class="ltr">/status</span></td><td>حالة كل حاجة</td></tr>
+<tr><td><span class="ltr">/on اسم · /off اسم · /toggle اسم</span></td><td>تشغيل أو إطفاء أو عكس (المعرّف أو الاسم العربي)</td></tr>
+<tr><td><span class="ltr">/open</span></td><td>يفتح الباب</td></tr>
+<tr><td><span class="ltr">/all_on · /all_off</span></td><td>كل الريلايهات</td></tr>
+<tr><td>لوحده</td><td>غاز، مية، دخان، نار، كارت أو كود مرفوض</td></tr>
+</table>
+<div class="box danger"><b>🔒 متبعتش التوكن لحد</b>البوت مش بيرد غير على الـ Chat IDs اللي في "المسموحين".</div></div></div>
+
+<!-- ============================================================ 19 -->
+<h2 class="ch"><span class="n">19</span>أجهزة جاهزة من السوق</h2>
+<p>أبلكيشن بيتي بيتحكم في أجهزة مش من صنعنا، طول ما هي بتتكلم MQTT على نفس السيرفر:</p>
+<table>
+<tr><th>الجهاز</th><th>تعمل إيه</th><th>في بيتي</th></tr>
+<tr><td>بريزة أو مفتاح أو لمبة <b>Tuya</b> الرخيصة</td><td>تغيّر سوفتها لـ <b>OpenBeken</b> (دليل خطوة بخطوة في المصمم ← أدلة). اسم الجهاز يبدأ بـ obk، ونفس السيرفر</td><td>يظهر لوحده</td></tr>
+<tr><td><b>Sonoff و Shelly</b> وأي جهاز جواه ESP</td><td><b>Tasmota</b>: Configuration ← MQTT ← نفس السيرفر</td><td>يظهر لوحده</td></tr>
+<tr><td>شرايط ليد <b>WLED</b></td><td>مشروع WLED في المصمم. Config ← Sync ← MQTT، والتوبيك زي <span class="ltr">wled/salon</span></td><td>⚙️ ← أجهزة من مشاريع تانية ← أضف WLED</td></tr>
+<tr><td>حساسات ومفاتيح <b>Zigbee</b></td><td>دونجل Zigbee وسيرفر البيت (Zigbee2MQTT)</td><td>بيقرا لستة الأجهزة لوحده</td></tr>
+<tr><td><b>S.Garage</b></td><td>نفس السيرفر</td><td>⚙️ ← إضافة جهاز S.Garage</td></tr>
+</table>
+<div class="box warn"><b>⚠️ أجهزة Tuya على سوفت الشركة</b>مش هتظهر غير لما تتحوّل لـ OpenBeken. ولو الجهاز مش بيتكلم MQTT خالص (تكييف، تليفزيون)، استخدم مشروع ريموت IR.</div>
+
+<!-- ============================================================ 20 -->
+<h2><span class="n">20</span>Home Assistant</h2>
+<p>اختياري. لو عندك Home Assistant، أجهزة SmartNode والبوابة بتظهر فيه لوحدها من غير ما تكتب أي حاجة.</p>
+<ol class="steps">
+<li>في Home Assistant: الإعدادات ← الأجهزة والخدمات ← أضف <b>MQTT</b> بنفس السيرفر واليوزر والباسورد.</li>
+<li>في صفحة الجهاز: سيب "Home Assistant" متعلّم (متشغل من الأول).</li>
+<li>لو جهاز ماظهرش: بيتي ← ⚙️ ← Home Assistant ← "خلّي كل الأجهزة تعلن نفسها تاني".</li>
+</ol>
+<table>
+<tr><th>في SmartNode</th><th>في Home Assistant</th></tr>
+<tr><td>ريلاي، بازر</td><td>مفتاح</td></tr>
+<tr><td>ديمر · شريط WS2812</td><td>لمبة بسطوع · لمبة ألوان وتأثير</td></tr>
+<tr><td>زرار، حركة، باب، غاز، مية، دخان</td><td>حساس تشغيل وقفل</td></tr>
+<tr><td>حرارة، رطوبة، كهربا، مية، مسافة، ضوء</td><td>حساسات بأرقام ووحدات</td></tr>
+<tr><td>سيرفو · RFID وكيباد</td><td>ستارة أو باب · آخر قراية</td></tr>
+<tr><td>بوابة DoorKit</td><td>زرار "افتح الباب"، حالة الباب، آخر محاولة</td></tr>
+</table>
+
+<!-- ============================================================ 21 -->
+<h2 class="ch"><span class="n">21</span>سيرفر البيت الكامل</h2>
+<p>جهاز صغير شغّال 24 ساعة: Home Assistant، وسيرفر MQTT جوه البيت، و Zigbee، وكاميرات Frigate، و ESPresense (مين في أنهي أوضة)، وأبلكيشنات الحياة اليومية. الشرح الكامل بالصور على <span class="ltr">raptark.github.io/SmartNode/server</span>.</p>
+<div class="row"><figure style="flex:.7"><img src="img/d_guide_srv.jpg"><figcaption>دليل السيرفر في المصمم</figcaption></figure>
+<div style="flex:1.3">
+<h3>هتحتاج</h3>
+<ul>
+<li><b>Mini PC</b> بمعالج Intel N100 و 16 جيجا رام و SSD، أو <b>Raspberry Pi 5</b> بـ 8 جيجا (يشيل الأساسي والأبلكيشنات الخفيفة).</li>
+<li>Ubuntu Server أو Raspberry Pi OS 64-bit.</li>
+<li>اختياري: دونجل Zigbee، كاميرات RTSP، هارد كبير.</li>
+</ul>
+<h3>التركيب</h3>
+<ol class="steps">
+<li>خلي الراوتر يدي الجهاز IP ثابت.</li>
+<li>على الجهاز اكتب:</li>
+</ol>
+<pre>curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash</pre>
+<ol class="steps" start="3" style="counter-reset:s 2">
+<li>جاوب الأسئلة (Enter = نعم). السكريبت بيركّب كل حاجة ويعمل الباسوردات.</li>
+<li>في الآخر بيطبع بيانات MQTT واللينكات. صوّرها.</li>
+<li>في بيتي ← <b>سيرفري</b> ← "دوّر لوحدك"، وبعدين "اربط بيتي بسيرفر MQTT ده".</li>
+</ol>
+</div></div>
+<table>
+<tr><th>الجزء</th><th>فيه</th></tr>
+<tr><td>الأساسي</td><td>Mosquitto، Home Assistant، Node-RED، صفحة البداية، Uptime Kuma</td></tr>
+<tr><td>Zigbee · الأوض · الكاميرات</td><td>Zigbee2MQTT · ESPresense · Frigate</td></tr>
+<tr><td>الحياة اليومية</td><td>Immich (الصور)، Nextcloud (الملفات)، Jellyfin (الأفلام)، Paperless (الأوراق)، Mealie و Grocy (المطبخ)، Actual (المصروف)، Vaultwarden (الباسوردات)، AdGuard (حجب الإعلانات)، n8n، ntfy</td></tr>
+<tr><td>من بره البيت</td><td>Tailscale، أو ربط بسيرفر MQTT على النت</td></tr>
+</table>
+<div class="box tip"><b>💡 أوامر جاهزة في Home Assistant</b>إشعار ntfy لأي إنذار، وقفل المحبس لو حصل تسريب، ونور بره لما الكاميرا تشوف حد بالليل، وتنبيه لو جهاز فصل 10 دقايق. بتتفعّل من Helpers ← اكتب "SmartNode".</div>
+<p class="small">الباسوردات كلها في <span class="ltr">/opt/smarthome/.env</span>. التحديث: <span class="ltr">sudo /opt/smarthome/scripts/update.sh</span>. النسخة الاحتياطية: <span class="ltr">sudo /opt/smarthome/scripts/backup.sh</span>.</p>
+
+<!-- ============================================================ 22 -->
+<h2 class="ch"><span class="n">22</span>مشروع على مزاجك، وتغيير المشروع</h2>
+<ol class="steps">
+<li>في المصمم اختار <b>"مشروع على مزاجك"</b>، وبعدين البوردة.</li>
+<li>اختار عدد الريلايهات وكل المكونات اللي معاك. المصمم بيوزّعها على الرجول، ولو البوردة مش كفاية هيقولك تختار ESP32 أو KinCony.</li>
+<li>كمّل شرا وتوصيل وحرق زي أي مشروع، واعمل الأوامر التلقائية من صفحة الجهاز.</li>
+</ol>
+<h3>تغيير المشروع من غير حرق تاني</h3>
+<p>السوفت واحد لكل المشاريع، فالتغيير بيبقى في الإعدادات بس:</p>
+<table>
+<tr><th>من فين</th><th>إزاي</th></tr>
+<tr><td>الموبايل بالكابل</td><td>المصمم في الأبلكيشن ← "احرق وجهّز" ← علّم "البوردة عليها SmartNode بالفعل"</td></tr>
+<tr><td>الموبايل من غير كابل</td><td>المصمم في الأبلكيشن ← "ابعت لجهاز شغال" ← اختار الجهاز</td></tr>
+<tr><td>الكمبيوتر</td><td>المصمم ← "2) ابعت المشروع والإعدادات" بس</td></tr>
+<tr><td>صفحة الجهاز</td><td>المكونات ← متقدم ← الصق ← تطبيق ← حفظ</td></tr>
+</table>
+
+<!-- ============================================================ 23 -->
+<h2><span class="n">23</span>المكونات المدعومة والأوامر</h2>
+<table>
+<tr><th>النوع</th><th>المكون</th><th>الأوامر</th><th>الأحداث</th></tr>
+<tr><td>relay</td><td>ريلاي (نور، قفل، أجهزة)</td><td>ON · OFF · TOGGLE</td><td>ON · OFF</td></tr>
+<tr><td>dimmer · ws2812</td><td>ليد متدرج · شريط RGB</td><td>ON · OFF · 0-100 · #RRGGBB · RAINBOW</td><td>ON · OFF</td></tr>
+<tr><td>button · switch</td><td>زرار ضغط · مفتاح حيطة</td><td>—</td><td>PRESS · DOUBLE · LONG / ON · OFF</td></tr>
+<tr><td>pir · door · water · flame · smoke · vibration</td><td>حساسات رقمية</td><td>—</td><td>ON · OFF</td></tr>
+<tr><td>gas · ldr · soil · rain</td><td>حساسات أنالوج (%)</td><td>—</td><td>HIGH · LOW · NORMAL</td></tr>
+<tr><td>dht22 · ds18b20 · bme280</td><td>حرارة ورطوبة وضغط</td><td>—</td><td>HIGH · LOW · NORMAL</td></tr>
+<tr><td>ultrasonic · bh1750 · flow · pzem</td><td>مسافة · ضوء · مية · كهربا</td><td>RESET (flow و pzem)</td><td>HIGH · LOW · NORMAL</td></tr>
+<tr><td>buzzer</td><td>بازر</td><td>BEEP · BEEP:n · ALARM · ON · OFF</td><td>—</td></tr>
+<tr><td>servo</td><td>سيرفو</td><td>OPEN · CLOSE · TOGGLE · زاوية</td><td>OPEN · CLOSE</td></tr>
+<tr><td>rfid · keypad</td><td>قارئ كروت · كيباد</td><td>—</td><td>GRANTED · DENIED · CARD</td></tr>
+<tr><td>ir_rx · ir_tx</td><td>مستقبل ومرسل IR</td><td>NEC:0x.. · SAMSUNG:0x..</td><td>كود الزرار</td></tr>
+</table>
+<p class="small">بوردات KinCony و موديول PCF8574 بيزوّدوا مداخل ومخارج على سلكين بس (I2C)، والمصمم بيتعامل معاهم لوحده. أوامر الجهاز كله على توبيك <span class="ltr">smarthome/ID/cmd</span>: <span class="ltr">HA</span> (إعلان Home Assistant تاني) و <span class="ltr">NTFY اسم|OFF</span>.</p>
+
+<!-- ============================================================ 24 -->
+<h2 class="ch"><span class="n">24</span>حل المشاكل</h2>
+<table>
+<tr><th style="width:28%">المشكلة</th><th style="width:26%">السبب الغالب</th><th>الحل</th></tr>
+<tr><td>البوردة مش ظاهرة في الموبايل (OTG)</td><td>الموبايل مش بيدعم OTG، أو الكابل شحن بس</td><td>فعّل OTG من إعدادات الموبايل لو موجود، وجرّب كابل تاني</td></tr>
+<tr><td>"مقدرناش نوصل للبوردة"</td><td>البوردة مدخلتش وضع الحرق</td><td>اضغط BOOT أو FLASH وانت بتدوس احرق</td></tr>
+<tr><td>البورت مش ظاهر في Chrome</td><td>كابل شحن، أو التعريف ناقص</td><td>غيّر الكابل، وسطّب تعريف CH340 أو CP2102</td></tr>
+<tr><td>"البوردة مردتش" في خطوة 2 (كمبيوتر)</td><td>برنامج تاني فاتح البورت</td><td>اقفل Arduino IDE، وكرّر خطوة 1</td></tr>
+<tr><td>الجهاز مش ظاهر في الأبلكيشن</td><td>السيرفر أو الـ Prefix مختلف، أو الواي فاي 5GHz</td><td>نفس السيرفر ونفس الـ Prefix في البوردة والأبلكيشن، والواي فاي 2.4GHz</td></tr>
+<tr><td>الريلاي شغال على طول أو مش بيقفل</td><td>نوع الريلاي غلط</td><td>غيّر "نوع الريلاي" وابعت تاني، أو "عكس الإشارة" من صفحة الجهاز</td></tr>
+<tr><td>البازر بيصفّر على طول</td><td>الموديول High trigger</td><td>"عكس الإشارة" للبازر</td></tr>
+<tr><td>البوردة بتعمل ريستارت مع الريلاي</td><td>الكهربا ضعيفة</td><td>مكثف 1000µF وشاحن 2A</td></tr>
+<tr><td>قارئ الكروت مش بيقرا</td><td>متوصل على 5V، أو سلك غلط، أو الكابل طويل</td><td>3.3V بس. ولو بعيد استخدم سوفت "كابل طويل" أو القارئ البعيد</td></tr>
+<tr><td>البوت مش بيرد</td><td>الـ Chat ID مش في المسموحين</td><td>ابعت /start وحط الرقم. وعلى ESP8266 خلي MQTT من غير TLS</td></tr>
+<tr><td>الإشعارات مش بتوصل والموبايل مقفول</td><td>ntfy مش متظبط</td><td>نفس اسم القناة في بيتي وتطبيق ntfy، و"ابعته لكل الأجهزة"</td></tr>
+<tr><td>حساس الغاز بيصفّر من غير سبب</td><td>لسه بيسخن، أو الحد واطي</td><td>استنى دقيقتين، وزوّد الحد</td></tr>
+<tr><td>سيرفري مش لاقي السيرفر</td><td>إنت بره البيت، أو السيرفر مقفول</td><td>اتأكد إنك على واي فاي البيت، أو اكتب الـ IP بإيدك</td></tr>
+<tr><td>أبلكيشن على السيرفر مش بيفتح</td><td>ماختارتوش وقت التركيب، أو واقف</td><td>شغّل install.sh تاني، و <span class="ltr">sudo docker ps</span> تشوف الشغال</td></tr>
+</table>
+
+<!-- ============================================================ 25 -->
+<h2><span class="n">25</span>مقارنة بـ Tuya و IoT MQTT Panel</h2>
+<table>
+<tr><th></th><th>SmartNode</th><th>Tuya</th><th>IoT MQTT Panel</th></tr>
+<tr><td>السرعة</td><td>MQTT مباشر، عادةً أقل من ثانية</td><td>سحابة Tuya، وأحيانًا تأخير بسيط</td><td>MQTT مباشر</td></tr>
+<tr><td>إضافة جهاز</td><td>بيظهر لوحده بكل مكوناته</td><td>بيظهر بعد الإقران</td><td>كل زرار بإيدك</td></tr>
+<tr><td>البساطة</td><td>مربعات جاهزة، و"لوحتي" للي عايز</td><td>بسيط جدًا</td><td>محتاج تفهم التوبيكات</td></tr>
+<tr><td>من غير نت</td><td>الأوامر التلقائية جوه البوردة، وصفحة الجهاز، وسيرفر البيت</td><td>أغلبه محتاج سحابة</td><td>محتاج السيرفر</td></tr>
+<tr><td>الإشعارات والموبايل مقفول</td><td>ntfy وتليجرام</td><td>Push</td><td>طول ما هو شغال</td></tr>
+<tr><td>بتعمل الجهاز بنفسك</td><td>المصمم والحرق من الموبايل</td><td>لأ</td><td>لأ</td></tr>
+<tr><td>الخصوصية</td><td>سيرفرك وبياناتك</td><td>سحابة الشركة</td><td>سيرفرك</td></tr>
+</table>
+<div class="box tip"><b>الخلاصة</b>سرعة IoT MQTT Panel، وبساطة Tuya، وبيتك كله بتاعك: بتصمم الجهاز، وتحرقه من الموبايل، وتتحكم فيه من أي مكان.</div>
+
+</body></html>

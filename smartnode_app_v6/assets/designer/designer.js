@@ -94,7 +94,7 @@ function rProject() {
   const groups = [['', 'مشاريع SmartNode', 'سوفت واحد لكل المشاريع، وبيتحكم من أبلكيشن بيتي و Home Assistant.'], ['ext', 'مشاريع بسوفت جاهز من مشاريع مفتوحة مشهورة', 'توصيل وقايمة شرا من هنا، والسوفت من صفحة المشروع نفسه.'], ['guide', 'أنظمة وأجهزة جاهزة تتربط ببيتي', 'أدلة خطوة بخطوة.']];
   setTimeout(filterGrid, 0);
   return `<div class="hero"><h2>عايز تعمل إيه؟ ✨</h2><p>اختار المشروع، وهسألك كام سؤال بسيط، وبعدين أجهزلك كل حاجة.</p>
-  <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div><p style="margin-top:10px"><a href="https://raptark.github.io/SmartNode/guide/" target="_blank" rel="noopener" style="color:#7cc4ff;font-weight:700">📖 دليل البيت الذكي: الأنظمة والأبلكيشنات وربطها بـ Home Assistant</a></p></div>
+  <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div><p style="margin-top:10px"><a href="https://raptark.github.io/SmartNode/guide/" target="_blank" rel="noopener" style="color:#7cc4ff;font-weight:700">📖 دليل البيت الذكي: الأنظمة والأبلكيشنات وربطها بـ Home Assistant</a><br><a href="https://raptark.github.io/SmartNode/downloads/SmartNode_Guide.pdf" target="_blank" rel="noopener" style="color:#7cc4ff;font-weight:700">📘 دليل SmartNode الكامل للمبتدئين (PDF)</a></p></div>
   ${my.length ? `<section class="fambox"><h3>📁 مشاريعي</h3><p class="mut" style="margin:6px 0 0">آخر المشاريع اللي عملتها. افتحها تاني بنفس الإجابات.</p><div class="mylist">${my.map((x, i) => { const P = PROJECTS[x.p]; return `<div class="myitem" role="button" tabindex="0" onclick="openMy(${myList().indexOf(x)})"><span class="ic">${P.icon}</span><div><b>${P.name}</b><span class="d">${BOARDS[x.b].name} · ${new Date(x.t).toLocaleDateString('ar-EG')}</span></div><button class="x" title="امسح" onclick="delMy(${myList().indexOf(x)},event)">✕</button></div>`; }).join('')}</div></section>` : ''}
   <div class="finder"><input id="psearch" type="search" placeholder="🔍 دوّر على مشروع: غاز، باب، زرع، نور..." oninput="filterGrid()" autocomplete="off">
   <div class="catbar">${Object.entries(CATS).map(([k, l]) => `<button data-c="${k}" class="${S.cat === k ? 'on' : ''}" onclick="setCat('${k}')">${l}</button>`).join('')}<button data-c="ext" class="${S.cat === 'ext' ? 'on' : ''}" onclick="setCat('ext')">🧩 سوفت جاهز</button><button data-c="guide" class="${S.cat === 'guide' ? 'on' : ''}" onclick="setCat('guide')">📖 أدلة</button></div></div>
@@ -256,13 +256,14 @@ function rCode() {
     const json = JSON.stringify(R.cfg, null, 2);
     return `<div class="card"><h3 style="margin-top:0">الكود: SmartNode (واحد لكل المشاريع)</h3>
     <p>البوردة بتتحرق بسوفت SmartNode، وده نفس السوفت لكل المشاريع. اللي بيفرق من مشروع لمشروع هو ملف الإعدادات اللي تحت، وفيه المكونات والرجول والأوامر التلقائية.</p>
+    ${APP ? `<div class="card" style="border-color:#16c062;margin:10px 0"><h3 style="margin-top:0">⚡ احرق وجهّز من الموبايل</h3><p class="mut">وصّل البوردة بالموبايل بكابل OTG، والأبلكيشن هيحرق SmartNode ويبعتله المشروع والواي فاي والسيرفر، فيشتغل على طول من غير كمبيوتر ومن غير ما تتصل بنقطة الواي فاي بتاعته.</p><button class="b p" style="flex:none" onclick="flashFromApp()">📲 احرق وجهّز البوردة</button></div>` : ''}
+    ${APP ? '<p class="mut" style="margin-bottom:0">أو من غير كابل OTG، بالكمبيوتر:</p>' : ''}
     <ol>
       <li><b>احرق SmartNode:</b> وصّل البوردة بالكمبيوتر، وافتح ${flashUrl() ? `<a href="${esc(flashUrl())}" target="_blank" style="color:#6fd3a5" onclick="return openExt(this.href)">صفحة الحرق</a>` : 'صفحة الحرق (حط اللينك بتاعها في إعدادات الأبلكيشن)'} من Chrome، ودوس "احرق".</li>
       <li><b>وصّل الواي فاي:</b> من الموبايل اتصل بشبكة <code>smartnode-xxxxxx</code>، وصفحة الإعداد هتفتح لوحدها. من "الإعدادات" اختار شبكة البيت وسيرفر MQTT.</li>
       <li><b>حط الإعدادات:</b> ${APP ? 'دوس "ابعت للجهاز" تحت، واختار الجهاز، وهو هيتظبط لوحده.' : 'في صفحة الجهاز روح لـ "المكونات"، وبعدين "متقدم"، والصق الإعدادات دي، ودوس "تطبيق" وبعدين "حفظ".'}</li>
       ${R.plan.parts.some(p => p.pid === 'rc522') ? '<li><b>سجّل الكروت:</b> المس كل كارت للقارئ، وهيظهر الـ UID بتاعه في صفحة الحالة. ضيفه في "الكروت المسموحة" بتاعة قارئ الكروت. ولحد ما تضيف أول كارت، أي كارت بيطلّع "CARD" بس، ومش بيفتح.</li>' : ''}
     </ol>
-    ${APP ? `<div class="card" style="border-color:#16c062;margin:10px 0"><h3 style="margin-top:0">⚡ احرق وجهّز من الموبايل</h3><p class="mut">وصّل البوردة بالموبايل بكابل OTG، والأبلكيشن هيحرق SmartNode ويبعتله المشروع والواي فاي والسيرفر، فيشتغل على طول من غير كمبيوتر ومن غير ما تتصل بنقطة الواي فاي بتاعته.</p><button class="b p" style="flex:none" onclick="flashFromApp()">📲 احرق وجهّز البوردة</button></div>` : ''}
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${APP ? '<button class="b" style="flex:none" onclick="sendToDevice()">📡 ابعت لجهاز شغال (من غير كابل)</button>' : ''}<button class="b" onclick="copyText(document.getElementById('cfgpre').textContent)">نسخ</button><button class="b" onclick="saveFile('smartnode-${S.project}.json', document.getElementById('cfgpre').textContent)">حفظ كملف</button></div></div>
     ${CAN_FLASH ? flashCard() : (!APP ? '<p class="mut">💡 لو فتحت الصفحة دي من Chrome أو Edge على الكمبيوتر، هتقدر تحرق البوردة وتبعتلها الإعدادات من هنا مباشرة.</p>' : '')}
     <pre id="cfgpre">${esc(json)}</pre>`;
@@ -403,7 +404,7 @@ function rGuide() {
   <div class="card"><h3 style="margin-top:0">🛒 هتحتاج</h3><ul>${p.need.map(x => `<li>${x}</li>`).join('')}</ul></div>
   <div class="card"><h3 style="margin-top:0">🪜 الخطوات</h3><ol>${p.steps.map(x => `<li style="margin:7px 0">${x}</li>`).join('')}</ol></div>
   ${p.warn ? `<div class="err">⚠️ ${p.warn}</div>` : ''}
-  <div class="card"><h3 style="margin-top:0">🔗 اللينكات</h3><div class="flashrow" style="flex-wrap:wrap;gap:8px">${p.links.map(([t, u]) => `<a class="b" style="text-decoration:none" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></div>
+  <div class="card"><h3 style="margin-top:0">🔗 اللينكات</h3><div class="flashrow" style="display:flex;flex-wrap:wrap;gap:8px">${p.links.map(([t, u]) => `<a class="b" style="text-decoration:none;flex:none;width:auto" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></div>
   <div class="nav"><button class="b" onclick="back()">رجوع</button></div>`;
 }
 
