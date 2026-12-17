@@ -13,6 +13,9 @@ void main() {
     if (!f.existsSync()) continue;
     var g = f.readAsStringSync();
     print('----- ${f.path} (قبل)\n$g\n-----');
+    // jcenter اتشال من Gradle، و buildscript القديم (AGP 4.1) بيبوّظ البناء: فلاتر بيوفر AGP لوحده
+    g = g.replaceAll('jcenter()', 'mavenCentral()');
+    g = g.replaceFirst(RegExp(r'buildscript\s*\{[\s\S]*?\n\}\n'), '');
     final kotlin = RegExp(r'''^\s*apply plugin:\s*['"](kotlin-android|org\.jetbrains\.kotlin\.android)['"]\s*$''', multiLine: true);
     final hadKotlin = kotlin.hasMatch(g);
     g = g.replaceAll(kotlin, '');
