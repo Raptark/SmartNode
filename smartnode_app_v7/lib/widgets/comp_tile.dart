@@ -75,7 +75,7 @@ class CompGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 190, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: 128),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 190, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: 146),
       itemCount: device.comps.length,
       itemBuilder: (context, i) => CompTile(device: device, comp: device.comps[i]),
     );
