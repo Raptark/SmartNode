@@ -62,6 +62,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
   tr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0}
   td{border:0!important;padding:3px 0;white-space:normal!important}
   td:first-child{font-size:16px;padding-bottom:4px}
+  td:empty{display:none}
   td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px;font-weight:700}
 }
 .steps2{counter-reset:s;list-style:none;padding:0;margin:0}
@@ -93,19 +94,36 @@ details summary{cursor:pointer;font-weight:700}
     <h2>من الصفر لبيت ذكي كامل، خطوة بخطوة</h2>
     <p>جهاز واحد في البيت عليه Home Assistant وسيرفر الأجهزة والكاميرات وأبلكيشنات الصور والأفلام والباسوردات. مش محتاج تكون مبرمج: هتنسخ أمر واحد بس.</p>
   </div>
-  <nav class="toc"><a href="#need">هتحتاج إيه</a><a href="#os">تجهيز الجهاز</a><a href="#install">التركيب</a><a href="#connect">ربط الأجهزة</a><a href="#apps">كل أبلكيشن</a><a href="#files">الملفات</a><a href="#help">مشاكل وحلول</a></nav>
+  <nav class="toc"><a href="#need">أنهي جهاز؟</a><a href="#os">تجهيز الجهاز</a><a href="#install">التركيب</a><a href="#connect">ربط الأجهزة</a><a href="#apps">كل أبلكيشن</a><a href="#files">الملفات</a><a href="#help">مشاكل وحلول</a></nav>
 
   <section id="need">
-    <h3>هتحتاج إيه</h3>
+    <h3>أنهي جهاز؟ (ممكن جهاز قديم عندك)</h3>
+    <p>مش لازم تشتري جديد. أي كمبيوتر أو لابتوب قديم <span dir="ltr">64-bit</span>، أو Raspberry Pi 4 أو 5، ينفع. السكريبت بيشوف الجهاز لوحده وبيقترح عليك تشغّل إيه على قده.</p>
     <div class="tw"><table>
-      <tr><th>الحاجة</th><th>الأنسب</th><th>ملاحظات</th></tr>
-      <tr><td>الجهاز</td><td>Mini PC بمعالج Intel N100، رام 16 جيجا، SSD 512</td><td>بيشيل كل حاجة وبيصرف كهربا قليلة (حوالي 10 وات)</td></tr>
-      <tr><td>أو</td><td>Raspberry Pi 5 بـ 8 جيجا + SSD أو كارت ميموري A2</td><td>كويس للأساسي والأبلكيشنات الخفيفة، و Frigate و Immich هيبقوا تقال عليه</td></tr>
-      <tr><td>Zigbee (اختياري)</td><td>Sonoff ZBDongle-P أو ZBDongle-E</td><td>بكابل USB تمديد بعيد عن الجهاز</td></tr>
-      <tr><td>كاميرات (اختياري)</td><td>أي كاميرا IP بتدعم RTSP</td><td>Google Coral USB بيخفف Frigate جدًا</td></tr>
-      <tr><td>هارد (اختياري)</td><td>هارد خارجي للأفلام والصور والتسجيلات</td><td></td></tr>
-      <tr><td>فلاشة 8 جيجا</td><td>لتسطيب Ubuntu على Mini PC</td><td></td></tr>
+      <tr><th>الجهاز</th><th>يشيل إيه</th><th>ملاحظات</th></tr>
+      <tr><td>Mini PC جديد (Intel N100، 16 جيجا، SSD)</td><td>كل حاجة، ومعاها الكاميرات والصور</td><td>بيصرف حوالي 10 وات بس. الأنسب لو هتشتري</td></tr>
+      <tr><td>لابتوب قديم</td><td>على حسب الرام (تحت)</td><td>الأحسن في القديم: البطارية بتشتغل UPS لما الكهربا تقطع، وبيصرف أقل من الديسكتوب</td></tr>
+      <tr><td>كمبيوتر ديسكتوب قديم</td><td>على حسب الرام (تحت)</td><td>بيسحب من 40 لـ 80 وات وهو شغال 24 ساعة، فالكهربا في السنة ممكن تبقى أكتر من سعر Mini PC</td></tr>
+      <tr><td>Raspberry Pi 5 (4 أو 8 جيجا)</td><td>الأساسي و Zigbee والأبلكيشنات الخفيفة</td><td>الكاميرات والصور تقال عليه</td></tr>
+      <tr><td>Raspberry Pi 4 (4 أو 8 جيجا)</td><td>الأساسي و Zigbee</td><td>كويس جدًا للبيت الذكي نفسه</td></tr>
+      <tr><td>Raspberry Pi 4 (2 جيجا)</td><td>الأساسي بس</td><td></td></tr>
+      <tr><td>Raspberry Pi 3 أو أقدم، أو جهاز <span dir="ltr">32-bit</span></td><td>مش أنصح بيه</td><td>الرام 1 جيجا، أو النظام مش <span dir="ltr">64-bit</span></td></tr>
     </table></div>
+    <h3 style="margin-top:14px">الرام بتحدد إيه اللي يشتغل</h3>
+    <div class="tw"><table>
+      <tr><th>الرام</th><th>اللي هيشتغل كويس</th></tr>
+      <tr><td>أقل من 4 جيجا</td><td>الأساسي: Home Assistant، سيرفر MQTT، Zigbee، Node-RED</td></tr>
+      <tr><td>4 لـ 8 جيجا</td><td>الأساسي + أغلب أبلكيشنات الحياة اليومية (من غير الكاميرات والصور)</td></tr>
+      <tr><td>8 جيجا وأكتر، ومعالج من 2015 وطالع (4 أنوية)</td><td>كله، ومعاه الكاميرات (Frigate) والصور (Immich)</td></tr>
+    </table></div>
+    <div class="warn">⚠️ تسطيب النظام بيمسح الهارد كله. انقل أي صور أو ملفات مهمة من الجهاز القديم الأول.</div>
+    <h3 style="margin-top:14px">حاجات بتفرق</h3>
+    <ul>
+      <li><b>SSD بدل الهارد العادي:</b> حتى SSD صغير (128 جيجا) رخيص بيخلّي كل حاجة أسرع بكتير.</li>
+      <li><b>كابل نت مش واي فاي:</b> أثبت. على اللابتوب وصّل كابل لو فيه مدخل.</li>
+      <li><b>على Raspberry:</b> SSD بوصلة USB بدل كارت الميموري، لأن الكارت بيبوظ من كتر الكتابة.</li>
+      <li><b>اختياري:</b> دونجل Zigbee (Sonoff ZBDongle-P أو E)، كاميرات IP بتدعم RTSP، Google Coral، هارد كبير للأفلام والتسجيلات.</li>
+    </ul>
   </section>
 
   <section id="os">
@@ -116,11 +134,21 @@ details summary{cursor:pointer;font-weight:700}
       <li><b>سطّب</b>دخّل الفلاشة واعمل Boot منها (F7 أو F11 أو Del وقت التشغيل). اختار اللغة الإنجليزي، ووصّل كابل النت، وعلّم على "Install OpenSSH server". اكتب اسم مستخدم وباسورد افتكرهم.</li>
       <li><b>اعرف الـ IP</b>بعد ما يقوم اكتب <code>hostname -I</code>، أو شوفه من صفحة الراوتر.</li>
     </ol></details>
+    <details><summary>كمبيوتر أو لابتوب قديم: نفس خطوات Ubuntu، وزيادة كام حاجة</summary><ol class="steps2" style="margin-top:10px">
+      <li><b>اتأكد إنه <span dir="ltr">64-bit</span></b>أي جهاز من 2010 وطالع غالبًا <span dir="ltr">64-bit</span>. لو التسطيب قال "not supported" يبقى الجهاز <span dir="ltr">32-bit</span> ومش هينفع.</li>
+      <li><b>اعمل Boot من الفلاشة</b>شغّل الجهاز واضغط على طول على زرار قايمة الإقلاع: غالبًا F12 (Dell و Lenovo)، أو F9 (HP)، أو F11 (MSI)، أو F8 (Asus)، أو Esc. اختار الفلاشة.</li>
+      <li><b>لو الفلاشة مش ظاهرة</b>ادخل الـ BIOS (Del أو F2 أو F10 وقت التشغيل)، واقفل Secure Boot، وخلي USB أول حاجة في Boot Order.</li>
+      <li><b>سطّب Ubuntu Server</b>زي خطوات Mini PC فوق، واختار "Use an entire disk".</li>
+      <li><b>يقوم لوحده بعد انقطاع الكهربا</b>في الـ BIOS دوّر على "Restore on AC Power Loss" أو "AC Power Recovery" أو "After Power Failure" وخليها <b>Power On</b>. كده لما الكهربا ترجع، السيرفر يشتغل لوحده.</li>
+      <li><b>اللابتوب</b>السكريبت هيسألك "أخلّي قفل الغطا مايوقفش الجهاز؟". قول أيوه، وبعدها تقفل الغطا وتحطه في أي حتة. وخليه على الشاحن على طول.</li>
+    </ol></details>
     <details><summary>Raspberry Pi 5: Raspberry Pi OS</summary><ol class="steps2" style="margin-top:10px">
       <li><b>نزّل Raspberry Pi Imager</b>من <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">raspberrypi.com/software</a>.</li>
-      <li><b>اختار</b>Raspberry Pi 5 ← Raspberry Pi OS Lite (64-bit) ← الكارت أو الـ SSD.</li>
+      <li><b>اختار</b>Raspberry Pi 5 ← Raspberry Pi OS Lite (<span dir="ltr">64-bit</span>) ← الكارت أو الـ SSD.</li>
       <li><b>الإعدادات (الترس)</b>اسم الجهاز smarthome، ويوزر وباسورد، والواي فاي لو مش هتستخدم كابل، وفعّل SSH.</li>
       <li><b>شغّله</b>واستنى دقيقتين، وهتلاقيه في الراوتر باسم smarthome.</li>
+      <li><b>من SSD بدل الكارت (الأحسن)</b>في Imager اختار الـ SSD المتوصل بوصلة USB بدل الكارت. Pi 4 و Pi 5 بيقوموا من USB لوحدهم. وعلى Pi 4 قديم لو مقامش: شغّله مرة من كارت فيه Raspberry Pi OS، واكتب <code>sudo raspi-config</code> ← Advanced Options ← Boot Order ← USB Boot.</li>
+      <li><b>الباور</b>استخدم الشاحن الأصلي (5V 3A لـ Pi 4، و 5V 5A لـ Pi 5). الشواحن الضعيفة بتعمل مشاكل غريبة.</li>
     </ol></details>
     <details><summary>توصل للجهاز من الموبايل أو الكمبيوتر (SSH)</summary>
       <p>من الكمبيوتر: افتح Terminal أو PowerShell واكتب <code>ssh اسم_المستخدم@IP_الجهاز</code>.</p>

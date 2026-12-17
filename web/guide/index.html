@@ -62,6 +62,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
   tr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0}
   td{border:0!important;padding:3px 0;white-space:normal!important}
   td:first-child{font-size:16px;padding-bottom:4px}
+  td:empty{display:none}
   td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px;font-weight:700}
 }
 </style>
@@ -200,7 +201,15 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
 
   <section id="server">
     <h3>سيرفر المستوى 3 بأمر واحد</h3>
-    <p>على Mini PC أو Raspberry Pi 5 (Ubuntu أو Raspberry Pi OS 64-bit)، افتح Terminal واكتب:</p>
+    <p><b>مش لازم تشتري جهاز:</b> كمبيوتر أو لابتوب قديم <span dir="ltr">64-bit</span>، أو Raspberry Pi 4 أو 5، ينفعوا. السكريبت بيشوف الرام والهارد لوحده، ويقترح تشغّل إيه على قد الجهاز، ولو لابتوب بيخلّي قفل الغطا مايوقفوش.</p>
+    <div class="tw"><table>
+      <tr><th>الرام</th><th>يشيل إيه</th></tr>
+      <tr><td>أقل من 4 جيجا</td><td>الأساسي: Home Assistant، سيرفر MQTT، Zigbee</td></tr>
+      <tr><td>4 لـ 8 جيجا</td><td>الأساسي + أغلب الأبلكيشنات اليومية</td></tr>
+      <tr><td>8 جيجا وأكتر</td><td>كله، ومعاه الكاميرات والصور</td></tr>
+    </table></div>
+    <p class="mut">اللابتوب القديم أحسن من الديسكتوب: البطارية بتشتغل UPS، وبيصرف كهربا أقل. وعلى Raspberry استخدم SSD بدل كارت الميموري. التفاصيل كلها في <a href="../server/#need">صفحة السيرفر</a>.</p>
+    <p>على الجهاز، افتح Terminal واكتب:</p>
     <pre id="cmd">curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash</pre>
     <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{this.textContent='اتنسخ ✓'})">انسخ الأمر</button>
     <p>بيركّب Docker، ويسألك تشغّل إيه، ويعمل باسوردات قوية، وفي الآخر بيطبعلك بيانات MQTT للأجهزة والأبلكيشن وكل اللينكات.</p>

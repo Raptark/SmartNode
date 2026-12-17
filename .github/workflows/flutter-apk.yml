@@ -5,15 +5,18 @@ name: Build Flutter APK
 on:
   push:
     branches: [main, master]
-    paths: ['smartnode_app_v6/**', 'designer/**', '.github/workflows/flutter-apk.yml']
+    paths: ['smartnode_app_v7/**', 'designer/**', '.github/workflows/flutter-apk.yml']
   workflow_dispatch:
+
+permissions:
+  contents: write   # عشان صور الشاشات تترفع على فرع app-screens
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: smartnode_app_v6
+        working-directory: smartnode_app_v7
     steps:
       - uses: actions/checkout@v4
 
@@ -49,10 +52,28 @@ jobs:
       - name: Test phone flasher (simulated ESP ROM)
         run: flutter test test/flasher_test.dart
 
+      - name: Real app screenshots (for guides and videos)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+          flutter test test/screens_test.dart || true
+          ls -la screenshots || true
+
+      - name: Publish screenshots to branch app-screens
+        continue-on-error: true
+        run: |
+          [ -d screenshots ] || exit 0
+          mkdir -p /tmp/shots && cp screenshots/*.png /tmp/shots/
+          cd /tmp/shots
+          git init -q -b app-screens
+          git config user.name "SmartNode Bot"; git config user.email "bot@smartnode.local"
+          git add -A && git commit -qm "App screenshots ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" app-screens
+
       - name: Build APK
         run: flutter build apk --release
 
       - uses: actions/upload-artifact@v4
         with:
           name: smartnode-flutter-apk
-          path: smartnode_app_v6/build/app/outputs/flutter-apk/app-release.apk
+          path: smartnode_app_v7/build/app/outputs/flutter-apk/app-release.apk

@@ -78,7 +78,7 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
     <li>صفحة الجهاز</li>
     <li>الكروت والأوامر التلقائية والمواعيد</li>
     <li>التحكم اليومي من الأبلكيشن</li>
-    <li>البوابة DoorKit</li>
+    <li>البوابة DoorKit وكل طرق الفتح</li>
     <li>الإشعارات: ntfy وتليجرام</li>
     <li>أجهزة جاهزة من السوق</li>
     <li>Home Assistant</li>
@@ -88,7 +88,7 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
     <li>حل المشاكل</li>
     <li>مقارنة بـ Tuya و IoT MQTT Panel</li>
   </ol>
-  <p class="small" style="margin-top:18px">كل الصفحات: <span class="ltr">raptark.github.io/SmartNode</span> · نسخة ديسمبر 2026</p>
+  <p class="small" style="margin-top:18px">كل الصفحات: <span class="ltr">raptark.github.io/SmartNode</span> · نسخة 17 ديسمبر 2026</p>
 </section>
 
 <!-- ============================================================ 1 -->
@@ -450,7 +450,7 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 
 <!-- ============================================================ 17 -->
 <h2 class="ch"><span class="n">17</span>البوابة DoorKit</h2>
-<p>سوفت خاص للبوابات والأبواب: بوردة ESP8266 (NodeMCU) مع قارئ RC522، وريلاي للقفل، وبازر، وزرار ريسيت. اختار مشروع <b>"البوابة DoorKit"</b> في المصمم، وهو هيسألك القارئ فين:</p>
+<p>سوفت خاص للبوابات والأبواب: بوردة ESP8266 (NodeMCU) مع قارئ RC522، وريلاي قناة واحدة، وزرار ريسيت، وبازر <b>اختياري</b>. الريلاي بيتركب على التوازي مع زرار الفتح في الانتركم (COM و NO على طرفين الزرار)، من غير ما تقطع أي سلك، فالزرار القديم يفضل شغال. اختار مشروع <b>"البوابة DoorKit"</b> في المصمم، وهو هيسألك القارئ فين:</p>
 <table>
 <tr><th>مكان القارئ</th><th>التوصيل</th><th>السوفت</th></tr>
 <tr><td>جنب البوردة</td><td>أسلاك عادية</td><td>البوابة</td></tr>
@@ -466,7 +466,28 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 <li><b>تليجرام:</b> رسالة بكل محاولة فتح، مقبولة أو مرفوضة.</li>
 <li><b>Home Assistant و ntfy:</b> زرار "افتح الباب" وحالة الباب، وإشعار بكل كارت مرفوض.</li>
 </ul>
-<div class="box note"><b>📌 الإعداد الأول</b>بعد الحرق، اتصل من الموبايل بشبكة البوابة، وكمّل من صفحتها: الواي فاي، والأدمن، والكروت.</div>
+<div class="box note"><b>📌 الإعداد الأول</b>بعد الحرق، اتصل من الموبايل بشبكة <span class="ltr">DoorKit-xxxx</span> (الباسورد <span class="ltr">12345678</span>)، وافتح <span class="ltr">192.168.4.1</span>. ادخل بـ <span class="ltr">admin</span> و <span class="ltr">admin1234</span>، و<b>غيّرهم فورًا</b> هما وباسورد الشبكة. وبعدين الواي فاي والكروت.</div>
+<div class="box tip"><b>🔔 البازر اختياري</b>مقفول من الأول. لو ركّبته (بازر 5V بترانزستور 2N2222 ومقاومة 1k على D0)، فعّله من الإعدادات ← "🔔 فيه بازر متوصل"، وهتسمع صفارة تجربة. من غيره، هتعرف إن الباب اتفتح من تكّة الريلاي.</div>
+<div class="box warn"><b>🔁 الريسيت</b>زرار الريسيت (D4): ضغطة 5 ثواني ترجّع يوزر وباسورد الأدمن ونقطة الواي فاي للافتراضي والكروت تفضل، وضغطة 10 ثواني تمسح كل حاجة.</div>
+
+<h3>كل طرق فتح البوابة</h3>
+<table>
+<tr><th style="width:24%">الطريقة</th><th>لمين</th><th>إزاي</th></tr>
+<tr><td>💳 كارت أو ميدالية RFID</td><td>أي حد، من غير موبايل</td><td>الأدمن يسجّله من الكروت ← "سجّل كارت" ويقرّبه من القارئ</td></tr>
+<tr><td>🔢 كود أرقام</td><td>الضيوف</td><td>الأدمن يضيفه من الكروت ← أكواد الأرقام. الضيف يكتبه في صفحة البوردة أو يبعته للبوت، وبعد الزيارة يتوقف</td></tr>
+<tr><td>📱 الموبايل مفتاح NFC</td><td>أندرويد</td><td>من أبلكيشن البوابة: "سجّل الموبايل ده"، وبعدها افتح قفل الموبايل وقرّبه من القارئ حتى لو الأبلكيشن مقفول</td></tr>
+<tr><td>🏠 أبلكيشن بيتي</td><td>أي حد في العيلة</td><td>البوابات ← "افتح". ولو البوابة متربطة بسيرفر MQTT بيشتغل من أي مكان</td></tr>
+<tr><td>✈️ بوت تليجرام</td><td>من بره البيت</td><td>كل فرد يبعت <span class="ltr">/link</span> والكود، وبعدها زرار "🔓 افتح الباب"</td></tr>
+<tr><td>🔑 اختصار الآيفون</td><td>آيفون</td><td>Shortcuts ← + ← Get Contents of URL: العنوان <span class="ltr">http://IP/api/open</span>، و Method POST، و Header <span class="ltr">X-Key</span> = مفتاح الاختصارات، و JSON فيه <span class="ltr">relay = 1</span></td></tr>
+<tr><td>🗣️ سيري وأيقونة</td><td>آيفون</td><td>ضغطة طويلة على الاختصار ← Add to Home Screen، أو قول "Hey Siri، افتح الباب"</td></tr>
+<tr><td>👆 خبطتين على ضهر الموبايل</td><td>آيفون</td><td>Settings ← Accessibility ← Touch ← Back Tap ← Double Tap ← "افتح الباب"</td></tr>
+<tr><td>🏷️ ستيكر NFC يشغّل الاختصار</td><td>آيفون</td><td>Shortcuts ← Automation ← + ← NFC ← Scan على الستيكر ← Run Immediately ← "افتح الباب". الستيكر مفيهوش أي سر</td></tr>
+<tr><td>🔗 ستيكر NFC فيه لينك الفتح</td><td>أي موبايل</td><td>من أبلكيشن NFC Tools: Write ← URL ← الصق "لينك الفتح". خليه جوه البيت، لأن اللي يقراه ياخد المفتاح</td></tr>
+<tr><td>🧩 ويدجت بضغطة</td><td>أندرويد</td><td>أبلكيشن HTTP Shortcuts: POST على <span class="ltr">/api/open</span>، و Header <span class="ltr">X-Key</span>، و Body <span class="ltr">{"relay":1}</span>، وضيفه Widget</td></tr>
+<tr><td>🌐 صفحة البوردة كأيقونة</td><td>آيفون وأندرويد</td><td>افتح <span class="ltr">http://IP</span> ← Add to Home Screen، وسجّل دخول مرة واحدة</td></tr>
+</table>
+<p class="small"><b>مفتاح الاختصارات:</b> كل يوزر ليه مفتاح ثابت، تلاقيه في صفحة البوابة أو الأبلكيشن ← المستخدمين ← "🔑 مفتاح الاختصارات"، ومعاه "لينك الفتح" <span class="ltr">http://IP/open?key=...</span>. متبعتهوش لحد، ولو اتسرب دوس "مفتاح جديد" والقديم يبطل. الاختصارات والستيكرات محتاجة الموبايل يكون على نفس واي فاي البوردة، ومن بره البيت استخدم تليجرام أو بيتي.</p>
+<div class="box tip"><b>💡 اختار لكل فرد طريقته</b>من غير موبايل: كارت. أندرويد: مفتاح NFC. آيفون: اختصار بخبطتين أو بستيكر. بره البيت: تليجرام أو بيتي. الضيوف: كود.</div>
 
 <!-- ============================================================ 18 -->
 <h2><span class="n">18</span>الإشعارات: ntfy وتليجرام</h2>
@@ -531,11 +552,7 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 <div class="row"><figure style="flex:.7"><img src="img/d_guide_srv.jpg"><figcaption>دليل السيرفر في المصمم</figcaption></figure>
 <div style="flex:1.3">
 <h3>هتحتاج</h3>
-<ul>
-<li><b>Mini PC</b> بمعالج Intel N100 و 16 جيجا رام و SSD، أو <b>Raspberry Pi 5</b> بـ 8 جيجا (يشيل الأساسي والأبلكيشنات الخفيفة).</li>
-<li>Ubuntu Server أو Raspberry Pi OS 64-bit.</li>
-<li>اختياري: دونجل Zigbee، كاميرات RTSP، هارد كبير.</li>
-</ul>
+<p>جهاز شغّال 24 ساعة: Mini PC جديد، أو <b>كمبيوتر أو لابتوب قديم عندك</b>، أو Raspberry Pi 4 أو 5 (الجدول تحت). والنظام Ubuntu Server أو Raspberry Pi OS (<span class="ltr">64-bit</span>). واختياري: دونجل Zigbee، كاميرات RTSP، هارد كبير.</p>
 <h3>التركيب</h3>
 <ol class="steps">
 <li>خلي الراوتر يدي الجهاز IP ثابت.</li>
@@ -543,11 +560,38 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 </ol>
 <pre>curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash</pre>
 <ol class="steps" start="3" style="counter-reset:s 2">
-<li>جاوب الأسئلة (Enter = نعم). السكريبت بيركّب كل حاجة ويعمل الباسوردات.</li>
+<li>السكريبت بيشوف الرام والهارد ويقترح تشغّل إيه على قد الجهاز. جاوب الأسئلة (Enter = الاقتراح).</li>
 <li>في الآخر بيطبع بيانات MQTT واللينكات. صوّرها.</li>
 <li>في بيتي ← <b>سيرفري</b> ← "دوّر لوحدك"، وبعدين "اربط بيتي بسيرفر MQTT ده".</li>
 </ol>
 </div></div>
+<h3>أنهي جهاز؟ ينفع القديم</h3>
+<table>
+<tr><th style="width:30%">الجهاز</th><th>يشيل إيه</th><th>ملاحظات</th></tr>
+<tr><td>Mini PC جديد (N100، 16 جيجا، SSD)</td><td>كل حاجة</td><td>حوالي 10 وات. الأنسب لو هتشتري</td></tr>
+<tr><td>لابتوب قديم</td><td>على قد الرام</td><td>الأحسن في القديم: البطارية UPS، وبيصرف أقل</td></tr>
+<tr><td>كمبيوتر ديسكتوب قديم</td><td>على قد الرام</td><td>بيسحب 40 لـ 80 وات 24 ساعة، فالكهربا في السنة ممكن تعدّي سعر Mini PC</td></tr>
+<tr><td>Raspberry Pi 5</td><td>الأساسي و Zigbee والأبلكيشنات الخفيفة</td><td>الكاميرات والصور تقال عليه</td></tr>
+<tr><td>Raspberry Pi 4 (4 جيجا وأكتر)</td><td>الأساسي و Zigbee</td><td>كويس جدًا للبيت الذكي</td></tr>
+<tr><td>Pi 3 أو أقدم، أو جهاز <span class="ltr">32-bit</span></td><td>مش أنصح بيه</td><td></td></tr>
+</table>
+<table>
+<tr><th style="width:30%">الرام</th><th>يشيل إيه</th></tr>
+<tr><td>أقل من 4 جيجا</td><td>الأساسي: Home Assistant، سيرفر MQTT، Zigbee، Node-RED</td></tr>
+<tr><td>4 لـ 8 جيجا</td><td>الأساسي + أغلب الأبلكيشنات اليومية</td></tr>
+<tr><td>8 جيجا وأكتر، و 4 أنوية</td><td>كله، ومعاه الكاميرات والصور</td></tr>
+</table>
+<h3>الجهاز القديم خطوة بخطوة</h3>
+<ol class="steps">
+<li><b>انقل ملفاتك المهمة الأول:</b> التسطيب بيمسح الهارد كله.</li>
+<li>نزّل Ubuntu Server من <span class="ltr">ubuntu.com/download/server</span>، واعمل فلاشة Boot ببرنامج balenaEtcher أو Rufus.</li>
+<li>دخّل الفلاشة واضغط على زرار قايمة الإقلاع وقت التشغيل: غالبًا F12 (Dell و Lenovo)، F9 (HP)، F11 (MSI)، F8 (Asus)، أو Esc. اختار الفلاشة.</li>
+<li>لو الفلاشة مش ظاهرة: ادخل الـ BIOS (Del أو F2 أو F10)، واقفل Secure Boot، وخلي USB أول حاجة.</li>
+<li>سطّب واختار "Use an entire disk"، وعلّم "Install OpenSSH server"، واكتب يوزر وباسورد.</li>
+<li>في الـ BIOS خلي "Restore on AC Power Loss" على <b>Power On</b>، عشان يشتغل لوحده لما الكهربا ترجع.</li>
+<li>اكتب أمر التركيب. ولو لابتوب، السكريبت هيسألك يخلّي قفل الغطا مايوقفوش: قول أيوه، وخليه على الشاحن.</li>
+</ol>
+<div class="box tip"><b>💡 حاجات بتفرق</b>SSD بدل الهارد العادي (حتى 128 جيجا)، وكابل نت بدل الواي فاي. وعلى Raspberry: SSD بوصلة USB بدل كارت الميموري، والشاحن الأصلي (5V 3A لـ Pi 4، و 5V 5A لـ Pi 5).</div>
 <table>
 <tr><th>الجزء</th><th>فيه</th></tr>
 <tr><td>الأساسي</td><td>Mosquitto، Home Assistant، Node-RED، صفحة البداية، Uptime Kuma</td></tr>

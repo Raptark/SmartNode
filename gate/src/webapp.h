@@ -93,6 +93,11 @@ nav button.on{color:#22c55e}
    <label>اسم مستخدم جديد (اختياري)</label><input id="mu">
    <label>باسورد جديد (اختياري)</label><input id="mp" type="password">
    <button class="pri" onclick="saveMe()">حفظ</button></div>
+  <div class="card"><h2>🔑 مفتاح الاختصارات</h2>
+   <p style="opacity:.75;margin:4px 0 8px">يفتح الباب بخطوة واحدة من اختصار آيفون أو ستيكر NFC أو ويدجت، من غير تسجيل دخول. اعمل يوزر لكل جهاز، فلو حاجة ضاعت تمسح يوزرها بس.</p>
+   <button onclick="skey(false)">اعرض المفتاح</button> <button onclick="skey(true)">اعمل مفتاح جديد</button>
+   <div id="skbox" class="hide" style="margin-top:8px"><label>المفتاح (Header اسمه X-Key على /api/open)</label><input id="skk" readonly dir="ltr" onclick="this.select()">
+   <label>لينك الفتح</label><input id="sku" readonly dir="ltr" onclick="this.select()"></div></div>
   <div class="card admin"><h2>إضافة مستخدم</h2>
    <input id="nu" placeholder="اسم المستخدم"><input id="np" type="password" placeholder="الباسورد (6 على الأقل)">
    <label><input type="checkbox" id="na" class="chk">أدمن (يقدر يضيف ويمسح)</label><br><br>
@@ -109,6 +114,7 @@ nav button.on{color:#22c55e}
    <button class="pri" onclick="saveWifi()">حفظ واتصال</button></div>
   <div class="card admin"><h2>الباب والريلاي</h2>
    <label>مدة الفتح (ملي ثانية)</label><input id="pu" type="number" min="200" max="10000">
+   <label><input type="checkbox" id="bz" class="chk">🔔 فيه بازر متوصل (D0)</label><br>
    <label><input type="checkbox" id="r2" class="chk">تشغيل الريلاي التاني</label><br>
    <label>اسم زرار الريلاي التاني</label><input id="r2l">
    <label>باسورد نقطة واي فاي البوردة (8 على الأقل)</label><input id="ap" type="password" placeholder="سيبه فاضي لو مش هتغيره">
@@ -221,6 +227,7 @@ async function loadUsers(){if(!ADM)return;const l=await api('/api/users');
  $('ul').innerHTML=l.map(u=>`<div class="item"><div><b>${esc(u.name)}</b><small>${u.admin?'أدمن':'فتح بس'}</small></div><button class="dan" onclick="delUser('${esc(u.name)}')">مسح</button></div>`).join('')}
 async function addUser(){try{await api('/api/users/add',{u:$('nu').value,p:$('np').value,admin:$('na').checked});$('nu').value=$('np').value='';toast('اتضاف');loadUsers()}catch(e){}}
 async function delUser(n){if(!confirm('مسح '+n+'؟'))return;try{await api('/api/users/del',{u:n});loadUsers()}catch(e){}}
+async function skey(n){if(n&&!confirm('المفتاح القديم هيبطل. متأكد؟'))return;try{const r=await api('/api/skey',{new:n});$('skk').value=r.key;$('sku').value=r.url;$('skbox').classList.remove('hide');if(n)toast('اتعمل مفتاح جديد')}catch(e){}}
 async function saveMe(){try{await api('/api/me',{old:$('mo').value,newUser:$('mu').value,newPass:$('mp').value});$('mo').value=$('mu').value=$('mp').value='';toast('اتحفظ');status()}catch(e){}}
 async function loadReaders(){const r=await api('/api/readers');
  $('rds').textContent=r.pairing?'⏳ مستني القارئ... شغّل بوردة القارئ دلوقتي':(r.list.length?'':'مفيش قارئ بعيد متربط');
@@ -233,12 +240,12 @@ async function loadMq(){const m=await api('/api/mqtt');$('mqo').checked=m.on;$('
 async function saveMq(){const o={on:$('mqo').checked,host:$('mqh').value.trim(),port:+$('mqp').value,tls:$('mqt').checked,user:$('mqu').value.trim(),prefix:$('mqx').value.trim(),ha:$('mqha').checked,ntfy:$('nft').value.trim()};if($('mqw').value)o.pass=$('mqw').value;
  try{await api('/api/mqtt',o);$('mqw').value='';toast('اتحفظ');setTimeout(loadMq,4000)}catch(e){}}
 async function loadSet(){const g=await api('/api/log');$('lg').innerHTML=g.map(x=>`<div class="log"><span>${x.t}</span>${esc(x.m)}</div>`).join('')||'<div class="muted">فاضي</div>';
- if(!ADM)return;loadTg();loadReaders();loadMq();const s=await api('/api/settings');$('sn').value=s.ssid;$('pu').value=s.pulse;$('r2').checked=s.r2;$('r2l').value=s.r2label}
+ if(!ADM)return;loadTg();loadReaders();loadMq();const s=await api('/api/settings');$('sn').value=s.ssid;$('pu').value=s.pulse;$('r2').checked=s.r2;$('r2l').value=s.r2label;$('bz').checked=!!s.beep}
 async function scan(){toast('بيدور على الشبكات...');const l=await api('/api/scan');
  $('ss').innerHTML='<option value="">اختار شبكة</option>'+l.sort((a,b)=>b.rssi-a.rssi).map(n=>`<option>${esc(n.ssid)}</option>`).join('');
  $('ss').onchange=()=>{if($('ss').value)$('sn').value=$('ss').value}}
 async function saveWifi(){try{await api('/api/settings',{ssid:$('sn').value,wpass:$('sp').value});toast('البوردة بتعيد التشغيل... ادخل تاني بعد دقيقة')}catch(e){}}
-async function saveSet(){const o={pulse:+$('pu').value,r2:$('r2').checked,r2label:$('r2l').value};if($('ap').value)o.apPass=$('ap').value;
+async function saveSet(){const o={pulse:+$('pu').value,r2:$('r2').checked,r2label:$('r2l').value,beep:$('bz').checked};if($('ap').value)o.apPass=$('ap').value;
  try{await api('/api/settings',o);$('ap').value='';toast('اتحفظ');status()}catch(e){}}
 async function reboot(){if(confirm('إعادة تشغيل؟'))try{await api('/api/reboot',{});toast('بتعيد التشغيل')}catch(e){}}
 function start(){$('login').classList.add('hide');$('app').classList.remove('hide');$('nav').classList.remove('hide');status();clearInterval(timer);timer=setInterval(status,5000)}

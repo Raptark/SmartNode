@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # سيرفر البيت الذكي الكامل لـ SmartNode
-# التركيب بأمر واحد على Raspberry Pi 5 أو Mini PC (Ubuntu / Debian / Raspberry Pi OS 64-bit):
+# التركيب بأمر واحد على Mini PC، أو كمبيوتر أو لابتوب قديم، أو Raspberry Pi 4 و 5 (Ubuntu / Debian / Raspberry Pi OS 64-bit):
 #   curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash
 # أو من جوه الفولدر:  sudo ./install.sh        (--all = كل حاجة من غير أسئلة)
 set -euo pipefail
@@ -23,7 +23,7 @@ setenv() { # setenv KEY VALUE  (في .env)
 getenv() { grep "^$1=" .env | head -1 | cut -d= -f2-; }
 
 [[ $EUID -eq 0 ]] || die "شغّله بـ sudo"
-[[ "$(uname -m)" =~ ^(x86_64|aarch64|arm64)$ ]] || die "محتاج نظام 64-bit (x86_64 أو arm64)"
+[[ "$(uname -m)" =~ ^(x86_64|aarch64|arm64)$ ]] || die "محتاج نظام 64-bit. على Raspberry Pi سطّب Raspberry Pi OS (64-bit)، وعلى الكمبيوتر القديم Ubuntu Server (64-bit). الأجهزة 32-bit خالص مش هتنفع."
 
 # ------------------------------------------------------------------ الملفات
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo /nonexistent)"
@@ -67,14 +67,48 @@ if (( FIRST )); then
 fi
 set -a; . ./.env; set +a
 
+# ------------------------------------------------------------------ الجهاز: يشيل إيه؟
+say "بنشوف الجهاز"
+RAM_GB=$(awk '/MemTotal/ {printf "%d", ($2/1024/1024)+0.5}' /proc/meminfo)
+CORES=$(nproc 2>/dev/null || echo 1)
+MODEL=$( { tr -d '\0' < /proc/device-tree/model; } 2>/dev/null || true)
+ROOTDEV=$(findmnt -no SOURCE / 2>/dev/null | sed 's#/dev/##; s#[0-9]*$##; s#p$##')
+ROT=$(cat /sys/block/$ROOTDEV/queue/rotational 2>/dev/null || echo 0)
+LAPTOP=0; ls /sys/class/power_supply/BAT* >/dev/null 2>&1 && LAPTOP=1
+echo "الرام: ${RAM_GB} جيجا · الأنوية: ${CORES}${MODEL:+ · $MODEL}"
+# الافتراضي على قد الجهاز: الكاميرات والصور تقال
+DEF_APPS=y; DEF_CAM=y; DEF_IMMICH=y
+if (( RAM_GB < 4 )); then
+  warn "الرام أقل من 4 جيجا: هنشغّل الأساسي و Zigbee بس. الأبلكيشنات والكاميرات والصور هتبقى تقيلة."
+  DEF_APPS=n; DEF_CAM=n; DEF_IMMICH=n
+elif (( RAM_GB < 8 )); then
+  warn "الرام ${RAM_GB} جيجا: الأساسي والأبلكيشنات الخفيفة تمام، والكاميرات والصور الافتراضي ليهم لأ."
+  DEF_CAM=n; DEF_IMMICH=n
+elif (( RAM_GB < 12 || CORES < 4 )); then
+  DEF_CAM=n
+fi
+[[ "$ROT" == "1" ]] && warn "السيستم على هارد عادي (مش SSD): هيشتغل، بس أبطأ. لو تقدر ركّب SSD حتى لو صغير."
+[[ "$ROOTDEV" == mmcblk* ]] && warn "السيستم على كارت ميموري: الكارت بيبوظ من كتر الكتابة مع الوقت. الأحسن SSD بوصلة USB، واعمل نسخة احتياطية (scripts/backup.sh)."
+if (( LAPTOP )); then
+  say "ده لابتوب"
+  echo "بطاريته بتشتغل كأنها UPS لما الكهربا تقطع. بس لازم قفل الغطا مايعملش Sleep."
+  if yes_no "أخلّي قفل الغطا والخمول مايوقفوش الجهاز؟" y; then
+    mkdir -p /etc/systemd/logind.conf.d
+    printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore\nIdleAction=ignore\n' > /etc/systemd/logind.conf.d/smarthome-lid.conf
+    systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target >/dev/null 2>&1 || true
+    systemctl restart systemd-logind 2>/dev/null || true
+    ok "تمام: اقفل الغطا عادي والسيرفر هيفضل شغال"
+  fi
+fi
+
 # ------------------------------------------------------------------ المستويات
 say "هتشغّل إيه؟ (المستوى 3 = كله)"
 PROFILES=(core)
 yes_no "Zigbee2MQTT (محتاج دونجل Zigbee متوصل)" y && PROFILES+=(zigbee)
 yes_no "ESPresense (مين في أنهي أوضة)" y && PROFILES+=(presence)
-yes_no "Frigate (كاميرات مراقبة بذكاء اصطناعي)" y && PROFILES+=(cameras)
-yes_no "أبلكيشنات الحياة اليومية (AdGuard، باسوردات، أفلام، أوراق، مطبخ، مصروف، ملفات، n8n، ntfy)" y && PROFILES+=(apps)
-IMMICH=0; yes_no "Immich (صور العيلة بدل Google Photos)" y && IMMICH=1
+yes_no "Frigate (كاميرات مراقبة بذكاء اصطناعي)" $DEF_CAM && PROFILES+=(cameras)
+yes_no "أبلكيشنات الحياة اليومية (AdGuard، باسوردات، أفلام، أوراق، مطبخ، مصروف، ملفات، n8n، ntfy)" $DEF_APPS && PROFILES+=(apps)
+IMMICH=0; yes_no "Immich (صور العيلة بدل Google Photos)" $DEF_IMMICH && IMMICH=1
 if yes_no "Tailscale (توصل لكل ده من بره البيت)" y; then
   [[ -z "${TS_AUTHKEY:-}" ]] && setenv TS_AUTHKEY "$(ask 'مفتاح Tailscale (من login.tailscale.com/admin/settings/keys، سيبه فاضي لو مش دلوقتي)' '')"
   set -a; . ./.env; set +a

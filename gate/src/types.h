@@ -5,7 +5,7 @@
 #include <ArduinoJson.h>
 #include "drproto.h"
 
-struct User { String name; String hash; bool admin; };
+struct User { String name; String hash; bool admin; String skey; };   // skey: مفتاح الاختصارات (آيفون، ستيكر NFC، ويدجت)
 struct Card { String uid;  String name; bool enabled; };
 struct WebSession { String token; String user; unsigned long expires; };
 struct LogItem { String when; String text; };
@@ -21,7 +21,7 @@ struct Config {
   uint16_t pulseMs = 1000;     // مدة ضغطة الريلاي
   bool relay2Enabled = false;   // ريلاي قناة واحدة: التاني مقفول افتراضياً
   String relay2Label = "الريلاي التاني";
-  bool beepOnCard = true;
+  bool beepOnCard = false;   // فيه بازر متوصل على D0؟ (اختياري، بيتفعّل من الإعدادات)
   // تليجرام: التوكن بيتحط من صفحة الإعدادات (كل جهاز ليه بوت خاص بيه)
   String tgToken;
   bool tgEnabled = false;

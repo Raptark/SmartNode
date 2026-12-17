@@ -86,6 +86,8 @@ MFRC522Extended rfid(PIN_RFID_SS, PIN_RFID_RST);
 unsigned long relayOffAt[2] = {0, 0};
 bool relayActive[2] = {false, false};
 int failedLogins = 0;
+int keyFails = 0;                 // محاولات غلط بمفتاح الاختصارات
+unsigned long keyLockUntil = 0;
 unsigned long lockoutUntil = 0;
 bool learnMode = false;
 String learnName;
@@ -99,10 +101,12 @@ size_t beepIdx = 0;
 unsigned long beepNext = 0;
 
 void beep(std::initializer_list<uint16_t> pattern) {
+  if (!cfg.beepOnCard) { beepSeq.clear(); beepIdx = 0; return; }   // البازر اختياري ومقفول من الإعدادات
   beepSeq.assign(pattern.begin(), pattern.end());
   beepIdx = 0; beepNext = 0;
 }
 void beepLoop() {
+  if (!cfg.beepOnCard) return;   // مفيش بازر: D0 فاضل ومش بيتلمس
   if (beepIdx >= beepSeq.size()) { digitalWrite(PIN_BUZZER, LOW); return; }
   if (millis() < beepNext) return;
   digitalWrite(PIN_BUZZER, (beepIdx % 2 == 0) ? HIGH : LOW);
@@ -179,7 +183,7 @@ void saveData() {
   JsonArray ta = doc["tg"].to<JsonArray>();
   for (auto& t : tgUsers) { JsonObject o = ta.add<JsonObject>(); o["i"] = t.id; o["n"] = t.name; o["a"] = t.admin; }
   JsonArray ua = doc["users"].to<JsonArray>();
-  for (auto& u : users) { JsonObject o = ua.add<JsonObject>(); o["n"] = u.name; o["h"] = u.hash; o["a"] = u.admin; }
+  for (auto& u : users) { JsonObject o = ua.add<JsonObject>(); o["n"] = u.name; o["h"] = u.hash; o["a"] = u.admin; if (u.skey.length()) o["k"] = u.skey; }
   JsonArray ca = doc["cards"].to<JsonArray>();
   for (auto& k : cards) { JsonObject o = ca.add<JsonObject>(); o["u"] = k.uid; o["n"] = k.name; o["e"] = k.enabled; }
   saveExtra(doc);
@@ -202,8 +206,8 @@ void loadData() {
       cfg.wifiSsid = c["ssid"] | ""; cfg.wifiPass = c["wpass"] | "";
       cfg.apSsid = c["apSsid"] | cfg.apSsid.c_str(); cfg.apPass = c["apPass"] | DEF_APPASS;
       cfg.pulseMs = c["pulse"] | 1000; cfg.relay2Enabled = c["r2"] | false;
-      cfg.relay2Label = c["r2label"] | "الريلاي التاني"; cfg.beepOnCard = c["beep"] | true;
-      for (JsonObject o : doc["users"].as<JsonArray>()) users.push_back({o["n"] | "", o["h"] | "", o["a"] | false});
+      cfg.relay2Label = c["r2label"] | "الريلاي التاني"; cfg.beepOnCard = c["beep"] | false;
+      for (JsonObject o : doc["users"].as<JsonArray>()) users.push_back({o["n"] | "", o["h"] | "", o["a"] | false, o["k"] | ""});
       for (JsonObject o : doc["cards"].as<JsonArray>())  cards.push_back({o["u"] | "", o["n"] | "", o["e"] | true});
       cfg.tgToken = c["tgToken"] | ""; cfg.tgEnabled = c["tgOn"] | false;
       cfg.tgNotify = c["tgNotify"] | true; cfg.tgGuestCodes = c["tgGuest"] | true;
@@ -647,7 +651,25 @@ void tgLoop() {
 // ---------------- الويب ----------------
 User* findUser(const String& n) { for (auto& u : users) if (u.name == n) return &u; return nullptr; }
 
+// صاحب مفتاح الاختصارات. بعد 5 محاولات غلط الفتح بالمفاتيح بيقفل دقيقة
+User* keyUser(const String& k) {
+  if (millis() < keyLockUntil) { server.send(429, "application/json", "{\"err\":\"محاولات كتير، استنى دقيقة\"}"); return nullptr; }
+  if (k.length() >= 16) for (auto& u : users) if (u.skey.length() && u.skey == k) { keyFails = 0; return &u; }
+  if (++keyFails >= 5) { keyLockUntil = millis() + 60000; keyFails = 0; addLog("5 محاولات بمفتاح غلط"); }
+  delay(300);
+  server.send(401, "application/json", "{\"err\":\"المفتاح غلط\"}");
+  return nullptr;
+}
+
 User* auth(bool needAdmin) {
+  String k = server.header("X-Key");
+  if (!k.length() && server.uri() != "/open") k = server.arg("key");
+  if (k.length()) {
+    User* u = keyUser(k);
+    if (!u) return nullptr;
+    if (needAdmin && !u->admin) { server.send(403, "application/json", "{\"err\":\"للأدمن بس\"}"); return nullptr; }
+    return u;
+  }
   String t = server.header("X-Token");
   for (size_t i = 0; i < sessions.size(); i++) {
     if ((long)(millis() - sessions[i].expires) > 0) { sessions.erase(sessions.begin() + i); i--; continue; }
@@ -670,7 +692,7 @@ void err(const String& m) { server.send(400, "application/json", "{\"err\":\"" +
 void sendDoc(JsonDocument& d) { String s; serializeJson(d, s); server.send(200, "application/json", s); }
 
 void setupRoutes() {
-  server.collectHeaders("X-Token");
+  server.collectHeaders("X-Token", "X-Key");
 
   server.on("/", HTTP_GET, [] { server.send_P(200, "text/html; charset=utf-8", WEBAPP_HTML); });
   server.on("/manifest.json", HTTP_GET, [] { server.send_P(200, "application/manifest+json", WEBAPP_MANIFEST); });
@@ -714,12 +736,47 @@ void setupRoutes() {
   });
 
   server.on("/api/open", HTTP_POST, [] {
-    User* u = auth(); if (!u) return;
-    JsonDocument d; if (!body(d)) return;
+    // بالـ token بعد تسجيل الدخول، أو بمفتاح الاختصارات في Header اسمه X-Key (خطوة واحدة)
+    String k = server.header("X-Key");
+    User* u = k.length() ? keyUser(k) : auth();
+    if (!u) return;
+    JsonDocument d; if (server.arg("plain").length() && !body(d)) return;
     int r = d["relay"] | 1;
     if (r == 2 && !cfg.relay2Enabled) { err("الريلاي التاني مقفول من الإعدادات"); return; }
     pulseRelay(r == 2 ? 1 : 0, "موبايل " + u->name);
     ok();
+  });
+
+  // فتح بلينك: http://IP/open?key=... (ستيكر NFC، ويدجت، اختصار)
+  server.on("/open", HTTP_GET, [] {
+    User* u = keyUser(server.arg("key"));
+    if (!u) return;
+    int r = server.arg("relay").toInt() == 2 && cfg.relay2Enabled ? 1 : 0;
+    pulseRelay(r, "اختصار " + u->name);
+    server.send(200, "text/html; charset=utf-8", F("<meta name=viewport content='width=device-width'><body style='font:24px sans-serif;text-align:center;padding-top:30vh;background:#0e1520;color:#4ee39a'>&#10004; اتفتح</body>"));
+  });
+  // مفتاح الاختصارات بتاعي: بيتعمل أول مرة تطلبه، و new=1 يعمل واحد جديد ويلغي القديم
+  // نفس مفتاح الاختصارات بأسماء DoorKit (أبلكيشن DoorKey وأبلكيشن بيتي)
+  server.on("/api/apikey", HTTP_GET, [] {
+    User* u = auth(); if (!u) return;
+    if (!u->skey.length()) { u->skey = randomToken() + randomToken().substring(0, 8); saveData(); }
+    JsonDocument r; r["key"] = u->skey; sendDoc(r);
+  });
+  server.on("/api/apikey/new", HTTP_POST, [] {
+    User* u = auth(); if (!u) return;
+    u->skey = randomToken() + randomToken().substring(0, 8); saveData(); addLog("مفتاح اختصارات جديد: " + u->name);
+    JsonDocument r; r["key"] = u->skey; sendDoc(r);
+  });
+  server.on("/api/skey", HTTP_POST, [] {
+    User* u = auth(); if (!u) return;
+    JsonDocument d; if (server.arg("plain").length() && !body(d)) return;
+    if (!u->skey.length() || (d["new"] | false)) {
+      u->skey = randomToken() + randomToken().substring(0, 8);
+      saveData(); addLog("مفتاح اختصارات جديد: " + u->name);
+    }
+    JsonDocument r; r["ok"] = true; r["key"] = u->skey;
+    r["url"] = "http://" + (WiFi.status() == WL_CONNECTED ? WiFi.localIP() : WiFi.softAPIP()).toString() + "/open?key=" + u->skey;
+    sendDoc(r);
   });
 
   // ---- الكروت ----
@@ -823,6 +880,11 @@ void setupRoutes() {
       String p = d["apPass"].as<String>();
       if (p.length() < 8) { err("باسورد نقطة الواي فاي 8 حروف على الأقل"); return; }
       cfg.apPass = p;
+    }
+    if (d["beep"].is<bool>()) {
+      cfg.beepOnCard = d["beep"];
+      if (!cfg.beepOnCard) { beepSeq.clear(); beepIdx = 0; digitalWrite(PIN_BUZZER, LOW); }
+      else beep({80, 70, 80});   // صفارة تجربة لما تفعّله
     }
     if (d["pulse"].is<int>()) cfg.pulseMs = constrain((int)d["pulse"], 200, 10000);
     if (d["r2"].is<bool>()) cfg.relay2Enabled = d["r2"];
