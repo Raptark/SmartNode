@@ -99,7 +99,14 @@ class _DimSliderState extends State<_DimSlider> {
   @override
   Widget build(BuildContext context) {
     final cur = ((widget.comp.state['brightness'] as num?) ?? 0).toDouble().clamp(0, 100).toDouble();
-    return Slider(
+    // slider صغير عشان يدخل في المربع من غير ما يطلع بره
+    return SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        trackHeight: 3,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+      ),
+      child: SizedBox(height: 24, child: Slider(
       value: _drag ?? cur,
       max: 100,
       divisions: 20,
@@ -110,6 +117,6 @@ class _DimSliderState extends State<_DimSlider> {
               setState(() => _drag = null);
             }
           : null,
-    );
+    )));
   }
 }

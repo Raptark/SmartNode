@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smartnode_app/app_state.dart';
+import 'package:smartnode_app/gate/gate_main.dart';
 import 'package:smartnode_app/hub/hub_state.dart';
 import 'package:smartnode_app/main.dart';
 import 'package:smartnode_app/screens/devices_screen.dart';
@@ -66,6 +67,7 @@ void _sampleData() {
       ('pump1', 'relay', 'الموتور', {'state': 'OFF'}),
     ]);
   app.conn = ConnState.on;
+  app.settings.host = 'xxxx.s1.eu.hivemq.cloud';
   final now = DateTime.now();
   app.events
     ..clear()
@@ -188,6 +190,16 @@ void main() {
     '07_flash': (() => const FlashScreen(request: {'bin': 'auto', 'title': 'إنذار تسريب غاز', 'cfg': {'components': []}}), null),
     '08_events': (() => _page('الأحداث', const EventsScreen()), null),
     '09_settings': (() => _page('الإعدادات', const SettingsScreen()), null),
+    '10_home_projects': (() {
+      _serverUp();
+      return _shell(0, const HubScreen());
+    }, (t) async {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -620));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 150));
+      }
+    }),
+    '11_gates': (() => const GatesScreen(), null),
   };
 
   for (final e in shots.entries) {

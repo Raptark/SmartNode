@@ -65,7 +65,7 @@ class _FlashScreenState extends State<FlashScreen> {
       _wpass.text = p.getString('flash_wpass') ?? '';
     });
     _scan();
-    UsbSerial.usbEventStream?.listen((_) => _scan(), onError: (_) {});
+    if (Platform.isAndroid) UsbSerial.usbEventStream?.listen((_) => _scan(), onError: (_) {});
   }
 
   Future<void> _scan() async {
