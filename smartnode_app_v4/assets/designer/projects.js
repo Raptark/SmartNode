@@ -383,6 +383,112 @@ const PROJECTS = {
     })
   },
 
+  // =========================================================== مشاريع بسوفت جاهز من مشاريع مفتوحة مشهورة
+  wled: {
+    group: 'ext', name: 'شريط ليد بتأثيرات (WLED)', icon: '🌈',
+    desc: 'أشهر سوفت لشرايط الليد: أكتر من 100 تأثير، ومزامنة مع الموسيقى، ومواعيد. بيظهر في أبلكيشن بيتي و Home Assistant.',
+    boards: ['esp32', 'esp32_38', 'nodemcu', 'd1mini', 'd1r2'],
+    fixedAns: { relay_type: 'low', reset: 'no', buzzer: 'no' },
+    tips: ['كل متر فيه 60 ليدة بيسحب لحد 3.6 أمبير على الأبيض الكامل. احسب الباور كويس، أو قلّل أقصى سطوع من WLED.', 'لو الشريط أطول من 2 متر، وصّل الكهربا من الناحيتين.', 'مقاومة 330Ω على سلك الإشارة ومكثف 1000µF على الباور بيحموا أول ليدة.'],
+    questions: [{ id: 'leds', type: 'choice', def: '60', q: 'الشريط فيه كام ليدة؟', help: 'عشان المصمم يحسب الباور. تقدر تغيّره بعدين من صفحة WLED.', options: [{ v: '30', label: '30 (نص متر)' }, { v: '60', label: '60 (متر)' }, { v: '150', label: '150 (5 متر 30 ليدة/متر)' }, { v: '300', label: '300 (5 متر 60 ليدة/متر)' }] }],
+    build(ctx) { return { parts: [simple('ws2812', 'strip1', 'شريط الليد', () => [])], rules: [] }; },
+    extraBom: a => [{ name: `باور 5V ${Math.max(2, Math.ceil(+a.leds * 0.06 * 0.7))}A (على قد ${a.leds} ليدة)`, shop: '5V power supply for WS2812B', qty: 1 }],
+    firmware: (a, plan) => ({
+      external: true, url: 'https://install.wled.me', src: 'https://github.com/wled/WLED',
+      title: 'السوفت: WLED', intro: 'WLED ليه صفحة حرق خاصة بيه من المتصفح. احرق منها، وبعدين اظبطه على الرجل اللي في التوصيل.',
+      steps: [
+        'افتح صفحة حرق WLED من الزرار، ووصّل البوردة، واختار آخر إصدار، ودوس Install.',
+        'من الموبايل اتصل بالواي فاي <b dir="ltr">WLED-AP</b> (الباسورد <b dir="ltr">wled1234</b>)، وهتفتح صفحته.',
+        'WiFi Setup: اختار شبكة البيت.',
+        `Config ← LED Preferences: رقم الرجل (GPIO) <b dir="ltr">${plan ? (plan.board.gpio[(plan.parts[0] || { map: {} }).map.DIN] ?? '?') : '?'}</b>، وعدد الليدات ${a.leds}.`,
+        'Config ← Sync Interfaces ← MQTT: نفس سيرفر أبلكيشن بيتي، و Device Topic زي <b dir="ltr">wled/salon</b>. هيظهر في الأجهزة لوحده.',
+        'Home Assistant بيلاقي WLED لوحده من غير أي إعدادات (WLED integration).'
+      ]
+    })
+  },
+
+  espresense: {
+    group: 'ext', name: 'مين في أنهي أوضة (ESPresense)', icon: '📍',
+    desc: 'بوردة ESP32 في كل أوضة بتعرف الموبايل أو الساعة بتوعك فين بالبلوتوث، فالنور والتكييف يشتغلوا لما تدخل الأوضة.',
+    boards: ['esp32', 'esp32_38'],
+    fixedAns: { relay_type: 'low', reset: 'no', buzzer: 'no' },
+    tips: ['حط بوردة في كل أوضة، في مكان عالي بعيد عن المعادن.', 'الموبايل لازم يكون فيه أبلكيشن بيعلن عن نفسه بالبلوتوث (زي Home Assistant Companion)، أو استخدم ساعة أو سوار بلوتوث.'],
+    questions: [],
+    build() { return { parts: [], rules: [] }; },
+    extraBom: () => [{ name: 'بوردة ESP32 لكل أوضة + شاحن موبايل قديم', shop: 'ESP32 DevKit + 5V USB charger', qty: 'واحدة لكل أوضة' }],
+    firmware: () => ({
+      external: true, url: 'https://espresense.com/install', src: 'https://github.com/ESPresense/ESPresense',
+      title: 'السوفت: ESPresense', intro: 'البوردة لوحدها من غير أي قطع: بتسمع البلوتوث وتبعت على MQTT مين قريب منها.',
+      steps: ['احرق من صفحة ESPresense.', 'اتصل بالواي فاي اللي البوردة هتعمله، واكتب شبكة البيت.', 'من صفحتها: اسم الأوضة (Room)، ونفس سيرفر MQTT بتاع بيتي.', 'في Home Assistant: استخدم "MQTT Room" أو ESPresense Companion عشان تشوف كل واحد فين، وتعمل أوامر "لما يدخل الأوضة".']
+    })
+  },
+
+  meter: {
+    group: 'ext', name: 'قراية عداد المية أو الغاز أو الكهربا بالكاميرا', icon: '📷',
+    desc: 'كاميرا ESP32-CAM فوق العداد القديم بتقراه بالذكاء الاصطناعي كل كام دقيقة، وتبعت الرقم للأبلكيشن و Home Assistant. (AI-on-the-edge)',
+    boards: ['esp32cam'],
+    fixedAns: { relay_type: 'low', reset: 'no', buzzer: 'no' },
+    tips: ['ثبّت الكاميرا ثابتة تمامًا فوق العداد. أي حركة بتبوّظ القراية.', 'الفلاش LED بيخليها تقرا بالليل.', 'فيه علب جاهزة للطباعة 3D مخصوص للعدادات.'],
+    questions: [],
+    build() { return { parts: [], rules: [] }; },
+    extraBom: () => [
+      { name: 'موديول ESP32-CAM-MB (للحرق من USB)', shop: 'ESP32-CAM-MB USB programmer', qty: 1 },
+      { name: 'كارت microSD صغير (FAT32)', shop: 'microSD card small', qty: 1 },
+      { name: 'شاحن 5V 1A + كابل', shop: '5V 1A USB charger', qty: 1 },
+      { name: 'علبة تثبيت على العداد (طباعة 3D أو علبة صغيرة)', shop: 'ESP32-CAM meter mount', qty: 1 }
+    ],
+    firmware: () => ({
+      external: true, url: 'https://jomjol.github.io/AI-on-the-edge-device/', src: 'https://github.com/jomjol/AI-on-the-edge-device',
+      title: 'السوفت: AI on the Edge Device', intro: 'مشروع مفتوح بيشغّل شبكة ذكاء اصطناعي صغيرة جوه الـ ESP32-CAM نفسها، من غير سيرفر ومن غير نت.',
+      steps: ['احرق من صفحة المشروع (Web Installer).', 'نزّل ملف remote-setup من صفحة الإصدارات على GitHub، وحطه على كارت الميموري زي ما الشرح بيقول.', 'افتح صفحة البوردة: حدد مكان الأرقام والعقارب في صورة العداد (ROI).', 'MQTT: نفس سيرفر بيتي، و Home Assistant بيلاقي القراية لوحده.']
+    })
+  },
+
+  // =========================================================== أدلة: أنظمة وأجهزة جاهزة تتربط ببيتي
+  g_tuya: {
+    group: 'guide', guide: true, name: 'حوّل أي جهاز Tuya لجهاز بيتي (OpenBeken)', icon: '🔄',
+    desc: 'البريزة والمفتاح واللمبة الـ Tuya الرخيصة اللي في السوق: تغيّر السوفت بتاعها فتشتغل على سيرفرك من غير سحابة الشركة.',
+    need: ['الجهاز نفسه (بريزة، مفتاح، لمبة...)', 'محوّل USB-TTL 3.3V (CH340 أو CP2102)', 'كمبيوتر ويندوز', 'أحيانًا: كاوية لحام صغيرة'],
+    steps: ['افتح الجهاز وشوف الموديول: لو مكتوب عليه CB2S أو CB3S أو WB2S أو WB3S يبقى شريحة BK7231 (اشتغل بـ OpenBeken). لو ESP يبقى Tasmota أسهل.', 'نزّل BK7231 GUI Flash Tool، ووصّل TX و RX و GND و 3.3V من المحوّل للموديول.', 'اعمل نسخة احتياطية الأول، وبعدين احرق OpenBeken.', 'اتصل بالواي فاي اللي الجهاز هيعمله، وافتح 192.168.4.1، واكتب شبكة البيت.', 'Config ← MQTT: نفس سيرفر بيتي. خلي اسم الجهاز يبدأ بـ obk عشان يظهر في الأبلكيشن لوحده.', 'Home Assistant: فعّل Home Assistant Discovery من صفحة الجهاز.'],
+    links: [['OpenBeken على GitHub', 'https://github.com/openshwprojects/OpenBK7231T_App'], ['أداة الحرق BK7231 GUI Flash Tool', 'https://github.com/openshwprojects/BK7231GUIFlashTool'], ['لستة الأجهزة المدعومة', 'https://openbekeniot.github.io/webapp/devicesList.html']],
+    warn: 'افصل الجهاز من الكهربا 220 خالص قبل ما تفتحه، والحرق بيتعمل من المحوّل بس.'
+  },
+  g_tasmota: {
+    group: 'guide', guide: true, name: 'أجهزة Sonoff و Shelly وأي جهاز ESP (Tasmota)', icon: '🔁',
+    desc: 'أي جهاز ذكي جواه شريحة ESP8266 أو ESP32 تقدر تحط عليه Tasmota، ويظهر في أبلكيشن بيتي لوحده.',
+    need: ['الجهاز (Sonoff Basic، Shelly...)', 'محوّل USB-TTL 3.3V، أو كابل USB لو البوردة فيها USB', 'Chrome أو Edge'],
+    steps: ['افتح صفحة حرق Tasmota من المتصفح، ووصّل الجهاز (GPIO0 على GND وقت التوصيل لو مفيهوش زرار).', 'احرق Tasmota، واتصل بالواي فاي tasmota-xxxx، واكتب شبكة البيت.', 'Configuration ← MQTT: نفس سيرفر بيتي.', 'Console: اكتب SetOption19 0 عشان يعلن نفسه، وهيظهر في أبلكيشن بيتي و Home Assistant.'],
+    links: [['صفحة حرق Tasmota', 'https://tasmota.github.io/install/'], ['Tasmota على GitHub', 'https://github.com/arendst/Tasmota'], ['قوالب الأجهزة', 'https://templates.blakadder.com/']]
+  },
+  g_zigbee: {
+    group: 'guide', guide: true, name: 'حساسات ومفاتيح Zigbee (Zigbee2MQTT)', icon: '🐝',
+    desc: 'حساسات صغيرة ببطارية تعيش سنة أو أكتر: باب، وحركة، وحرارة، وتسريب مياه، ومفاتيح ولمبات. بتظهر في أبلكيشن بيتي و Home Assistant.',
+    need: ['دونجل Zigbee USB (Sonoff ZBDongle-E أو ZBDongle-P، أو SLZB-06)', 'جهاز شغال على طول: كمبيوتر قديم أو Raspberry Pi أو جهاز Home Assistant', 'حساسات Zigbee (Aqara، Sonoff، Tuya Zigbee...)'],
+    steps: ['ركّب Zigbee2MQTT (أو إضافة Zigbee2MQTT جوه Home Assistant).', 'في إعداداته: نفس سيرفر MQTT بتاع بيتي، والتوبيك zigbee2mqtt.', 'دوس "Permit join" وقرّب الحساس واضغط زرار الربط بتاعه.', 'أبلكيشن بيتي بيقرا لستة الأجهزة لوحده (الإعدادات ← أجهزة من مشاريع تانية ← توبيك Zigbee2MQTT).'],
+    links: [['Zigbee2MQTT', 'https://www.zigbee2mqtt.io/'], ['الأجهزة المدعومة', 'https://www.zigbee2mqtt.io/supported-devices/'], ['على GitHub', 'https://github.com/Koenkk/zigbee2mqtt']]
+  },
+  g_ha: {
+    group: 'guide', guide: true, name: 'Home Assistant: عقل البيت كله', icon: '🏠',
+    desc: 'أشهر نظام بيت ذكي مفتوح. كل أجهزة SmartNode والبوابات وأجهزة Tasmota و WLED و Zigbee بتظهر فيه لوحدها، وتعمل بيهم أوامر ولوحات وفويس.',
+    need: ['جهاز شغال على طول: Raspberry Pi 4/5، أو كمبيوتر صغير (Mini PC)، أو جهاز Home Assistant Green', 'كارت ميموري أو SSD'],
+    steps: ['نزّل Home Assistant OS على الجهاز من صفحة التركيب، وشغّله على شبكة البيت.', 'من المتصفح: homeassistant.local:8123، واعمل حساب.', 'الإعدادات ← الأجهزة والخدمات ← أضف MQTT: نفس سيرفر بيتي واليوزر والباسورد.', 'أجهزة SmartNode هتظهر لوحدها باسمها (MQTT Discovery). ولو جهاز ماظهرش: أبلكيشن بيتي ← الإعدادات ← Home Assistant ← "خلّي كل الأجهزة تعلن نفسها تاني".', 'نزّل أبلكيشن Home Assistant على الموبايل للوحات والإشعارات.'],
+    links: [['تركيب Home Assistant', 'https://www.home-assistant.io/installation/'], ['MQTT في Home Assistant', 'https://www.home-assistant.io/integrations/mqtt/'], ['على GitHub', 'https://github.com/home-assistant/core']]
+  },
+  g_cameras: {
+    group: 'guide', guide: true, name: 'كاميرات مراقبة بذكاء اصطناعي (Frigate)', icon: '🎥',
+    desc: 'بيسجّل كاميرات البيت ويعرف إذا كان اللي قدامها شخص ولا عربية ولا قطة، وينبّهك. كله جوه البيت من غير سحابة.',
+    need: ['كاميرات IP بتدعم RTSP', 'كمبيوتر شغال على طول (والأحسن معاه Google Coral أو كارت شاشة)', 'هارد للتسجيل'],
+    steps: ['ركّب Frigate (Docker أو إضافة Home Assistant).', 'ضيف الكاميرات بلينك RTSP بتاعها.', 'في إعداداته: نفس سيرفر MQTT، فالأحداث توصل لأبلكيشن بيتي و Home Assistant.', 'اعمل أمر: "شخص قدام الباب بالليل" ← شغّل النور الخارجي من SmartNode.'],
+    links: [['Frigate', 'https://frigate.video/'], ['الشرح', 'https://docs.frigate.video/'], ['على GitHub', 'https://github.com/blakeblackshear/frigate']]
+  },
+  g_ntfy: {
+    group: 'guide', guide: true, name: 'إشعارات الموبايل وهو مقفول (ntfy)', icon: '🔔',
+    desc: 'تطبيق مجاني بيوصلك إنذارات الغاز والتسريب والدخان والكارت المرفوض حتى والموبايل نايم.',
+    need: ['تطبيق ntfy على الموبايل (مجاني)'],
+    steps: ['نزّل ntfy على الموبايل، ودوس + واكتب اسم قناة صعب، زي sn-k8f2m9x4qp.', 'أبلكيشن بيتي ← الإعدادات ← إشعارات وهو مقفول ← نفس الاسم ← "ابعته لكل الأجهزة".', 'أو من صفحة الجهاز نفسه: الإعدادات ← ntfy topic.', 'جرّب: قرّب ولاعة من حساس الغاز أو كارت مش متسجل للقارئ.'],
+    links: [['ntfy', 'https://ntfy.sh/'], ['على GitHub', 'https://github.com/binwiederhier/ntfy']]
+  },
+
   parking: {
     name: 'حساس ركن العربية', icon: '🚗',
     desc: 'حساس مسافة على حيطة الجراج: البازر بيصفّر لما العربية تقرب من الحيطة عشان توقف في الوقت الصح.',

@@ -204,6 +204,23 @@ Object.assign(BOARDS, {
   }
 });
 
+// ESP32-CAM (AI-Thinker): بتظهر بس للمشاريع اللي محتاجاها (قراية العداد بالكاميرا)
+Object.assign(BOARDS, {
+  esp32cam: {
+    name: 'ESP32-CAM (AI-Thinker)', family: 'esp32', short: 'ESP32-CAM', special: true,
+    chip: 'esp32', wifi: true, logic: 3.3,
+    desc: 'بوردة ESP32 صغيرة عليها كاميرا OV2640 وفتحة كارت ميموري وفلاش LED. مفيهاش USB، فبتتحرق بموديول ESP32-CAM-MB أو محوّل USB-TTL.',
+    shop: 'ESP32-CAM AI-Thinker OV2640 + ESP32-CAM-MB',
+    w: 170, color: '#1c1c1c',
+    L: ['5V', 'GND', 'IO12', 'IO13', 'IO15', 'IO14', 'IO2', 'IO4'],
+    R: ['3V3', 'IO16', 'IO0', 'GND', 'VCC', 'U0R', 'U0T', 'GND'],
+    gpio: { IO12: 12, IO13: 13, IO15: 15, IO14: 14, IO2: 2, IO4: 4, IO16: 16, IO0: 0, U0R: 3, U0T: 1 },
+    use: { out: [], in: [], analog: [], i2c: {}, spi: {}, rfidRst: [], reset: null, v5: '5V', v3: '3V3', gnd: 'GND' },
+    notes: { IO0: 'IO0 لازم يتوصل بـ GND وقت الحرق بس (موديول MB بيعملها لوحده).' },
+    buttons: [{ label: 'RST', y: 'bottom', x: 0 }]
+  }
+});
+
 // ---------------------------------------------------------------- KinCony
 // بوردات جاهزة على قضيب DIN: ESP32 + ريلايهات + مداخل معزولة + بازر على نفس البوردة.
 // الريلايهات والمداخل اللي على شرائح PCF8574 بتاخد أرقام افتراضية من 100 (السوفت بيفهمها).
@@ -406,7 +423,7 @@ const FAMILIES = [
     info: [{ name: 'ESP-01 / ESP-01S', photo: 'https://protosupplies.com/wp-content/uploads/2018/05/ESP8266-ESP-01-Module-2.jpg', text: 'موديول صغير فيه رجلين بس. مناسب لموديول "ESP-01 Relay" الجاهز. بتحرقه من صفحة الحرق (زرار ESP-01)، وبتظبط الريلاي من صفحة الجهاز.' }] },
   { key: 'esp32', name: 'ESP32', tag: '📶 واي فاي + بلوتوث', chipNote: 'شريحة ESP32 (ESP-WROOM-32)',
     desc: 'أقوى وفيها رجول ومداخل أنالوج أكتر. الأنسب للمشاريع الكبيرة، والوحيدة اللي بتشغّل تليجرام مع سيرفر مشفّر براحتها.',
-    boards: ['esp32', 'esp32_38'] },
+    boards: ['esp32', 'esp32_38', 'esp32cam'] },
   { key: 'kincony', name: 'KinCony (ESP32 جاهزة)', tag: '🏭 بوردة صناعية جاهزة', chipNote: 'ESP32 + ريلايهات + مداخل معزولة على قضيب DIN',
     desc: 'بوردات جاهزة للتركيب في لوحة الكهربا: الريلايهات والمداخل والبازر على نفس البوردة، فمفيش موديولات ولا أسلاك جمبر. بتشتغل على 12 فولت، وبتتبرمج بأردوينو. SmartNode بيشتغل عليها على طول.',
     boards: ['kc_a2', 'kc_a4', 'kc_a4s', 'kc_a6', 'kc_a8', 'kc_a8s', 'kc_a16', 'kc_a16s', 'kc_a32', 'kc_e16s'],

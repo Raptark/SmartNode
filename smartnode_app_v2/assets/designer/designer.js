@@ -31,6 +31,7 @@ function qlist() {
 }
 
 function setProgress() {
+  if (S.screen === 'guide') { $('progbar').style.width = '100%'; $('stepinfo').textContent = 'دليل'; return; }
   const qs = qlist(), total = 2 + qs.length + 1;
   const pos = S.screen === 'project' ? 0 : S.screen === 'board' ? 1 : S.screen === 'q' ? 2 + S.qi : total;
   $('progbar').style.width = Math.round(pos / total * 100) + '%';
@@ -39,7 +40,8 @@ function setProgress() {
 
 function render() {
   setProgress();
-  const r = { project: rProject, board: rBoard, q: rQuestion, result: rResult }[S.screen];
+  const P = PROJECTS[S.project];
+  const r = S.screen !== 'project' && P && P.guide ? rGuide : { project: rProject, board: rBoard, q: rQuestion, result: rResult }[S.screen];
   $('app').innerHTML = r();
   window.scrollTo(0, 0);
   if (S.screen === 'result') afterResult();
@@ -51,12 +53,13 @@ const nav = (backOk, nextOk, nextLabel = 'التالي') =>
 function rProject() {
   return `<div class="hero"><h2>عايز تعمل إيه؟ ✨</h2><p>اختار المشروع، وهسألك كام سؤال بسيط، وبعدين أجهزلك كل حاجة.</p>
   <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div></div>
-  <div class="grid">${Object.entries(PROJECTS).filter(([k, p]) => !p.hidden).map(([k, p]) => `<button class="opt ${S.project === k ? 'sel' : ''}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span><b>${p.name}</b><span class="d">${p.desc}</span></button>`).join('')}</div>
+  ${[['', 'مشاريع SmartNode', 'سوفت واحد لكل المشاريع، وبيتحكم من أبلكيشن بيتي و Home Assistant.'], ['ext', 'مشاريع بسوفت جاهز من مشاريع مفتوحة مشهورة', 'توصيل وقايمة شرا من هنا، والسوفت من صفحة المشروع نفسه، وبيتربط ببيتي و Home Assistant.'], ['guide', 'أنظمة وأجهزة جاهزة تتربط ببيتي', 'أدلة خطوة بخطوة.']].map(([g, t, d]) => `<section class="fambox"><h3>${t}</h3><p class="mut" style="margin:6px 0 0">${d}</p>
+  <div class="grid">${Object.entries(PROJECTS).filter(([k, p]) => !p.hidden && (p.group || '') === g).map(([k, p]) => `<button class="opt ${S.project === k ? 'sel' : ''}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span><b>${p.name}</b><span class="d">${p.desc}</span></button>`).join('')}</div></section>`).join('')}
   ${nav(false, !!S.project)}`;
 }
 function rBoard() {
   return `<div class="hero"><h2>نوع البوردة؟</h2><p>البوردات متقسمة حسب الشريحة اللي جواها. ولو لسه مشترتش: NodeMCU هي الأرخص وفيها واي فاي، و KinCony لو عايز حاجة جاهزة للوحة الكهربا.</p></div>
-  ${FAMILIES.map(f => ({ ...f, boards: f.boards.filter(k => !PROJECTS[S.project].boards || PROJECTS[S.project].boards.includes(k)) })).filter(f => f.boards.length).map(f => `<section class="fambox"><h3>${f.name} <span class="chip">${f.tag}</span><span class="chip b">${f.chipNote}</span></h3><p class="mut" style="margin:6px 0 0">${f.desc}</p>
+  ${FAMILIES.map(f => ({ ...f, boards: f.boards.filter(k => PROJECTS[S.project].boards ? PROJECTS[S.project].boards.includes(k) : !BOARDS[k].special) })).filter(f => f.boards.length).map(f => `<section class="fambox"><h3>${f.name} <span class="chip">${f.tag}</span><span class="chip b">${f.chipNote}</span></h3><p class="mut" style="margin:6px 0 0">${f.desc}</p>
   <div class="grid">${f.boards.map(k => { const b = BOARDS[k]; return `<button class="opt ${S.board === k ? 'sel' : ''}" onclick="pick('board','${k}')">${boardThumb(k)}<b>${b.name}</b>${b.aka ? `<span class="d" style="display:block">${b.aka}</span>` : ''}<span class="d">${b.desc}</span>${b.kincony ? `<div class="chips"><span>${b.relays.length} ريلاي</span><span>${b.allDins || 0} مدخل</span><span>${b.use.analog.length} أنالوج</span>${b.buzzer != null ? '<span>بازر</span>' : ''}</div>` : ''}</button>`; }).join('')}</div>
   ${(f.info || []).map(i => `<div class="infocard">${i.photo ? `<img src="${i.photo}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<span style="font-size:30px">ℹ️</span>'}<div><b style="color:var(--tx)">${i.name}</b><br>${i.text}</div></div>`).join('')}</section>`).join('')}
   ${nav(true, !!S.board)}`;
@@ -86,13 +89,13 @@ function answer(id, v) {
   render();
 }
 function next() {
-  if (S.screen === 'project') S.screen = 'board';
+  if (S.screen === 'project') S.screen = PROJECTS[S.project].guide ? 'guide' : 'board';
   else if (S.screen === 'board') { S.screen = qlist().length ? 'q' : 'result'; S.qi = 0; }
   else if (S.screen === 'q') { const qs = qlist(); const q = qs[S.qi]; if (q && S.ans[q.id] === undefined) S.ans[q.id] = withDefaults()[q.id]; if (S.qi < qs.length - 1) S.qi++; else { S.screen = 'result'; S.tab = 'bom'; S.step = 0; } }
   render();
 }
 function back() {
-  if (S.screen === 'board') S.screen = 'project';
+  if (S.screen === 'guide' || S.screen === 'board') S.screen = 'project';
   else if (S.screen === 'q') { if (S.qi > 0) S.qi--; else S.screen = 'board'; }
   else if (S.screen === 'result') { const n = qlist().length; if (n) { S.screen = 'q'; S.qi = n - 1; } else S.screen = 'board'; }
   render();
@@ -328,7 +331,11 @@ render();
 // ------------------------------------------------------------------ مشاريع بسوفت خاص (البوابة)
 function rFirmwareCode(plan) {
   const base = flashUrl().replace(/[^/]*$/, '');
-  const fw = plan.proj.firmware(plan.ans);
+  const fw = plan.proj.firmware(plan.ans, plan);
+  if (fw.external) return `<div class="card"><h3 style="margin-top:0">${fw.title}</h3><p>${fw.intro}</p>
+  <div class="flashrow"><a class="b p" style="flex:none;text-decoration:none" href="${fw.url}" target="_blank" rel="noopener">⚡ افتح صفحة الحرق</a></div>
+  <ol>${fw.steps.map(x => `<li style="margin:6px 0">${x}</li>`).join('')}</ol>
+  <p class="mut">الكود والشرح على GitHub: <a href="${fw.src}" target="_blank" rel="noopener">${fw.src.replace('https://github.com/', '')}</a></p></div>`;
   const btn = (m, label) => `<esp-web-install-button manifest="${base}${m}"><button slot="activate" class="b p" style="flex:none">${label}</button></esp-web-install-button>`;
   return `<div class="card"><h3 style="margin-top:0">${fw.title}</h3><p>${fw.intro}</p>
   <div class="flashrow">${btn(fw.manifest, '⚡ احرق السوفت على البوردة')}</div>
@@ -336,4 +343,15 @@ function rFirmwareCode(plan) {
   <ol>${fw.steps.map(x => `<li style="margin:6px 0">${x}</li>`).join('')}</ol>
   ${fw.note ? `<div class="help">${fw.note}</div>` : ''}
   <p class="mut">الكود كامل على GitHub: <a href="https://github.com/Raptark/SmartNode/tree/main/${fw.src}" target="_blank">${fw.src}</a> (بيتفتح في PlatformIO أو Arduino IDE).</p></div>`;
+}
+
+// ------------------------------------------------------------------ أدلة الأنظمة الجاهزة
+function rGuide() {
+  const p = PROJECTS[S.project];
+  return `<div class="hero"><h2>${p.icon} ${p.name}</h2><p>${p.desc}</p></div>
+  <div class="card"><h3 style="margin-top:0">🛒 هتحتاج</h3><ul>${p.need.map(x => `<li>${x}</li>`).join('')}</ul></div>
+  <div class="card"><h3 style="margin-top:0">🪜 الخطوات</h3><ol>${p.steps.map(x => `<li style="margin:7px 0">${x}</li>`).join('')}</ol></div>
+  ${p.warn ? `<div class="err">⚠️ ${p.warn}</div>` : ''}
+  <div class="card"><h3 style="margin-top:0">🔗 اللينكات</h3><div class="flashrow" style="flex-wrap:wrap;gap:8px">${p.links.map(([t, u]) => `<a class="b" style="text-decoration:none" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></div>
+  <div class="nav"><button class="b" onclick="back()">رجوع</button></div>`;
 }
