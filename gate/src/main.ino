@@ -450,6 +450,7 @@ String tgBotName;
 
 void tgQueue(const String& chat, const String& text, bool kb) { if (tgOut.size() < 12) tgOut.push_back({chat, text, kb}); }
 void notifyAdmins(const String& t, const String& skipChat) {
+  ntfyQueue(t);   // إشعار ntfy للموبايل (لو متظبط)
   if (!cfg.tgEnabled || !cfg.tgNotify) return;
   for (auto& u : tgUsers) if (u.admin && u.id != skipChat) tgQueue(u.id, t);
 }

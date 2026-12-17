@@ -8,3 +8,6 @@ class Component;
 void tgBegin();
 void tgLoop();
 void tgEvent(Component* c, const String& ev);
+
+// ntfy: إشعار للموبايل (من تطبيق ntfy) لما يحصل إنذار. الإعدادات: "ntfy": {"topic": "...", "server": "https://ntfy.sh", "all": false}
+void ntfyEvent(Component* c, const String& ev);

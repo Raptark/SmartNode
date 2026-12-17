@@ -2,6 +2,7 @@
 #include "net.h"
 #include "config.h"
 #include "components.h"
+#include "ha.h"
 
 #if defined(ESP32)
   #include <WiFiClientSecure.h>
@@ -60,6 +61,16 @@ static void onMqtt(char* topic, byte* payload, unsigned int len) {
 
   if (t == base + "/cmd") {
     String c = upper(p);
+    // ntfy: إشعارات للموبايل حتى والأبلكيشن مقفول.  "NTFY topic" أو "NTFY OFF"
+    if (c.startsWith("NTFY")) {
+      String topic = p.substring(4); topic.trim();
+      if (topic.equalsIgnoreCase("OFF")) cfg["ntfy"].to<JsonObject>();
+      else if (topic.length()) cfg["ntfy"]["topic"] = topic;
+      saveConfig();
+      mqtt.publish((base + "/config/result").c_str(), "ok");
+      return;
+    }
+    if (c == "HA") { haPublish(); return; }
     if (c == "RESTART") restartAt = millis() + 500;
     else if (c == "ALL_ON" || c == "ALL_OFF") {   // كل الريلايهات مرة واحدة
       for (auto comp : components) if (comp->type == "relay" || comp->type == "light") comp->command(c == "ALL_ON" ? "ON" : "OFF");
@@ -137,6 +148,7 @@ static void mqttLoop() {
   mqtt.subscribe((base + "/+/set").c_str());   // يشمل config/set
   mqtt.subscribe((base + "/cmd").c_str());
   publishInfo();
+  haPublish();   // Home Assistant يشوف الجهاز لوحده
   for (auto c : components) c->dirty = true;
 }
 

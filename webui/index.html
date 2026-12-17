@@ -71,6 +71,8 @@ input,select,textarea{width:100%}input[type=checkbox]{width:auto}
  <div class="row"><div style="flex:1"><label>Port</label><input id="s_mport" type="number"></div><div style="flex:1"><label>Prefix</label><input id="s_mpre" dir="ltr"></div></div>
  <div class="row"><div style="flex:1"><label>User</label><input id="s_muser" dir="ltr"></div><div style="flex:1"><label>Password</label><input id="s_mpass" type="password"></div></div>
  <label><input type="checkbox" id="s_mtls"> اتصال مشفّر TLS (مطلوب لسيرفرات زي HiveMQ Cloud، والبورت غالبًا 8883)</label>
+ <label><input type="checkbox" id="s_ha"> Home Assistant يشوف الجهاز لوحده (MQTT Discovery على نفس السيرفر)</label>
+ <label>ntfy topic: إشعارات الإنذارات للموبايل من تطبيق ntfy (فاضي = مقفول)</label><input id="s_ntfy" dir="ltr" placeholder="smartnode-xxxxxx">
  <h3 class="mt">بوت تليجرام</h3>
  <p class="mut">من تليجرام كلّم @BotFather وابعتله /newbot، وانسخ التوكن هنا. وبعدين ابعت /start للبوت بتاعك، هيرد عليك بالـ Chat ID، حطه في "المسموحين".</p>
  <label>Bot Token</label><input id="s_tgt" dir="ltr" placeholder="123456:ABC-...">
@@ -213,8 +215,8 @@ function addTpl(k){const t=TPL[k][1](chip=='esp32');
  for(const c of t.c)if(cfg.components.some(x=>x.id==c.id))return alert('المكون '+c.id+' موجود بالفعل');
  cfg.components.push(...t.c);for(const r of t.r)cfg.rules.push({when:r[0],event:r[1],do:r[2],cmd:r[3]});
  markDirty();renderCfg();alert('اتضاف. راجع أرقام البنات وبعدين اضغط حفظ.');}
-const S=[['s_tgt',['telegram','token']],['s_tgc',['telegram','chats']],['s_tga',['telegram','alerts']],['s_name',['name']],['s_ssid',['wifi','ssid']],['s_wpass',['wifi','pass']],['s_mhost',['mqtt','host']],['s_mport',['mqtt','port']],['s_mpre',['mqtt','prefix']],['s_muser',['mqtt','user']],['s_mpass',['mqtt','pass']],['s_apass',['admin','pass']],['s_ip',['wifi','ip']],['s_gw',['wifi','gateway']],['s_sn',['wifi','subnet']],['s_dns',['wifi','dns']],['s_appass',['ap','pass']],['s_mtls',['mqtt','tls'],1]];
-function renderSettings(){for(const [id,p,b] of S){let v=cfg;for(const k of p)v=v?v[k]:'';if(b){$(id).checked=!!v;$(id).onchange=markDirty;}else{$(id).value=v==null?'':v;$(id).oninput=markDirty;}}}
+const S=[['s_tgt',['telegram','token']],['s_tgc',['telegram','chats']],['s_tga',['telegram','alerts']],['s_name',['name']],['s_ssid',['wifi','ssid']],['s_wpass',['wifi','pass']],['s_mhost',['mqtt','host']],['s_mport',['mqtt','port']],['s_mpre',['mqtt','prefix']],['s_muser',['mqtt','user']],['s_mpass',['mqtt','pass']],['s_apass',['admin','pass']],['s_ip',['wifi','ip']],['s_gw',['wifi','gateway']],['s_sn',['wifi','subnet']],['s_dns',['wifi','dns']],['s_appass',['ap','pass']],['s_mtls',['mqtt','tls'],1],['s_ha',['ha','on'],1],['s_ntfy',['ntfy','topic']]];
+function renderSettings(){for(const [id,p,b] of S){let v=cfg;for(const k of p)v=v?v[k]:'';if(b){$(id).checked=id=='s_ha'?v!==false:!!v;$(id).onchange=markDirty;}else{$(id).value=v==null?'':v;$(id).oninput=markDirty;}}}
 function readSettings(){for(const [id,p,b] of S){let o=cfg;for(let i=0;i<p.length-1;i++)o=o[p[i]]=o[p[i]]||{};let v=b?$(id).checked:$(id).value;if(id=='s_mport')v=Number(v)||($('s_mtls').checked?8883:1883);o[p[p.length-1]]=v;}}
 async function scan(){$('s_ssid').placeholder='بيدوّر...';try{const l=await (await fetch('/api/scan')).json();$('nets').innerHTML=l.map(n=>`<option value="${esc(n.ssid)}">${n.rssi} dBm</option>`).join('');$('s_ssid').placeholder=l.length+' شبكة';$('s_ssid').focus();}catch(e){$('s_ssid').placeholder='فشل البحث';}}
 async function save(){readSettings();const ap=cfg.ap&&cfg.ap.pass;if(ap&&ap.length<8)return alert('باسورد نقطة الواي فاي لازم يبقى 8 حروف أو أكتر');$('savest').textContent='بيحفظ...';

@@ -119,6 +119,7 @@ void saveExtra(JsonDocument& doc) {
   JsonObject c = doc["cfg"];
   c["mqOn"] = cfg.mqttOn; c["mqHost"] = cfg.mqttHost; c["mqPort"] = cfg.mqttPort; c["mqTls"] = cfg.mqttTls;
   c["mqUser"] = cfg.mqttUser; c["mqPass"] = cfg.mqttPass; c["mqPre"] = cfg.mqttPrefix;
+  c["haOn"] = cfg.haOn; c["nfT"] = cfg.ntfyTopic; c["nfS"] = cfg.ntfyServer;
   JsonArray ra = doc["rd"].to<JsonArray>();
   for (auto& r : readers) { JsonObject o = ra.add<JsonObject>(); o["i"] = r.id; o["n"] = r.name; o["k"] = r.key; }
 }
@@ -126,6 +127,7 @@ void loadExtra(JsonDocument& doc) {
   JsonObject c = doc["cfg"];
   cfg.mqttOn = c["mqOn"] | false; cfg.mqttHost = c["mqHost"] | ""; cfg.mqttPort = c["mqPort"] | 8883; cfg.mqttTls = c["mqTls"] | true;
   cfg.mqttUser = c["mqUser"] | ""; cfg.mqttPass = c["mqPass"] | ""; cfg.mqttPrefix = c["mqPre"] | "smarthome";
+  cfg.haOn = c["haOn"] | true; cfg.ntfyTopic = c["nfT"] | ""; cfg.ntfyServer = c["nfS"] | "https://ntfy.sh";
   readers.clear();
   for (JsonObject o : doc["rd"].as<JsonArray>()) readers.push_back({o["i"] | 0u, o["n"] | "", o["k"] | "", 0});
 }

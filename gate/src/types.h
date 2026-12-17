@@ -32,6 +32,8 @@ struct Config {
   String mqttHost, mqttUser, mqttPass, mqttPrefix = "smarthome";
   uint16_t mqttPort = 8883;
   bool mqttTls = true;
+  bool haOn = true;                       // Home Assistant يشوف البوابة لوحده (MQTT Discovery)
+  String ntfyTopic, ntfyServer = "https://ntfy.sh";   // إشعارات ntfy للموبايل
 };
 
 // قرارات القارئ (بيستخدمها القارئ اللي على البوردة والقارئ البعيد): 1 = اتفتح، 0 = مرفوض، 2 = اتسجل
@@ -42,6 +44,7 @@ int phoneLearned(const String& key);
 void remoteBegin(); void remoteLoop();
 void mqttBegin(); void mqttLoop(); void mqttDoor(const char* ev, const String& who);
 void extraRoutes();
+void ntfyQueue(const String& msg);
 void saveExtra(JsonDocument& doc); void loadExtra(JsonDocument& doc);
 
 // دوال ليها قيم افتراضية: بتتعرف هنا بس (من غير ما تتكرر في DoorKit.ino)

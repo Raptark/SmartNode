@@ -152,3 +152,41 @@ void tgEvent(Component* c, const String& ev) {
   String text = String(alarm ? "⚠️ " : "") + dev + "\n" + c->name + ": " + evText(c->type, ev);
   for (auto& chat : chats) bot->sendMessage(chat, text, "");
 }
+
+// ---------------------------------------------------------------- ntfy
+#if defined(ESP32)
+  #include <HTTPClient.h>
+#else
+  #include <ESP8266HTTPClient.h>
+#endif
+static uint32_t lastNtfy = 0;
+void ntfyEvent(Component* c, const String& ev) {
+  String topic = cfg["ntfy"]["topic"] | "";
+  if (!topic.length() || WiFi.status() != WL_CONNECTED || ev == "KEY") return;
+  bool alarm = isAlarm(c->type, ev);
+  if (!alarm && !(cfg["ntfy"]["all"] | false)) return;
+  if (!alarm && millis() - lastNtfy < 2000) return;   // من غير زحمة
+  lastNtfy = millis();
+  String server = cfg["ntfy"]["server"] | "https://ntfy.sh";
+  if (server.endsWith("/")) server.remove(server.length() - 1);
+  String dev = cfg["name"] | "SmartNode";
+  String text = String(alarm ? "⚠️ " : "") + dev + "\n" + c->name + ": " + evText(c->type, ev);
+#if defined(ESP32)
+  WiFiClientSecure cli;
+#else
+  BearSSL::WiFiClientSecure cli;
+  cli.setBufferSizes(4096, 1024);
+#endif
+  cli.setInsecure();
+  WiFiClient plain;
+  HTTPClient http;
+  bool ok = server.startsWith("https") ? http.begin(cli, server + "/" + topic) : http.begin(plain, server + "/" + topic);
+  if (!ok) return;
+  http.setTimeout(6000);
+  http.addHeader("Content-Type", "text/plain; charset=utf-8");
+  http.addHeader("X-Priority", alarm ? "5" : "3");
+  http.addHeader("X-Tags", alarm ? "warning,house" : "house");
+  int code = http.POST(text);
+  Serial.printf("[NTFY] %d\n", code);
+  http.end();
+}

@@ -4,6 +4,8 @@
 //   {prefix}/{id}/door/set  أي رسالة = افتح الباب        {prefix}/{id}/door/state
 //   {prefix}/{id}/event     فتح أو رفض (كارت، كود، موبايل...)
 #include <PubSubClient.h>
+#include <ESP8266HTTPClient.h>
+#include <functional>
 
 #define GATE_FW "gate-1.1"
 static BearSSL::WiFiClientSecure mqTls;
@@ -31,11 +33,62 @@ static void mqInfo() {
   mq.publish((mqBase + "/info").c_str(), s.c_str(), true);
 }
 
+// ---------------- Home Assistant (MQTT Discovery) ----------------
+static void haDev(JsonObject e) {
+  JsonObject dev = e["dev"].to<JsonObject>();
+  dev["ids"].to<JsonArray>().add("smartnode_" + gateId());
+  dev["name"] = "بوابة الباب"; dev["mf"] = "SmartNode"; dev["mdl"] = "Gate (DoorKit)"; dev["sw"] = GATE_FW;
+  dev["cu"] = "http://" + WiFi.localIP().toString();
+  e["avty_t"] = mqBase + "/status";
+}
+static void haOne(const char* kind, const char* obj, std::function<void(JsonObject)> fill) {
+  JsonDocument d; JsonObject e = d.to<JsonObject>();
+  e["uniq_id"] = "sn_" + gateId() + "_" + obj; e["obj_id"] = "sn_" + gateId() + "_" + obj;
+  haDev(e); fill(e);
+  String s; serializeJson(d, s);
+  mq.publish((String("homeassistant/") + kind + "/smartnode_" + gateId() + "/" + obj + "/config").c_str(), s.c_str(), true);
+}
+static void haPublish() {
+  if (!cfg.haOn) return;
+  haOne("button", "open", [](JsonObject e) { e["name"] = "افتح الباب"; e["cmd_t"] = mqBase + "/door/set"; e["pl_prs"] = "OPEN"; e["ic"] = "mdi:door-open"; });
+  haOne("binary_sensor", "door", [](JsonObject e) { e["name"] = "الباب"; e["stat_t"] = mqBase + "/door/state"; e["val_tpl"] = "{{ value_json.state }}"; e["pl_on"] = "ON"; e["pl_off"] = "OFF"; e["dev_cla"] = "door"; });
+  haOne("sensor", "last", [](JsonObject e) { e["name"] = "آخر محاولة"; e["stat_t"] = mqBase + "/reader/state"; e["val_tpl"] = "{{ value_json.state }}"; e["json_attr_t"] = mqBase + "/reader/state"; e["ic"] = "mdi:card-account-details"; });
+}
+
+// ---------------- ntfy: إشعار للموبايل حتى والأبلكيشن مقفول ----------------
+static std::vector<String> ntfyQ;
+void ntfyQueue(const String& msg) { if (cfg.ntfyTopic.length() && ntfyQ.size() < 5) ntfyQ.push_back(msg); }
+static void ntfyLoop() {
+  if (ntfyQ.empty() || WiFi.status() != WL_CONNECTED) return;
+  String msg = ntfyQ.front(); ntfyQ.erase(ntfyQ.begin());
+  String url = cfg.ntfyServer; if (url.endsWith("/")) url.remove(url.length() - 1);
+  url += "/" + cfg.ntfyTopic;
+  BearSSL::WiFiClientSecure cli; cli.setInsecure(); cli.setBufferSizes(4096, 1024);
+  WiFiClient plain;
+  HTTPClient http;
+  if (!(url.startsWith("https") ? http.begin(cli, url) : http.begin(plain, url))) return;
+  http.setTimeout(6000);
+  http.addHeader("Content-Type", "text/plain; charset=utf-8");
+  bool alarm = msg.indexOf("⚠️") >= 0;
+  http.addHeader("X-Priority", alarm ? "5" : "3");
+  http.addHeader("X-Tags", alarm ? "warning,door" : "door");
+  int code = http.POST("🚪 بوابة الباب\n" + msg);
+  Serial.printf("ntfy %d\n", code);
+  http.end();
+}
+
 static void onMq(char* topic, byte* payload, unsigned int len) {
   String t(topic), p; for (unsigned i = 0; i < len; i++) p += (char)payload[i];
   p.toUpperCase();
   if (t == mqBase + "/door/set") { if (p != "OFF") pulseRelay(0, "أبلكيشن بيتي"); }
   else if (t == mqBase + "/cmd" && p == "INFO") mqInfo();
+  else if (t == mqBase + "/cmd" && p.startsWith("NTFY")) {   // من أبلكيشن بيتي: "NTFY topic" أو "NTFY OFF"
+    String raw; for (unsigned i = 4; i < len; i++) raw += (char)payload[i];
+    raw.trim();
+    cfg.ntfyTopic = raw.equalsIgnoreCase("OFF") ? "" : raw;
+    saveData();
+    mq.publish((mqBase + "/config/result").c_str(), "ok");
+  }
 }
 
 void mqttBegin() {
@@ -49,6 +102,7 @@ void mqttBegin() {
 }
 
 void mqttLoop() {
+  ntfyLoop();
   if (!cfg.mqttOn || !cfg.mqttHost.length() || WiFi.status() != WL_CONNECTED) return;
   if (mqDoorOn != relayActive[0]) { mqDoorOn = relayActive[0]; mqDoorState(mqDoorOn); }
   if (mq.connected()) { mq.loop(); return; }
@@ -62,7 +116,7 @@ void mqttLoop() {
   mq.publish(will.c_str(), "online", true);
   mq.subscribe((mqBase + "/door/set").c_str());
   mq.subscribe((mqBase + "/cmd").c_str());
-  mqInfo(); mqDoorState(relayActive[0]);
+  mqInfo(); mqDoorState(relayActive[0]); haPublish();
   addLog("اتصل بسيرفر MQTT (أبلكيشن بيتي)");
 }
 
@@ -73,6 +127,8 @@ void mqttDoor(const char* ev, const String& who) {
   d["s"]["last"] = who; d["s"]["state"] = ev;
   String s; serializeJson(d, s);
   mq.publish((mqBase + "/event").c_str(), s.c_str());
+  String st; serializeJson(d["s"], st);
+  mq.publish((mqBase + "/reader/state").c_str(), st.c_str(), true);
 }
 
 // ---------------- API زيادة: القارئ البعيد و MQTT ----------------
@@ -109,6 +165,7 @@ void extraRoutes() {
     d["on"] = cfg.mqttOn; d["host"] = cfg.mqttHost; d["port"] = cfg.mqttPort; d["tls"] = cfg.mqttTls;
     d["user"] = cfg.mqttUser; d["prefix"] = cfg.mqttPrefix; d["hasPass"] = cfg.mqttPass.length() > 0;
     d["connected"] = mq.connected(); d["id"] = gateId(); d["heap"] = ESP.getFreeHeap();
+    d["ha"] = cfg.haOn; d["ntfy"] = cfg.ntfyTopic; d["ntfyServer"] = cfg.ntfyServer;
     sendDoc(d);
   });
   server.on("/api/mqtt", HTTP_POST, [] {
@@ -121,6 +178,9 @@ void extraRoutes() {
     if (d["user"].is<const char*>()) cfg.mqttUser = d["user"].as<String>();
     if (d["pass"].is<const char*>() && String((const char*)d["pass"]).length()) cfg.mqttPass = d["pass"].as<String>();
     if (d["prefix"].is<const char*>() && String((const char*)d["prefix"]).length()) cfg.mqttPrefix = d["prefix"].as<String>();
+    if (d["ha"].is<bool>()) cfg.haOn = d["ha"];
+    if (d["ntfy"].is<const char*>()) { cfg.ntfyTopic = d["ntfy"].as<String>(); cfg.ntfyTopic.trim(); }
+    if (d["ntfyServer"].is<const char*>() && String((const char*)d["ntfyServer"]).length()) cfg.ntfyServer = d["ntfyServer"].as<String>();
     saveData(); mq.disconnect(); mqttBegin(); mqLastTry = 0;
     addLog("اتغيرت إعدادات MQTT"); ok();
   });

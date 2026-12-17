@@ -124,7 +124,9 @@ nav button.on{color:#22c55e}
    <label>السيرفر</label><input id="mqh" dir="ltr" placeholder="xxxx.s1.eu.hivemq.cloud">
    <div class="row"><div><label>البورت</label><input id="mqp" dir="ltr" type="number" value="8883"></div><div><label><input type="checkbox" id="mqt" class="chk" checked>TLS</label></div></div>
    <label>اليوزر</label><input id="mqu" dir="ltr"><label>الباسورد</label><input id="mqw" dir="ltr" type="password" placeholder="سيبه فاضي لو مش هتغيّره">
-   <label>Prefix</label><input id="mqx" dir="ltr" value="smarthome"><br>
+   <label>Prefix</label><input id="mqx" dir="ltr" value="smarthome">
+   <label><input type="checkbox" id="mqha" class="chk" checked>Home Assistant يشوف البوابة لوحده</label><br><br>
+   <label>ntfy topic (إشعارات للموبايل من تطبيق ntfy)</label><input id="nft" dir="ltr" placeholder="فاضي = مقفول"><br>
    <button class="pri" onclick="saveMq()">حفظ</button><div id="mqs" class="muted" style="margin-top:8px"></div></div>
   <div class="card admin"><h2>🤖 بوت تليجرام</h2>
    <div id="tgst" class="muted"></div><br>
@@ -226,9 +228,9 @@ async function loadReaders(){const r=await api('/api/readers');
 async function pairReader(){try{await api('/api/readers/pair',{name:$('rdn').value});toast('شغّل بوردة القارئ دلوقتي');let n=0;
  const w=setInterval(async()=>{let on=false;try{on=await loadReaders()}catch(e){}if(++n>31||!on){clearInterval(w);$('rdn').value=''}},2000)}catch(e){}}
 async function delReader(id){if(!confirm('شيل القارئ ده؟'))return;try{await api('/api/readers/del',{id});loadReaders()}catch(e){}}
-async function loadMq(){const m=await api('/api/mqtt');$('mqo').checked=m.on;$('mqh').value=m.host;$('mqp').value=m.port;$('mqt').checked=m.tls;$('mqu').value=m.user;$('mqx').value=m.prefix;
+async function loadMq(){const m=await api('/api/mqtt');$('mqo').checked=m.on;$('mqh').value=m.host;$('mqp').value=m.port;$('mqt').checked=m.tls;$('mqu').value=m.user;$('mqx').value=m.prefix;$('mqha').checked=m.ha!==false;$('nft').value=m.ntfy||'';
  $('mqs').textContent=m.on?(m.connected?'🟢 متصل. اسم الجهاز في الأبلكيشن: '+m.id:'🟡 بيحاول يتصل (محتاج واي فاي البيت)'):'⚪ مقفول'}
-async function saveMq(){const o={on:$('mqo').checked,host:$('mqh').value.trim(),port:+$('mqp').value,tls:$('mqt').checked,user:$('mqu').value.trim(),prefix:$('mqx').value.trim()};if($('mqw').value)o.pass=$('mqw').value;
+async function saveMq(){const o={on:$('mqo').checked,host:$('mqh').value.trim(),port:+$('mqp').value,tls:$('mqt').checked,user:$('mqu').value.trim(),prefix:$('mqx').value.trim(),ha:$('mqha').checked,ntfy:$('nft').value.trim()};if($('mqw').value)o.pass=$('mqw').value;
  try{await api('/api/mqtt',o);$('mqw').value='';toast('اتحفظ');setTimeout(loadMq,4000)}catch(e){}}
 async function loadSet(){const g=await api('/api/log');$('lg').innerHTML=g.map(x=>`<div class="log"><span>${x.t}</span>${esc(x.m)}</div>`).join('')||'<div class="muted">فاضي</div>';
  if(!ADM)return;loadTg();loadReaders();loadMq();const s=await api('/api/settings');$('sn').value=s.ssid;$('pu').value=s.pulse;$('r2').checked=s.r2;$('r2l').value=s.r2label}

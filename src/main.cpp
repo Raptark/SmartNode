@@ -102,6 +102,7 @@ void emitEvent(Component* c, const String& ev) {
   Serial.printf("[EV] %s -> %s\n", c->id.c_str(), ev.c_str());
   mqttPublishEvent(c, ev);
   tgEvent(c, ev);
+  ntfyEvent(c, ev);
   if (evDepth > 3) return;           // حماية من اللف في دواير
   evDepth++;
   for (JsonVariantConst rv : cfg["rules"].as<JsonArrayConst>()) {
