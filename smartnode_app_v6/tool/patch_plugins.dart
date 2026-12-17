@@ -16,6 +16,7 @@ void main() {
     // jcenter اتشال من Gradle، و buildscript القديم (AGP 4.1) بيبوّظ البناء: فلاتر بيوفر AGP لوحده
     g = g.replaceAll('jcenter()', 'mavenCentral()');
     g = g.replaceFirst(RegExp(r'buildscript\s*\{[\s\S]*?\n\}\n'), '');
+    g = g.replaceFirst(RegExp(r'compileSdkVersion\s+\d+'), 'compileSdkVersion 36');
     final kotlin = RegExp(r'''^\s*apply plugin:\s*['"](kotlin-android|org\.jetbrains\.kotlin\.android)['"]\s*$''', multiLine: true);
     final hadKotlin = kotlin.hasMatch(g);
     g = g.replaceAll(kotlin, '');
