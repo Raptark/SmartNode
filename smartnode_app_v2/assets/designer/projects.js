@@ -449,8 +449,8 @@ const PROJECTS = {
     group: 'guide', guide: true, name: 'سيرفر البيت الكامل (كل حاجة بأمر واحد)', icon: '🖥️',
     desc: 'جهاز واحد في البيت عليه Home Assistant وسيرفر MQTT و Zigbee والكاميرات و ESPresense وأبلكيشنات الصور والأفلام والباسوردات والمصروف، وصفحة بداية لكل ده.',
     need: ['Mini PC (Intel N100، 16 جيجا رام، SSD) أو Raspberry Pi 5 بـ 8 جيجا', 'Ubuntu Server أو Raspberry Pi OS 64-bit', 'اختياري: دونجل Zigbee، كاميرات RTSP، Google Coral، هارد كبير'],
-    steps: ['خلي الراوتر يدي الجهاز IP ثابت.', 'افتح Terminal على الجهاز واكتب: <code dir="ltr" style="user-select:all">curl -fsSL https://raw.githubusercontent.com/Raptark/SmartNode/main/server/install.sh | sudo bash</code>', 'جاوب على الأسئلة (Enter = نعم لكل حاجة). السكريبت بيركّب كل حاجة ويعمل الباسوردات.', 'في الآخر هيطبعلك بيانات MQTT: اكتبها في أجهزة SmartNode والبوابة وأبلكيشن بيتي.', 'افتح http://IP-السيرفر: صفحة فيها كل الأبلكيشنات.', 'في Home Assistant: أضف MQTT (السيرفر 127.0.0.1)، والأجهزة هتظهر لوحدها. ومن Helpers اكتب "SmartNode" عشان تفعّل الإشعارات وقفل المحبس ونور بره.'],
-    links: [['الشرح الكامل والملفات', 'https://github.com/Raptark/SmartNode/tree/main/server'], ['Home Assistant', 'https://www.home-assistant.io/'], ['awesome-selfhosted', 'https://github.com/awesome-selfhosted/awesome-selfhosted']],
+    steps: ['خلي الراوتر يدي الجهاز IP ثابت.', 'افتح Terminal على الجهاز واكتب: <code dir="ltr" style="user-select:all">curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash</code>', 'جاوب على الأسئلة (Enter = نعم لكل حاجة). السكريبت بيركّب كل حاجة ويعمل الباسوردات.', 'في الآخر هيطبعلك بيانات MQTT: اكتبها في أجهزة SmartNode والبوابة وأبلكيشن بيتي.', 'افتح http://IP-السيرفر: صفحة فيها كل الأبلكيشنات.', 'في Home Assistant: أضف MQTT (السيرفر 127.0.0.1)، والأجهزة هتظهر لوحدها. ومن Helpers اكتب "SmartNode" عشان تفعّل الإشعارات وقفل المحبس ونور بره.'],
+    links: [['الشرح الكامل للمبتدئين وكل الملفات', 'https://raptark.github.io/SmartNode/server/'], ['Home Assistant', 'https://www.home-assistant.io/'], ['awesome-selfhosted', 'https://github.com/awesome-selfhosted/awesome-selfhosted']],
     warn: 'المستوى الكامل تقيل: Frigate و Immich محتاجين جهاز قوي. على Raspberry Pi شغّل الأساسي والأبلكيشنات الخفيفة الأول.'
   },
   g_tuya: {
@@ -495,6 +495,268 @@ const PROJECTS = {
     need: ['تطبيق ntfy على الموبايل (مجاني)'],
     steps: ['نزّل ntfy على الموبايل، ودوس + واكتب اسم قناة صعب، زي sn-k8f2m9x4qp.', 'أبلكيشن بيتي ← الإعدادات ← إشعارات وهو مقفول ← نفس الاسم ← "ابعته لكل الأجهزة".', 'أو من صفحة الجهاز نفسه: الإعدادات ← ntfy topic.', 'جرّب: قرّب ولاعة من حساس الغاز أو كارت مش متسجل للقارئ.'],
     links: [['ntfy', 'https://ntfy.sh/'], ['على GitHub', 'https://github.com/binwiederhier/ntfy']]
+  },
+
+  doorbell: {
+    name: 'جرس باب ذكي', icon: '🔔', cat: 'security', level: 1,
+    desc: 'زرار على الباب: الجرس بيرن جوه، وتوصلك رسالة على الموبايل أو تيليجرام حتى لو إنت بره البيت.',
+    tips: ['استخدم زرار جرس عادي، أو زرار ضغط في علبة صغيرة مقفولة من المطر.', 'لو السلك طويل (أكتر من 5 متر)، استخدم كابل شبكة.', 'فعّل ntfy أو تيليجرام من صفحة الجهاز عشان الرسالة توصل.'],
+    questions: [{ id: 'light', type: 'choice', def: 'no', q: 'عايز نور بره يولّع لما حد يرن بالليل؟', help: 'ريلاي بيشغّل لمبة المدخل دقيقتين.', options: [{ v: 'no', label: 'لأ' }, { v: 'yes', label: 'أيوه' }] }],
+    build(ctx) {
+      const P = [simple('button', 'bell1', 'زرار الجرس', pinOf => [{ type: 'button', id: 'bell1', name: 'جرس الباب', pin: pinOf('S'), pullup: true, notify: true }]), buzzer(ctx)];
+      const R = [['bell1', 'PRESS', 'buzzer1', 'BEEP']];
+      if (ctx.ans.light === 'yes') { P.push(relays(ctx, [{ id: 'porch1', name: 'نور المدخل' }])); R.push(['bell1', 'PRESS', 'porch1', 'ON'], ['bell1', 'PRESS', 'porch1', 'OFF', 120000]); }
+      return { parts: P, rules: R };
+    },
+    needBuzzer: true
+  },
+
+  fire: {
+    name: 'إنذار حريق للمطبخ', icon: '🔥', cat: 'security', level: 2,
+    desc: 'حساس لهب وحساس غاز ودخان جنب البوتاجاز: إنذار عالي ورسالة للموبايل، وتقدر تفصل كهربا المطبخ أو تقفل محبس الغاز.',
+    tips: ['حساس اللهب يبص على البوتاجاز من على بعد متر، مش فوقه على طول.', 'حساس الغاز يتحط تحت قريب من الأرض، لأن غاز البوتاجاز أتقل من الهوا.', 'لو هتفصل الكهربا، استخدم كونتاكتور أو ريلاي يشيل الحمل، والتوصيل يعمله كهربائي.'],
+    questions: [{ id: 'cut', type: 'choice', def: 'no', q: 'عايز يفصل حاجة لوحده وقت الإنذار؟', help: 'الريلاي بيفصل كهربا المطبخ أو بيقفل محبس غاز كهربا (Solenoid).', options: [{ v: 'no', label: 'لأ، إنذار بس' }, { v: 'yes', label: 'أيوه، يفصل' }] }],
+    build(ctx) {
+      const P = [simple('flame', 'flame1', 'حساس اللهب', pinOf => [{ type: 'flame', id: 'flame1', name: 'لهب المطبخ', pin: pinOf('DO'), inverted: true }]),
+        simple('mq2', 'gas1', 'حساس الغاز', pinOf => [{ type: 'gas', id: 'gas1', name: 'غاز المطبخ', pin: pinOf('AO'), high: 40, hyst: 8 }]),
+        buzzer(ctx)];
+      const R = [['flame1', 'ON', 'buzzer1', 'ALARM'], ['gas1', 'HIGH', 'buzzer1', 'ALARM'], ['gas1', 'NORMAL', 'buzzer1', 'OFF']];
+      if (ctx.ans.cut === 'yes') { P.push(relays(ctx, [{ id: 'cut1', name: 'فصل المطبخ' }])); R.push(['flame1', 'ON', 'cut1', 'OFF'], ['gas1', 'HIGH', 'cut1', 'OFF']); }
+      return { parts: P, rules: R };
+    },
+    needBuzzer: true
+  },
+
+  garage: {
+    name: 'باب الجراج الذكي (S.Garage)', icon: '🚘', cat: 'home', level: 2,
+    desc: 'تفتح وتقفل باب الجراج من الموبايل، وتعرف هو مفتوح ولا مقفول، وتوصلك رسالة لو فضل مفتوح.',
+    tips: ['الريلاي بيتوصل على نفس طرفين زرار الحيطة بتاع موتور الباب (توازي)، فالزرار القديم يفضل شغال.', 'حساس المغناطيس على حلق الباب من تحت، والمغناطيس على الباب نفسه.', 'جرّب الريلاي الأول والباب مفصول، واتأكد إن نبضة نص ثانية كفاية.'],
+    questions: [{ id: 'park', type: 'choice', def: 'no', q: 'تضيف حساس ركن العربية؟', help: 'بازر بيصفّر لما العربية تقرب من الحيطة.', options: [{ v: 'no', label: 'لأ' }, { v: 'yes', label: 'أيوه' }] }],
+    build(ctx) {
+      const P = [relays(ctx, [{ id: 'gdoor1', name: 'باب الجراج', pulse: 600 }]),
+        simple('reed', 'gstate1', 'حساس الباب', pinOf => [{ type: 'door', id: 'gstate1', name: 'الجراج مفتوح', pin: pinOf('W1'), pullup: true, notify: true }])];
+      const R = [];
+      if (ctx.ans.park === 'yes') {
+        P.push(simple('hcsr04', 'park1', 'حساس المسافة', pinOf => [{ type: 'ultrasonic', id: 'park1', name: 'مسافة العربية', trig: pinOf('TRIG'), echo: pinOf('ECHO'), low: 40, high: 300 }]), buzzer(ctx));
+        R.push(['park1', 'LOW', 'buzzer1', 'ALARM'], ['park1', 'NORMAL', 'buzzer1', 'OFF'], ['park1', 'HIGH', 'buzzer1', 'OFF']);
+      }
+      return { parts: P, rules: R };
+    },
+    needBuzzer: false
+  },
+
+  greenhouse: {
+    name: 'صوبة أو بلكونة زرع ذكية', icon: '🪴', cat: 'garden', level: 2,
+    desc: 'حرارة ورطوبة الجو ورطوبة التربة: المروحة بتشتغل لما الجو يحر، والري بيشتغل لما التربة تنشف، وكل ده بيتسجل في الأبلكيشن.',
+    tips: ['حساس الحرارة في الضل ومش لازق في الحيطة.', 'ممكن تضيف مواعيد ري من الأبلكيشن كأمان زيادة.', 'لو الموتور والمروحة 220V، الريلاي يشيلهم عادي لحد 10A.'],
+    questions: [
+      { id: 'temp', type: 'choice', def: '30', q: 'المروحة تشتغل من كام درجة؟', options: [{ v: '28', label: '28°' }, { v: '30', label: '30°' }, { v: '33', label: '33°' }] },
+      { id: 'dry', type: 'choice', def: '35', q: 'الري يبدأ لما رطوبة التربة تقل عن؟', options: [{ v: '25', label: '25% (صبار)' }, { v: '35', label: '35% (عادي)' }, { v: '50', label: '50% (خضار)' }] }],
+    build(ctx) {
+      return {
+        parts: [simple('dht22', 'air1', 'حساس الجو', pinOf => [{ type: 'dht22', id: 'air1', name: 'جو الصوبة', pin: pinOf('OUT'), high: +ctx.ans.temp, hyst: 1 }]),
+          simple('soil', 'soil1', 'حساس التربة', pinOf => [{ type: 'soil', id: 'soil1', name: 'رطوبة التربة', pin: pinOf('AOUT'), invert: true, low: +ctx.ans.dry, hyst: 8 }]),
+          relays(ctx, [{ id: 'fan1', name: 'المروحة' }, { id: 'pump1', name: 'موتور الري' }])],
+        rules: [['air1', 'HIGH', 'fan1', 'ON'], ['air1', 'NORMAL', 'fan1', 'OFF'], ['soil1', 'LOW', 'pump1', 'ON'], ['soil1', 'NORMAL', 'pump1', 'OFF'], ['soil1', 'HIGH', 'pump1', 'OFF']]
+      };
+    }
+  },
+
+  feeder: {
+    name: 'أكّالة القطط والسمك بمواعيد', icon: '🐟', cat: 'home', level: 1,
+    desc: 'سيرفو بيفتح فتحة الأكل في مواعيد ثابتة كل يوم ويقفلها لوحده، وتقدر تأكّل من الموبايل وإنت مسافر.',
+    tips: ['اعمل الخزان من زجاجة بلاستيك مقلوبة، والسيرفو يفتح باب صغير تحتها.', 'كمية الأكل بتتظبط بمدة الفتح: جرّب من صفحة الجهاز.', 'المواعيد بتتغير من الأبلكيشن في أي وقت.'],
+    questions: [{ id: 'times', type: 'choice', def: '2', q: 'كام وجبة في اليوم؟', options: [{ v: '1', label: 'وجبة (8 الصبح)' }, { v: '2', label: 'وجبتين (8 الصبح و 8 بالليل)' }, { v: '3', label: '3 وجبات (8 و 2 و 8)' }] }],
+    build(ctx) {
+      const times = { 1: ['08:00'], 2: ['08:00', '20:00'], 3: ['08:00', '14:00', '20:00'] }[ctx.ans.times];
+      return {
+        parts: [simple('servo', 'feed1', 'سيرفو الأكل', pinOf => [{ type: 'servo', id: 'feed1', name: 'فتحة الأكل', pin: pinOf('SIG'), open: 90, close: 0 }])],
+        rules: [['feed1', 'OPEN', 'feed1', 'CLOSE', 1500]],
+        schedules: times.map(t => ({ time: t, days: '0123456', do: 'feed1', cmd: 'OPEN' }))
+      };
+    }
+  },
+
+  heater: {
+    name: 'سخان بمواعيد وحرارة', icon: '♨️', cat: 'home', level: 2,
+    desc: 'السخان يشتغل قبل ما تصحى ويقفل لوحده لما المية توصل للحرارة اللي عايزها، فتوفّر كهربا.',
+    tips: ['السخان بيسحب تيار عالي: استخدم كونتاكتور 25A أو SSR على مشتت حرارة، والريلاي العادي يشغّل الكونتاكتور بس.', 'مجس الحرارة يتربط على ماسورة الخروج من السخان ويتغطى بعازل.', 'التوصيل الـ 220V يعمله كهربائي.'],
+    questions: [
+      { id: 'temp', type: 'choice', def: '55', q: 'المية تسخن لحد كام؟', options: [{ v: '45', label: '45°' }, { v: '55', label: '55°' }, { v: '65', label: '65°' }] },
+      { id: 'on', type: 'choice', def: '06:00', q: 'يشتغل الساعة كام؟', options: [{ v: '05:30', label: '5:30 الصبح' }, { v: '06:00', label: '6 الصبح' }, { v: '18:00', label: '6 المغرب' }] }],
+    build(ctx) {
+      const [h, m] = ctx.ans.on.split(':').map(Number), off = `${String((h + 2) % 24).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      return {
+        parts: [simple('ds18b20', 'wtemp1', 'مجس الحرارة', pinOf => [{ type: 'ds18b20', id: 'wtemp1', name: 'حرارة المية', pin: pinOf('DATA'), high: +ctx.ans.temp, hyst: 3 }]),
+          relays(ctx, [{ id: 'heat1', name: 'السخان' }])],
+        rules: [['wtemp1', 'HIGH', 'heat1', 'OFF']],
+        schedules: [{ time: ctx.ans.on, days: '0123456', do: 'heat1', cmd: 'ON' }, { time: off, days: '0123456', do: 'heat1', cmd: 'OFF' }]
+      };
+    }
+  },
+
+  safe: {
+    name: 'إنذار خزنة أو شباك ضد الكسر', icon: '🛡️', cat: 'security', level: 1,
+    desc: 'حساس اهتزاز وحساس فتح: أي خبط أو فتح للخزنة أو الشباك، الإنذار يضرب وتوصلك رسالة.',
+    tips: ['حساس الاهتزاز يتلزق جوه الخزنة أو على إزاز الشباك.', 'اظبط الحساسية لحد ما خبطة الإيد الخفيفة بس هي اللي تشغّله.', 'تقدر تطفي الإنذار من الأبلكيشن وإنت في البيت.'],
+    questions: [],
+    build(ctx) {
+      return {
+        parts: [simple('vibration', 'vib1', 'حساس الاهتزاز', pinOf => [{ type: 'vibration', id: 'vib1', name: 'اهتزاز', pin: pinOf('DO') }]),
+          simple('reed', 'open1', 'حساس الفتح', pinOf => [{ type: 'door', id: 'open1', name: 'اتفتح', pin: pinOf('W1'), pullup: true, notify: true }]),
+          buzzer(ctx)],
+        rules: [['vib1', 'ON', 'buzzer1', 'ALARM'], ['open1', 'ON', 'buzzer1', 'ALARM']]
+      };
+    },
+    needBuzzer: true
+  },
+
+  rain: {
+    name: 'حساس مطر يقفل الشباك', icon: '🌧️', cat: 'garden', level: 2,
+    desc: 'أول ما تمطر الشباك أو الشمسية بتتقفل لوحدها، وتوصلك رسالة تلم الغسيل.',
+    tips: ['لوحة المطر بره مايلة 30 درجة عشان المية تنزل من عليها وتنشف بسرعة.', 'السيرفو MG996R ينفع لشباك خفيف، والشباك التقيل محتاج موتور بريلاي.', 'بعد المطر الشباك مش بيتفتح لوحده: تفتحه من الأبلكيشن.'],
+    questions: [],
+    build(ctx) {
+      return {
+        parts: [simple('rain', 'rain1', 'حساس المطر', pinOf => [{ type: 'rain', id: 'rain1', name: 'المطر', pin: pinOf('AO'), invert: true, high: 30, hyst: 10, notify: true }]),
+          simple('servo', 'win1', 'سيرفو الشباك', pinOf => [{ type: 'servo', id: 'win1', name: 'الشباك', pin: pinOf('SIG'), open: 90, close: 0 }])],
+        rules: [['rain1', 'HIGH', 'win1', 'CLOSE']]
+      };
+    }
+  },
+
+  shutter: {
+    name: 'شيش أو ستارة كهربا', icon: '🪟', cat: 'home', level: 2,
+    desc: 'زرارين على الحيطة (فوق وتحت) والأبلكيشن: الموتور يطلع أو ينزل ويقف لوحده بعد الوقت اللي تحدده، ومستحيل الاتجاهين يشتغلوا مع بعض.',
+    tips: ['موتور الشيش 220V بيبقى ليه 3 أسلاك: مشترك، طلوع، نزول. الريلاي الأول على الطلوع والتاني على النزول.', 'اقفل الاتجاه التاني بالكهربا كمان: وصّل كل ريلاي من خلال الطرف NC بتاع التاني (Interlock).', 'قيس الشيش بياخد كام ثانية من تحت لفوق، وزوّد عليهم ثانيتين.', 'التوصيل الـ 220V يعمله كهربائي.'],
+    questions: [{ id: 'travel', type: 'choice', def: '25', q: 'الشيش بياخد كام ثانية من تحت لفوق؟', options: [{ v: '15', label: '15 ثانية' }, { v: '25', label: '25 ثانية' }, { v: '40', label: '40 ثانية' }, { v: '60', label: 'دقيقة' }] },
+      { id: 'sched', type: 'choice', def: 'yes', q: 'يفتح الصبح ويقفل المغرب لوحده؟', options: [{ v: 'yes', label: 'أيوه (7 الصبح و 6 المغرب)' }, { v: 'no', label: 'لأ، يدوي بس' }] }],
+    build(ctx) {
+      const t = (+ctx.ans.travel + 2) * 1000;
+      const R = [['btnup', 'PRESS', 'down1', 'OFF'], ['btnup', 'PRESS', 'up1', 'ON'], ['btnup', 'PRESS', 'up1', 'OFF', t],
+        ['btndn', 'PRESS', 'up1', 'OFF'], ['btndn', 'PRESS', 'down1', 'ON'], ['btndn', 'PRESS', 'down1', 'OFF', t],
+        ['up1', 'ON', 'down1', 'OFF'], ['down1', 'ON', 'up1', 'OFF'], ['up1', 'ON', 'up1', 'OFF', t], ['down1', 'ON', 'down1', 'OFF', t]];
+      return {
+        parts: [simple('button', 'btnup', 'زرار الطلوع', pinOf => [{ type: 'button', id: 'btnup', name: 'زرار طلوع', pin: pinOf('S'), pullup: true }]),
+          simple('button', 'btndn', 'زرار النزول', pinOf => [{ type: 'button', id: 'btndn', name: 'زرار نزول', pin: pinOf('S'), pullup: true }]),
+          relays(ctx, [{ id: 'up1', name: 'طلّع الشيش' }, { id: 'down1', name: 'نزّل الشيش' }])],
+        rules: R,
+        schedules: ctx.ans.sched === 'yes' ? [{ time: '07:00', days: '0123456', do: 'up1', cmd: 'ON' }, { time: '18:00', days: '0123456', do: 'down1', cmd: 'ON' }] : []
+      };
+    }
+  },
+
+  aquarium: {
+    name: 'حوض سمك ذكي', icon: '🐠', cat: 'garden', level: 2,
+    desc: 'حرارة المية ثابتة بالسخان، والنور والفلتر بمواعيد، والأكل بسيرفو، وإنذار لو المية سخنت زيادة.',
+    tips: ['مجس DS18B20 المقاوم للمية بيتحط جوه الحوض بعيد عن السخان.', 'الريلاي يشغّل سخان الحوض العادي (عادة 50 إلى 300 وات).', 'علبة الأكل الصغيرة تتلزق على السيرفو، وفتحة صغيرة بتنزّل شوية أكل كل مرة.'],
+    questions: [{ id: 'temp', type: 'choice', def: '26', q: 'حرارة المية المناسبة للسمك؟', options: [{ v: '24', label: '24°' }, { v: '26', label: '26° (أغلب سمك الزينة)' }, { v: '28', label: '28°' }] },
+      { id: 'feed', type: 'choice', def: 'yes', q: 'تضيف أكّالة أوتوماتيك؟', options: [{ v: 'yes', label: 'أيوه، مرتين في اليوم' }, { v: 'no', label: 'لأ' }] }],
+    build(ctx) {
+      const T = +ctx.ans.temp;
+      const P = [simple('ds18b20', 'wt1', 'مجس حرارة المية', pinOf => [{ type: 'ds18b20', id: 'wt1', name: 'حرارة الحوض', pin: pinOf('DATA'), low: T - 1, high: T + 2, hyst: 0.5 }]),
+        relays(ctx, [{ id: 'heat1', name: 'سخان الحوض' }, { id: 'light1', name: 'نور الحوض' }, { id: 'filter1', name: 'الفلتر' }]), buzzer(ctx)];
+      const R = [['wt1', 'LOW', 'heat1', 'ON'], ['wt1', 'NORMAL', 'heat1', 'OFF'], ['wt1', 'HIGH', 'heat1', 'OFF'], ['wt1', 'HIGH', 'buzzer1', 'BEEP']];
+      const S = [{ time: '08:00', days: '0123456', do: 'light1', cmd: 'ON' }, { time: '20:00', days: '0123456', do: 'light1', cmd: 'OFF' }, { time: '00:00', days: '0123456', do: 'filter1', cmd: 'ON' }];
+      if (ctx.ans.feed === 'yes') {
+        P.push(simple('servo', 'feed1', 'سيرفو الأكل', pinOf => [{ type: 'servo', id: 'feed1', name: 'أكل السمك', pin: pinOf('SIG'), open: 90, close: 0 }]));
+        R.push(['feed1', 'OPEN', 'feed1', 'CLOSE', 800]);
+        S.push({ time: '09:00', days: '0123456', do: 'feed1', cmd: 'OPEN' }, { time: '19:00', days: '0123456', do: 'feed1', cmd: 'OPEN' });
+      }
+      return { parts: P, rules: R, schedules: S };
+    },
+    needBuzzer: true
+  },
+
+  fridge: {
+    name: 'مراقبة التلاجة والفريزر', icon: '🧊', cat: 'kitchen', level: 1,
+    desc: 'لو الفريزر سخن (الكهربا قطعت أو الباب اتساب مفتوح) يصفّر وتوصلك رسالة قبل الأكل ما يبوظ، وتشوف الحرارة في الأبلكيشن.',
+    tips: ['سلك المجس رفيع ويعدي من جوان الباب عادي.', 'حساس الباب المغناطيسي يتلزق على الباب والجزء التاني على جسم التلاجة.', 'حط البوردة فوق التلاجة بعيد عن السخونية اللي ورا.'],
+    questions: [{ id: 'kind', type: 'choice', def: 'freezer', q: 'هتراقب إيه؟', options: [{ v: 'freezer', label: 'فريزر (إنذار فوق -10°)' }, { v: 'fridge', label: 'تلاجة (إنذار فوق 8°)' }] }],
+    build(ctx) {
+      const hi = ctx.ans.kind === 'freezer' ? -10 : 8;
+      return {
+        parts: [simple('ds18b20', 'ft1', 'مجس الحرارة', pinOf => [{ type: 'ds18b20', id: 'ft1', name: ctx.ans.kind === 'freezer' ? 'حرارة الفريزر' : 'حرارة التلاجة', pin: pinOf('DATA'), high: hi, hyst: 2, notify: true }]),
+          simple('reed', 'fdoor1', 'حساس الباب', pinOf => [{ type: 'door', id: 'fdoor1', name: 'باب التلاجة', pin: pinOf('W1'), pullup: true }]), buzzer(ctx)],
+        rules: [['ft1', 'HIGH', 'buzzer1', 'ALARM'], ['ft1', 'NORMAL', 'buzzer1', 'OFF']]
+      };
+    },
+    needBuzzer: true
+  },
+
+  stairs: {
+    name: 'نور سلم أو طرقة بالحركة', icon: '🪜', cat: 'home', level: 1,
+    desc: 'حساس حركة تحت وحساس فوق: النور يولّع أول ما حد يقرب من أي ناحية، ويطفي لوحده بعد ما يعدي.',
+    tips: ['حط كل حساس على ارتفاع مترين تقريبًا وبيبص على أول السلم.', 'لف المسمار اللي على حساس الحركة (Time) للآخر عكس عقارب الساعة عشان التوقيت يبقى من البوردة.'],
+    questions: [{ id: 'mins', type: 'choice', def: '1', q: 'النور يفضل والع قد إيه بعد آخر حركة؟', options: [{ v: '0.5', label: 'نص دقيقة' }, { v: '1', label: 'دقيقة' }, { v: '3', label: '3 دقايق' }] }],
+    build(ctx) {
+      const ms = Math.round(+ctx.ans.mins * 60000);
+      return {
+        parts: [simple('pir', 'pirdn', 'حساس تحت', pinOf => [{ type: 'pir', id: 'pirdn', name: 'حركة تحت', pin: pinOf('OUT'), timeout: ms }]),
+          simple('pir', 'pirup', 'حساس فوق', pinOf => [{ type: 'pir', id: 'pirup', name: 'حركة فوق', pin: pinOf('OUT'), timeout: ms }]),
+          relays(ctx, [{ id: 'slight1', name: 'نور السلم' }])],
+        rules: [['pirdn', 'ON', 'slight1', 'ON'], ['pirup', 'ON', 'slight1', 'ON'], ['pirdn', 'OFF', 'slight1', 'OFF'], ['pirup', 'OFF', 'slight1', 'OFF']]
+      };
+    }
+  },
+
+  attendance: {
+    name: 'حضور وانصراف بالكارت', icon: '🪪', cat: 'work', level: 1,
+    desc: 'لمحل أو ورشة أو سنتر دروس: كل واحد يقرّب كارته، البازر يأكد، والحضور يتسجل في الأبلكيشن ويوصل على تيليجرام بالاسم والوقت.',
+    tips: ['أي كارت بيتسجل برقمه. لو عايز ترفض الكروت الغريبة، سجّل كروت الموظفين من صفحة الجهاز، والغريب هيصفّر 3 مرات.', 'من صفحة الأحداث في الأبلكيشن تقدر تصدّر الحضور كملف Excel (CSV).', 'حط القارئ ورا لوح أكريليك أو خشب رفيع، بيقرا من خلالهم.'],
+    questions: [],
+    build(ctx) {
+      return {
+        parts: [simple('rc522', 'card1', 'قارئ الكروت', pinOf => [{ type: 'rfid', id: 'card1', name: 'كارت الحضور', ss: pinOf('SDA'), rst: pinOf('RST'), allowed: [], notify: true }]), buzzer(ctx)],
+        rules: [['card1', 'CARD', 'buzzer1', 'BEEP:1'], ['card1', 'GRANTED', 'buzzer1', 'BEEP:1'], ['card1', 'DENIED', 'buzzer1', 'BEEP:3']]
+      };
+    },
+    needBuzzer: true
+  },
+
+  panic: {
+    name: 'زرار طوارئ لكبار السن', icon: '🆘', cat: 'security', level: 1,
+    desc: 'زرار جنب السرير أو في الحمام: ضغطة واحدة تصفّر في البيت وتبعت رسالة فورًا لكل العيلة على الموبايل وتيليجرام، وضغطة طويلة توقف الإنذار.',
+    tips: ['استخدم زرار كبير ملون سهل يتلاقى في الضلمة.', 'فعّل ntfy من صفحة الجهاز وخلي كل العيلة مشتركين في نفس القناة.', 'ممكن تحط أكتر من زرار على نفس البوردة (حمام، أوضة نوم).'],
+    questions: [{ id: 'light', type: 'choice', def: 'no', q: 'تولّع نور كمان وقت الطوارئ؟', options: [{ v: 'no', label: 'لأ' }, { v: 'yes', label: 'أيوه، نور الطرقة' }] }],
+    build(ctx) {
+      const P = [simple('button', 'sos1', 'زرار الطوارئ', pinOf => [{ type: 'button', id: 'sos1', name: 'طوارئ', pin: pinOf('S'), pullup: true, notify: true }]), buzzer(ctx)];
+      const R = [['sos1', 'PRESS', 'buzzer1', 'ALARM'], ['sos1', 'LONG', 'buzzer1', 'OFF']];
+      if (ctx.ans.light === 'yes') { P.push(relays(ctx, [{ id: 'sosl1', name: 'نور الطوارئ' }])); R.push(['sos1', 'PRESS', 'sosl1', 'ON'], ['sos1', 'LONG', 'sosl1', 'OFF']); }
+      return { parts: P, rules: R };
+    },
+    needBuzzer: true
+  },
+
+  bathroom: {
+    name: 'حمام ذكي (شفاط ونور)', icon: '🚿', cat: 'home', level: 1,
+    desc: 'الشفاط يشتغل لوحده لما الرطوبة تعلى (وقت الشاور) ويقف لما الجو ينشف، والنور يولّع بالحركة.',
+    tips: ['حساس الرطوبة بعيد عن الدش مباشرة، والبوردة برا الحمام أو في علبة مقفولة.', 'الشفاط والنور 220V على الريلاي، والتوصيل يعمله كهربائي.'],
+    questions: [{ id: 'hum', type: 'choice', def: '70', q: 'الشفاط يشتغل من رطوبة كام؟', options: [{ v: '60', label: '60%' }, { v: '70', label: '70%' }, { v: '80', label: '80%' }] }],
+    build(ctx) {
+      return {
+        parts: [simple('dht22', 'bh1', 'حساس الرطوبة', pinOf => [{ type: 'dht22', id: 'bh1', name: 'رطوبة الحمام', pin: pinOf('OUT'), watch: 'humidity', high: +ctx.ans.hum, hyst: 8 }]),
+          simple('pir', 'bpir1', 'حساس الحركة', pinOf => [{ type: 'pir', id: 'bpir1', name: 'حركة الحمام', pin: pinOf('OUT'), timeout: 180000 }]),
+          relays(ctx, [{ id: 'bfan1', name: 'الشفاط' }, { id: 'blight1', name: 'نور الحمام' }])],
+        rules: [['bh1', 'HIGH', 'bfan1', 'ON'], ['bh1', 'NORMAL', 'bfan1', 'OFF', 120000], ['bpir1', 'ON', 'blight1', 'ON'], ['bpir1', 'OFF', 'blight1', 'OFF']]
+      };
+    }
+  },
+
+  airq: {
+    name: 'جودة هوا الأوضة أو الورشة', icon: '🌬️', cat: 'home', level: 2,
+    desc: 'حرارة ورطوبة وضغط الجو، وحساس غاز ودخان: الشفاط يشتغل لوحده لما الهوا يتقل، وكل القرايات في الأبلكيشن و Home Assistant.',
+    tips: ['مناسب للورشة (لحام، دهانات)، والمطبخ، وأوضة فيها دفاية غاز.', 'حساس MQ-2 محتاج 24 ساعة شغال أول مرة عشان يثبت.'],
+    questions: [],
+    build(ctx) {
+      return {
+        parts: [simple('bme280', 'air1', 'حساس الجو BME280', pinOf => [{ type: 'bme280', id: 'air1', name: 'جو الأوضة', sda: pinOf('SDA'), scl: pinOf('SCL') }]),
+          simple('mq2', 'smk1', 'حساس الغاز والدخان', pinOf => [{ type: 'gas', id: 'smk1', name: 'غاز ودخان', pin: pinOf('AO'), high: 35, hyst: 8 }]),
+          relays(ctx, [{ id: 'exh1', name: 'الشفاط' }]), buzzer(ctx)],
+        rules: [['smk1', 'HIGH', 'exh1', 'ON'], ['smk1', 'HIGH', 'buzzer1', 'BEEP'], ['smk1', 'NORMAL', 'exh1', 'OFF', 60000]]
+      };
+    },
+    needBuzzer: true
   },
 
   parking: {

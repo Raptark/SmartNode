@@ -211,6 +211,39 @@ const PARTS = {
     pins: [{ n: 'AOUT', role: 'analog' }, { n: 'VCC', role: 'vio' }, { n: 'GND', role: 'gnd' }],
     note: 'اغرزه في التربة لحد الخط الأبيض بس، والجزء الإلكتروني يفضل فوق ومايتبلش.'
   },
+  flame: {
+    name: 'حساس لهب (Flame sensor KY-026)', shop: 'Flame Sensor Module IR KY-026', photo: 'flame',
+    desc: 'بيحس بلهب النار بالأشعة تحت الحمراء من على بعد متر تقريبًا. مناسب جنب البوتاجاز والسخان.',
+    w: 150, h: 100,
+    art: (w, h) => pcb(w, h, '#1d5ea8') + `<rect x="${w - 40}" y="${h / 2 - 9}" width="30" height="18" rx="9" fill="#111"/><circle cx="${w - 14}" cy="${h / 2}" r="7" fill="#222" stroke="#555"/>` + pot(36, h / 2) + led(20, h - 16, '#ff5252') + led(36, h - 16, '#4caf50'),
+    pins: [{ n: 'DO', role: 'in' }, { n: 'VCC', role: 'vio' }, { n: 'GND', role: 'gnd' }],
+    note: 'لفّ المسمار الأزرق لحد ما لمبة DO تطفي في الوضع العادي وتولّع لما تقرّب ولاعة. AO مش بيتوصل.'
+  },
+  vibration: {
+    name: 'حساس اهتزاز SW-420', shop: 'SW-420 Vibration Sensor Module', photo: 'vibration',
+    desc: 'بيحس بالخبط والاهتزاز. ينفع على الخزنة أو الشباك أو الباب ضد الكسر، أو على الغسالة يعرف إنها خلصت.',
+    w: 150, h: 90,
+    art: (w, h) => pcb(w, h, '#1d5ea8') + `<rect x="${w - 54}" y="${h / 2 - 12}" width="40" height="24" rx="4" fill="#c0c4c8" stroke="#777"/>` + pot(34, h / 2) + led(20, h - 14, '#ff5252'),
+    pins: [{ n: 'DO', role: 'in' }, { n: 'VCC', role: 'vio' }, { n: 'GND', role: 'gnd' }],
+    note: 'الحساسية بتتظبط من المسمار الأزرق. ثبّته كويس بشريط لاصق دبل فيس على السطح.'
+  },
+  ds18b20: {
+    name: 'حساس حرارة مية DS18B20 (مقاوم للمية) + مقاومة 4.7k', shop: 'DS18B20 Waterproof Temperature Probe + 4.7K resistor', photo: 'ds18b20',
+    desc: 'مجس حرارة معدن مقفول بيتحط جوه المية أو السخان أو الحوض، وبيقيس من -55 لـ 125 درجة بدقة نص درجة.',
+    w: 180, h: 70,
+    art: (w, h) => `<rect x="10" y="${h / 2 - 7}" width="44" height="14" rx="7" fill="#c9ccd1" stroke="#888"/><path d="M54 ${h / 2}C90 ${h / 2 - 20} 120 ${h / 2 + 20} ${w - 20} ${h / 2}" stroke="#222" stroke-width="6" fill="none"/>`,
+    pins: [{ n: 'DATA', role: 'in' }, { n: 'VCC', role: 'vio' }, { n: 'GND', role: 'gnd' }],
+    note: 'السلك الأصفر DATA، والأحمر VCC، والأسود GND. حط مقاومة 4.7k بين DATA و VCC، من غيرها مش هيقرا.',
+    bom: [{ name: 'مقاومة 4.7kΩ', shop: '4.7K ohm resistor', qty: 1 }]
+  },
+  rain: {
+    name: 'حساس مطر (لوحة + موديول)', shop: 'Raindrop Sensor Module FC-37 / YL-83', photo: 'rain',
+    desc: 'لوحة بتتحط بره في السما مايلة شوية. أول ما المية تنزل عليها البوردة بتعرف إنها بتمطر.',
+    w: 170, h: 110,
+    art: (w, h) => `<rect x="6" y="10" width="90" height="${h - 20}" rx="4" fill="#1d5ea8"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M16 ${22 + i * 13}h70" stroke="#d8c26a" stroke-width="4"/>`).join('') + `<rect x="${w - 64}" y="${h / 2 - 20}" width="58" height="40" rx="4" fill="#1d5ea8"/>` + pot(w - 35, h / 2),
+    pins: [{ n: 'AO', role: 'analog' }, { n: 'VCC', role: 'vio' }, { n: 'GND', role: 'gnd' }],
+    note: 'اللوحة بره والموديول الصغير جوه في علبة مقفولة بعيد عن المية.'
+  },
   laser: {
     name: 'موديول ليزر KY-008', shop: 'KY-008 Laser Module 5V', photo: 'laser',
     desc: 'بيطلّع شعاع ليزر أحمر بيتوجّه على حساس الضوء. لما حد يقطع الشعاع، الإنذار يضرب.',

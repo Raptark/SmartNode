@@ -50,11 +50,57 @@ function render() {
 const nav = (backOk, nextOk, nextLabel = 'التالي') =>
   `<div class="nav">${backOk ? '<button class="b" onclick="back()">رجوع</button>' : ''}<button class="b p" onclick="next()" ${nextOk ? '' : 'disabled'}>${nextLabel}</button></div>`;
 
+// ------------------------------------------------------------------ تصنيف المشاريع ومستواها
+const CATS = { all: 'الكل', security: '🛡️ الأمان', home: '🏠 البيت', kitchen: '🍳 المطبخ', garden: '🌱 الزرع والمية', energy: '⚡ الكهربا', work: '🏪 شغل ومحلات', fun: '🌈 إضاءة وترفيه' };
+const META = { gate: ['security', 2], lights: ['home', 1], motion: ['security', 1], gas: ['kitchen', 1], leak: ['security', 1], climate: ['home', 1], night: ['home', 1], tank: ['garden', 2], rgb: ['fun', 1], energy: ['energy', 2], ir: ['home', 2], window: ['security', 1], doorkit: ['security', 3], parking: ['home', 2], irrigation: ['garden', 1], laser: ['security', 1], bin: ['fun', 1], custom: ['all', 3], wled: ['fun', 1], espresense: ['home', 2], meter: ['energy', 2] };
+const LEVELS = { 1: ['سهل', '~ ساعة', '#16c062'], 2: ['متوسط', '~ 2-3 ساعات', '#ffc83d'], 3: ['متقدم', '~ يوم', '#ff7a45'] };
+const pcat = k => PROJECTS[k].cat || (META[k] || [])[0] || 'home';
+const plevel = k => PROJECTS[k].level || (META[k] || [])[1] || 1;
+S.cat = 'all';
+
+// مشاريعي: آخر المشاريع اللي اتعملت، محفوظة في المتصفح (وجوه الأبلكيشن)
+const MY_KEY = 'sn_my_projects';
+const myList = () => { try { return JSON.parse(localStorage.getItem(MY_KEY) || '[]'); } catch (e) { return []; } };
+function saveMy() {
+  if (!S.project || !S.board || PROJECTS[S.project].guide) return;
+  const l = myList().filter(x => !(x.p === S.project && x.b === S.board));
+  l.unshift({ p: S.project, b: S.board, ans: S.ans, t: Date.now() });
+  try { localStorage.setItem(MY_KEY, JSON.stringify(l.slice(0, 20))); } catch (e) {}
+  const P = PROJECTS[S.project];
+  toApp('projectSaved', { project: S.project, name: P.name, icon: P.icon, board: S.board, boardName: BOARDS[S.board].name, ext: P.group === 'ext' });
+}
+function openMy(i) { const x = myList()[i]; if (!x || !PROJECTS[x.p] || !BOARDS[x.b]) return; S.project = x.p; S.board = x.b; S.ans = x.ans || {}; S.screen = 'result'; S.tab = 'bom'; S.step = 0; render(); }
+function delMy(i, ev) { ev.stopPropagation(); const l = myList(); l.splice(i, 1); try { localStorage.setItem(MY_KEY, JSON.stringify(l)); } catch (e) {} render(); }
+
+function projCard(k, p) {
+  const lv = LEVELS[plevel(k)], g = p.group || '';
+  const badge = p.guide ? '<span class="lvl" style="--c:#7cc4ff">دليل</span>' : `<span class="lvl" style="--c:${lv[2]}">${lv[0]} · ${lv[1]}</span>`;
+  return `<button class="opt ${S.project === k ? 'sel' : ''}" data-c="${g ? g : pcat(k)}" data-s="${esc((p.name + ' ' + p.desc).toLowerCase())}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span>${badge}<b>${p.name}</b><span class="d">${p.desc}</span></button>`;
+}
+function filterGrid() {
+  const q = ($('psearch') ? $('psearch').value : '').trim().toLowerCase();
+  document.querySelectorAll('#plist .opt').forEach(el => {
+    const c = el.dataset.c, okCat = S.cat === 'all' || c === S.cat || c === 'all';
+    el.style.display = okCat && (!q || q.split(/\s+/).every(w => el.dataset.s.includes(w))) ? '' : 'none';
+  });
+  document.querySelectorAll('#plist section').forEach(sec => { sec.style.display = [...sec.querySelectorAll('.opt')].some(e => e.style.display !== 'none') ? '' : 'none'; });
+  const n = [...document.querySelectorAll('#plist .opt')].filter(e => e.style.display !== 'none').length;
+  if ($('pempty')) $('pempty').style.display = n ? 'none' : '';
+}
+function setCat(c) { S.cat = c; document.querySelectorAll('.catbar button').forEach(b => b.classList.toggle('on', b.dataset.c === c)); filterGrid(); }
+
 function rProject() {
+  const my = myList().filter(x => PROJECTS[x.p] && BOARDS[x.b]);
+  const groups = [['', 'مشاريع SmartNode', 'سوفت واحد لكل المشاريع، وبيتحكم من أبلكيشن بيتي و Home Assistant.'], ['ext', 'مشاريع بسوفت جاهز من مشاريع مفتوحة مشهورة', 'توصيل وقايمة شرا من هنا، والسوفت من صفحة المشروع نفسه.'], ['guide', 'أنظمة وأجهزة جاهزة تتربط ببيتي', 'أدلة خطوة بخطوة.']];
+  setTimeout(filterGrid, 0);
   return `<div class="hero"><h2>عايز تعمل إيه؟ ✨</h2><p>اختار المشروع، وهسألك كام سؤال بسيط، وبعدين أجهزلك كل حاجة.</p>
   <div class="steps"><span>🛒 قايمة الشرا بصور حقيقية</span><span>🔌 التوصيل خطوة بخطوة</span><span>⚡ الحرق من المتصفح</span><span>📱 التحكم من الموبايل</span></div><p style="margin-top:10px"><a href="https://raptark.github.io/SmartNode/guide/" target="_blank" rel="noopener" style="color:#7cc4ff;font-weight:700">📖 دليل البيت الذكي: الأنظمة والأبلكيشنات وربطها بـ Home Assistant</a></p></div>
-  ${[['', 'مشاريع SmartNode', 'سوفت واحد لكل المشاريع، وبيتحكم من أبلكيشن بيتي و Home Assistant.'], ['ext', 'مشاريع بسوفت جاهز من مشاريع مفتوحة مشهورة', 'توصيل وقايمة شرا من هنا، والسوفت من صفحة المشروع نفسه، وبيتربط ببيتي و Home Assistant.'], ['guide', 'أنظمة وأجهزة جاهزة تتربط ببيتي', 'أدلة خطوة بخطوة.']].map(([g, t, d]) => `<section class="fambox"><h3>${t}</h3><p class="mut" style="margin:6px 0 0">${d}</p>
-  <div class="grid">${Object.entries(PROJECTS).filter(([k, p]) => !p.hidden && (p.group || '') === g).map(([k, p]) => `<button class="opt ${S.project === k ? 'sel' : ''}" onclick="pick('project','${k}')"><span class="ic">${p.icon}</span><b>${p.name}</b><span class="d">${p.desc}</span></button>`).join('')}</div></section>`).join('')}
+  ${my.length ? `<section class="fambox"><h3>📁 مشاريعي</h3><p class="mut" style="margin:6px 0 0">آخر المشاريع اللي عملتها. افتحها تاني بنفس الإجابات.</p><div class="mylist">${my.map((x, i) => { const P = PROJECTS[x.p]; return `<div class="myitem" role="button" tabindex="0" onclick="openMy(${myList().indexOf(x)})"><span class="ic">${P.icon}</span><div><b>${P.name}</b><span class="d">${BOARDS[x.b].name} · ${new Date(x.t).toLocaleDateString('ar-EG')}</span></div><button class="x" title="امسح" onclick="delMy(${myList().indexOf(x)},event)">✕</button></div>`; }).join('')}</div></section>` : ''}
+  <div class="finder"><input id="psearch" type="search" placeholder="🔍 دوّر على مشروع: غاز، باب، زرع، نور..." oninput="filterGrid()" autocomplete="off">
+  <div class="catbar">${Object.entries(CATS).map(([k, l]) => `<button data-c="${k}" class="${S.cat === k ? 'on' : ''}" onclick="setCat('${k}')">${l}</button>`).join('')}<button data-c="ext" class="${S.cat === 'ext' ? 'on' : ''}" onclick="setCat('ext')">🧩 سوفت جاهز</button><button data-c="guide" class="${S.cat === 'guide' ? 'on' : ''}" onclick="setCat('guide')">📖 أدلة</button></div></div>
+  <div id="plist">${groups.map(([g, t, d]) => `<section class="fambox"><h3>${t}</h3><p class="mut" style="margin:6px 0 0">${d}</p>
+  <div class="grid">${Object.entries(PROJECTS).filter(([k, p]) => !p.hidden && (p.group || '') === g).map(([k, p]) => projCard(k, p)).join('')}</div></section>`).join('')}
+  <p id="pempty" class="mut" style="display:none;text-align:center;padding:20px">مفيش مشروع بالاسم ده. جرّب كلمة تانية، أو اختار "مشروع على مزاجك" وركّب اللي إنت عايزه.</p></div>
   ${nav(false, !!S.project)}`;
 }
 function rBoard() {
@@ -78,7 +124,7 @@ function rQuestion() {
   ${nav(true, true, S.qi === qlist().length - 1 ? 'جهّز المشروع' : 'التالي')}`;
 }
 
-function pick(k, v) { S[k] = v; if (k === 'project') S.ans = {}; render(); }
+function pick(k, v) { S[k] = v; if (k === 'project') S.ans = {}; if (k === 'project' || k === 'board') next(); else render(); }   // الاختيار بينقلك للخطوة اللي بعدها على طول
 function answer(id, v) {
   const q = allQuestions().find(x => x.id === id);
   if (q.type === 'multi') {
@@ -131,6 +177,7 @@ function rResult() {
 }
 function afterResult() {
   if (!R || R.errors) return;
+  if (S._saved !== S.project + S.board + JSON.stringify(S.ans)) { S._saved = S.project + S.board + JSON.stringify(S.ans); saveMy(); }
   const t = $('tab');
   if (S.tab === 'bom') t.innerHTML = rBom();
   if (S.tab === 'wire') { t.innerHTML = rWire(); showStep(); }
@@ -215,7 +262,8 @@ function rCode() {
       <li><b>حط الإعدادات:</b> ${APP ? 'دوس "ابعت للجهاز" تحت، واختار الجهاز، وهو هيتظبط لوحده.' : 'في صفحة الجهاز روح لـ "المكونات"، وبعدين "متقدم"، والصق الإعدادات دي، ودوس "تطبيق" وبعدين "حفظ".'}</li>
       ${R.plan.parts.some(p => p.pid === 'rc522') ? '<li><b>سجّل الكروت:</b> المس كل كارت للقارئ، وهيظهر الـ UID بتاعه في صفحة الحالة. ضيفه في "الكروت المسموحة" بتاعة قارئ الكروت. ولحد ما تضيف أول كارت، أي كارت بيطلّع "CARD" بس، ومش بيفتح.</li>' : ''}
     </ol>
-    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${APP ? '<button class="b p" style="flex:none" onclick="sendToDevice()">📲 ابعت للجهاز</button>' : ''}<button class="b" onclick="copyText(document.getElementById('cfgpre').textContent)">نسخ</button><button class="b" onclick="saveFile('smartnode-${S.project}.json', document.getElementById('cfgpre').textContent)">حفظ كملف</button></div></div>
+    ${APP ? `<div class="card" style="border-color:#16c062;margin:10px 0"><h3 style="margin-top:0">⚡ احرق وجهّز من الموبايل</h3><p class="mut">وصّل البوردة بالموبايل بكابل OTG، والأبلكيشن هيحرق SmartNode ويبعتله المشروع والواي فاي والسيرفر، فيشتغل على طول من غير كمبيوتر ومن غير ما تتصل بنقطة الواي فاي بتاعته.</p><button class="b p" style="flex:none" onclick="flashFromApp()">📲 احرق وجهّز البوردة</button></div>` : ''}
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${APP ? '<button class="b" style="flex:none" onclick="sendToDevice()">📡 ابعت لجهاز شغال (من غير كابل)</button>' : ''}<button class="b" onclick="copyText(document.getElementById('cfgpre').textContent)">نسخ</button><button class="b" onclick="saveFile('smartnode-${S.project}.json', document.getElementById('cfgpre').textContent)">حفظ كملف</button></div></div>
     ${CAN_FLASH ? flashCard() : (!APP ? '<p class="mut">💡 لو فتحت الصفحة دي من Chrome أو Edge على الكمبيوتر، هتقدر تحرق البوردة وتبعتلها الإعدادات من هنا مباشرة.</p>' : '')}
     <pre id="cfgpre">${esc(json)}</pre>`;
   }
@@ -318,6 +366,7 @@ function saveFile(name, content) {
   a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function openExt(url) { if (APP) { toApp('openUrl', { url }); return false; } return true; }
+function flashFromApp() { toApp('flash', { bin: 'auto', board: S.board, esp01: S.board === 'esp01', cfg: R.cfg, project: S.project, title: PROJECTS[S.project].name }); }
 function sendToDevice() { toApp('sendConfig', { config: R.cfg, project: PROJECTS[S.project].name }); }
 
 // الأبلكيشن يقدر يفتح مشروع معيّن: SN.open('gate','nodemcu')
@@ -336,7 +385,9 @@ function rFirmwareCode(plan) {
   <div class="flashrow"><a class="b p" style="flex:none;text-decoration:none" href="${fw.url}" target="_blank" rel="noopener">⚡ افتح صفحة الحرق</a></div>
   <ol>${fw.steps.map(x => `<li style="margin:6px 0">${x}</li>`).join('')}</ol>
   <p class="mut">الكود والشرح على GitHub: <a href="${fw.src}" target="_blank" rel="noopener">${fw.src.replace('https://github.com/', '')}</a></p></div>`;
-  const btn = (m, label) => `<esp-web-install-button manifest="${base}${m}"><button slot="activate" class="b p" style="flex:none">${label}</button></esp-web-install-button>`;
+  const btn = (m, label) => APP
+    ? `<button class="b p" style="flex:none" onclick='toApp("flash", ${esc(JSON.stringify({ bin: m.replace(/^manifest-/, '').replace(/\.json$/, '.bin'), title: fw.title, board: S.board }))})'>📲 ${label} من الموبايل (كابل OTG)</button>`
+    : `<esp-web-install-button manifest="${base}${m}"><button slot="activate" class="b p" style="flex:none">${label}</button></esp-web-install-button>`;
   return `<div class="card"><h3 style="margin-top:0">${fw.title}</h3><p>${fw.intro}</p>
   <div class="flashrow">${btn(fw.manifest, '⚡ احرق السوفت على البوردة')}</div>
   <p class="mut">وصّل البوردة بالكمبيوتر بكابل USB داتا، وافتح الصفحة دي من Chrome أو Edge. الحرق بياخد حوالي دقيقة.</p>
@@ -355,3 +406,13 @@ function rGuide() {
   <div class="card"><h3 style="margin-top:0">🔗 اللينكات</h3><div class="flashrow" style="flex-wrap:wrap;gap:8px">${p.links.map(([t, u]) => `<a class="b" style="text-decoration:none" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</div></div>
   <div class="nav"><button class="b" onclick="back()">رجوع</button></div>`;
 }
+
+// الأبلكيشن بيفتح مشروع من "مشاريعي": بنفس الإجابات لو محفوظ، وإلا من أول اختيار البوردة
+window.openProjectFromApp = function (p, b) {
+  if (!PROJECTS[p]) return;
+  const i = myList().findIndex(x => x.p === p && x.b === b);
+  if (i >= 0) return openMy(i);
+  S.project = p; S.ans = {}; S.board = BOARDS[b] ? b : null; S.qi = 0;
+  S.screen = PROJECTS[p].guide ? 'guide' : (S.board ? (qlist().length ? 'q' : 'result') : 'board');
+  render();
+};

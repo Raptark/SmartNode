@@ -17,7 +17,7 @@
 ## التركيب
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Raptark/SmartNode/main/server/install.sh | sudo bash
+curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash
 ```
 
 السكريبت بيركّب Docker، ويسألك تشغّل إيه، ويعمل باسوردات قوية ويحفظها في `/opt/smarthome/.env`، وفي الآخر بيطبعلك كل اللينكات وبيانات MQTT.

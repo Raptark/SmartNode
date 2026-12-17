@@ -1,0 +1,46 @@
+name: smartnode_app
+description: "SmartNode - بيتي الذكي: تحكم في أجهزة SmartNode و Tasmota و Sabry، ومصمم مشاريع"
+publish_to: 'none'
+version: 2.0.0+5
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  mqtt_client: ^10.2.1
+  shared_preferences: ^2.2.3
+  webview_flutter: ^4.8.0
+  flutter_local_notifications: ^17.2.4
+  share_plus: ^10.1.4
+  path_provider: ^2.1.4
+  url_launcher: ^6.3.0
+  qr_flutter: ^4.1.0
+  http: ^1.2.0
+  google_fonts: ^6.2.1
+  mobile_scanner: ^6.0.2
+  speech_to_text: ^7.0.0
+  usb_serial: ^0.5.2
+  crypto: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+# أيقونة الأبلكيشن:  dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon.png"
+  min_sdk_android: 21
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/designer/
+    - assets/designer/photos/

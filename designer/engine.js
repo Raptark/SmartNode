@@ -28,7 +28,7 @@ function buildPlan(projectKey, boardKey, ans) {
   if (!board.kincony && ans.power === 'hlk') parts.push({ pid: 'hlk', key: 'psu', label: 'الباور', comps: () => [] });
   // مشاريع بسوفت خاص (زي البوابة): رجول ثابتة لازم تطابق السوفت
   if (proj.fixPins) parts.forEach(p => { if (proj.fixPins[p.pid]) p.fix = Object.assign({}, proj.fixPins[p.pid], p.fix || {}); });
-  return { board, boardKey, proj, projectKey, ans, parts, rules: out.rules || [] };
+  return { board, boardKey, proj, projectKey, ans, parts, rules: out.rules || [], schedules: out.schedules || [] };
 }
 
 // ------------------------------------------------------------------ توزيع الرجول
@@ -132,6 +132,7 @@ function toConfig(plan) {
   });
   const rules = plan.rules.map(([when, event, d, cmd, delay]) => Object.assign({ when, event, do: d, cmd }, delay ? { delay } : {}));
   const cfg = { components: comps, rules };
+  if ((plan.schedules || []).length) cfg.schedules = plan.schedules;
   if (b.wifi) {
     const rb = plan.parts.find(p => p.pid === 'reset_btn');
     cfg.system = { reset_pin: rb ? pinToken(b, rb.map['1']) : 0 };

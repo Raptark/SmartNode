@@ -433,3 +433,10 @@ const FAMILIES = [
     boards: ['uno', 'nano', 'mega'] }
 ];
 const familyOf = k => FAMILIES.find(f => f.boards.includes(k));
+
+// بوردات KinCony فيها مدخل I2C (SDA و SCL) على كونكتور جنب الشاشة: نرسمه في الصورة عشان حساس BME280 والشاشات يتوصلوا عليه
+for (const k in BOARDS) {
+  const b = BOARDS[k];
+  if (!b.kincony || !b.use || !b.use.i2c || !b.use.i2c.SDA) continue;
+  for (const n of [b.use.i2c.SDA, b.use.i2c.SCL]) if (!b.L.includes(n) && !b.R.includes(n)) b.R.push(n);
+}

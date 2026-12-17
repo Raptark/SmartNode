@@ -22,6 +22,11 @@ static bool isAlarm(const String& t, const String& ev) {
   return false;
 }
 
+bool isAlert(Component* c, const String& ev) {
+  if (isAlarm(c->type, ev)) return true;
+  return c->notify && (ev == "PRESS" || ev == "DOUBLE" || ev == "LONG" || ev == "ON" || ev == "HIGH" || ev == "LOW");
+}
+
 static String evText(const String& t, const String& ev) {
   if (t == "gas") return ev == "HIGH" ? "تسريب غاز!" : ev == "NORMAL" ? "الغاز رجع طبيعي" : ev;
   if (t == "water") return ev == "ON" ? "تسريب مياه!" : "المياه نشفت";
@@ -29,6 +34,9 @@ static String evText(const String& t, const String& ev) {
   if (t == "flame") return ev == "ON" ? "في نار!" : "النار انطفت";
   if (t == "door" || t == "reed") return ev == "ON" ? "الباب اتفتح" : "الباب اتقفل";
   if (t == "pir" || t == "motion") return ev == "ON" ? "في حركة" : "الحركة وقفت";
+  if (t == "vibration") return ev == "ON" ? "في خبط أو اهتزاز!" : "الاهتزاز وقف";
+  if (t == "rain") return ev == "HIGH" ? "بتمطر!" : ev == "NORMAL" ? "المطر وقف" : ev;
+  if (t == "button" || t == "switch") return ev == "PRESS" ? "اتضغط" : ev == "LONG" ? "ضغطة طويلة" : ev == "DOUBLE" ? "ضغطتين" : ev;
   if (ev == "GRANTED") return "دخول مسموح";
   if (ev == "DENIED") return "محاولة دخول مرفوضة!";
   if (ev == "ON") return "اشتغل";
@@ -145,7 +153,7 @@ void tgLoop() {
 
 void tgEvent(Component* c, const String& ev) {
   if (!bot || chats.empty() || WiFi.status() != WL_CONNECTED) return;
-  bool alarm = isAlarm(c->type, ev);
+  bool alarm = isAlert(c, ev);
   if (!alarm && !alertsAll) return;
   if (ev == "KEY") return;
   String dev = cfg["name"] | "SmartNode";
@@ -163,7 +171,7 @@ static uint32_t lastNtfy = 0;
 void ntfyEvent(Component* c, const String& ev) {
   String topic = cfg["ntfy"]["topic"] | "";
   if (!topic.length() || WiFi.status() != WL_CONNECTED || ev == "KEY") return;
-  bool alarm = isAlarm(c->type, ev);
+  bool alarm = isAlert(c, ev);
   if (!alarm && !(cfg["ntfy"]["all"] | false)) return;
   if (!alarm && millis() - lastNtfy < 2000) return;   // من غير زحمة
   lastNtfy = millis();

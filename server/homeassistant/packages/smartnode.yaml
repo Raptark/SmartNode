@@ -49,11 +49,12 @@ automation:
           {% set e = trigger.payload_json.e | default('') %}
           {{ (t in ['gas','smoke'] and e in ['HIGH','ON'])
              or (t in ['flame','water','vibration'] and e == 'ON')
-             or (t in ['rfid','rc522','keypad'] and e == 'DENIED') }}
+             or (t in ['rfid','rc522','keypad'] and e == 'DENIED')
+             or (trigger.payload_json.alert | default(false)) }}
     actions:
       - action: persistent_notification.create
         data:
-          title: "إنذار في البيت"
+          title: "تنبيه من البيت"
           message: "{{ trigger.payload_json.name }}: {{ trigger.payload_json.e }}"
       - if: "{{ states('input_text.sn_ntfy_topic') | length > 0 }}"
         then:

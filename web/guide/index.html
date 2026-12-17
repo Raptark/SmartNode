@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
 header h1{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;flex:1}
 .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 18px rgba(22,192,98,.35);font-size:18px}
 header a{color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
-main{max-width:920px;margin:0 auto;padding:16px 14px 60px}
+main{overflow-wrap:anywhere;max-width:920px;margin:0 auto;padding:16px 14px 60px}
 .hero{padding:18px 4px 6px}
 .hero h2{margin:0 0 6px;font-size:26px;font-weight:800}
 .hero p{margin:0;color:var(--mut)}
@@ -38,11 +38,11 @@ td:first-child{font-weight:700;white-space:nowrap}
 .lvl{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
 .lvl b{display:block;font-size:16px;margin-bottom:4px}
 .lvl .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:800;margin-inline-end:6px}
-pre{direction:ltr;text-align:left;background:#050b14;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:10px 0}
+pre{white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;background:#050b14;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:10px 0}
 .copy{font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
 ol,ul{padding-inline-start:22px}
 li{margin:4px 0}
-code{direction:ltr;unicode-bidi:embed;background:#050b14;border-radius:6px;padding:1px 6px;font-size:13px}
+code{direction:ltr;unicode-bidi:embed;word-break:break-all;background:#050b14;border-radius:6px;padding:1px 6px;font-size:13px}
 .map{width:100%;height:auto;display:block;margin:6px 0}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
 .mmap{display:none}
@@ -69,6 +69,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
 <body>
 <header>
   <h1><span class="logo">🏠</span>دليل البيت الذكي</h1>
+  <a href="../server/">السيرفر</a>
   <a href="../designer/">المصمم</a>
   <a href="../">بيتي</a>
 </header>
@@ -184,7 +185,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
   <section id="server">
     <h3>سيرفر المستوى 3 بأمر واحد</h3>
     <p>على Mini PC أو Raspberry Pi 5 (Ubuntu أو Raspberry Pi OS 64-bit)، افتح Terminal واكتب:</p>
-    <pre id="cmd">curl -fsSL https://raw.githubusercontent.com/Raptark/SmartNode/main/server/install.sh | sudo bash</pre>
+    <pre id="cmd">curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash</pre>
     <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(()=>{this.textContent='اتنسخ ✓'})">انسخ الأمر</button>
     <p>بيركّب Docker، ويسألك تشغّل إيه، ويعمل باسوردات قوية، وفي الآخر بيطبعلك بيانات MQTT للأجهزة والأبلكيشن وكل اللينكات.</p>
     <div class="tw"><table>
@@ -197,7 +198,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
       <tr><td>من بره البيت</td><td>Tailscale، أو ربط بسيرفر MQTT على النت</td></tr>
     </table></div>
     <p>Home Assistant بييجي معاه أوامر SmartNode جاهزة: إشعار ntfy لأي إنذار، قفل محبس المياه لو حصل تسريب، نور بره لما الكاميرا تشوف حد بالليل، وتنبيه لو جهاز فصل 10 دقايق.</p>
-    <p class="mut">المستوى الكامل تقيل: Frigate و Immich محتاجين Mini PC (Intel N100، 16 جيجا رام). الشرح والملفات: <a href="https://github.com/Raptark/SmartNode/tree/main/server" target="_blank" rel="noopener">فولدر server على GitHub</a>.</p>
+    <p class="mut">المستوى الكامل تقيل: Frigate و Immich محتاجين Mini PC (Intel N100، 16 جيجا رام). الشرح الكامل للمبتدئين خطوة بخطوة، وكل أبلكيشن، وكل الملفات: <a href="../server/">صفحة سيرفر البيت الكامل</a>.</p>
   </section>
 
   <section id="apps">

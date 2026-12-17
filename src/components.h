@@ -11,6 +11,7 @@ class Component {
 public:
   String id, type, name;
   bool dirty = true;              // الحالة اتغيرت ومحتاجة تتبعت
+  bool notify = false;            // "notify": true = أحداثه بتوصل إشعار (جرس الباب مثلاً) زي الإنذارات
   virtual ~Component() {}
   virtual void begin() {}
   virtual void loop() {}

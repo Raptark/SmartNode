@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>سيرفر البيت الكامل | SmartNode</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07111f;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.085);--line:rgba(255,255,255,.11);--tx:#eef4fb;--mut:#9fb0c3;--ac:#16c062;--ac2:#0b5fd9;--warn:#ffc83d;--glass:blur(18px) saturate(150%)}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--tx);background:var(--bg);line-height:1.75}
+body{min-height:100vh;background:radial-gradient(800px 500px at 110% -10%,rgba(11,95,217,.38),transparent 60%),radial-gradient(700px 520px at -15% 35%,rgba(22,192,98,.24),transparent 60%),radial-gradient(700px 600px at 50% 130%,rgba(242,104,60,.18),transparent 60%),var(--bg);background-attachment:fixed}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(7,17,31,.6);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;flex:1}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 18px rgba(22,192,98,.35);font-size:18px}
+header a{color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+main{overflow-wrap:anywhere;max-width:920px;margin:0 auto;padding:16px 14px 60px}
+.hero{padding:18px 4px 6px}
+.hero h2{margin:0 0 6px;font-size:26px;font-weight:800}
+.hero p{margin:0;color:var(--mut)}
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}
+nav.toc a{flex:none;color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);scroll-margin-top:70px}
+section h3{margin:0 0 8px;font-size:19px;font-weight:800}
+section>p:first-of-type{margin-top:0}
+.mut{color:var(--mut)}
+a{color:#7cc4ff}
+.tw{overflow-x:auto;margin:10px -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{text-align:start;font-weight:800;color:var(--mut);font-size:12.5px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.ok{color:var(--ac);font-weight:700}
+.lvls{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}
+.lvl{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lvl b{display:block;font-size:16px;margin-bottom:4px}
+.lvl .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:800;margin-inline-end:6px}
+pre{white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;background:#050b14;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:10px 0}
+.copy{font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
+ol,ul{padding-inline-start:22px}
+li{margin:4px 0}
+code{direction:ltr;unicode-bidi:embed;word-break:break-all;background:#050b14;border-radius:6px;padding:1px 6px;font-size:13px}
+.map{width:100%;height:auto;display:block;margin:6px 0}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
+.mmap{display:none}
+@media (max-width:640px){
+  .map{display:none}
+  .mmap{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:8px 0}
+  .mmap .bx{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center}
+  .mmap .bx b{display:block;font-size:16px;margin-bottom:4px}
+  .mmap .bx span{display:block;font-size:14px}
+  .mmap .bx small{color:var(--mut)}
+  .mmap .hub{background:linear-gradient(135deg,rgba(22,192,98,.25),rgba(11,95,217,.25));border:2px solid var(--ac)}
+  .mmap .ar{text-align:center;color:var(--mut);font-size:20px;line-height:1}
+  .tw{overflow:visible;margin:10px 0;padding:0}
+  table{min-width:0!important}
+  table tr:first-child{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0}
+  td{border:0!important;padding:3px 0;white-space:normal!important}
+  td:first-child{font-size:16px;padding-bottom:4px}
+  td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px;font-weight:700}
+}
+.steps2{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps2>li{counter-increment:s;position:relative;padding:4px 46px 10px 0;margin:0}
+.steps2>li::before{content:counter(s);position:absolute;right:0;top:4px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.steps2>li b{display:block;font-size:16px}
+.apps{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:10px}
+.app{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.app h4{margin:0 0 2px;font-size:16px}.app .port{font-size:12.5px;color:var(--mut);direction:ltr;text-align:right}
+.app ol{margin:6px 0 0;padding-inline-start:18px;font-size:14px}
+.app .ph{font-size:13px;color:var(--mut);margin-top:6px}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dl a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));border-radius:12px;padding:8px 14px}
+.dl a.s{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+details{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
+details summary{cursor:pointer;font-weight:700}
+.warn{border-inline-start:3px solid var(--warn);padding:6px 12px;background:rgba(255,200,61,.08);border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="logo">🖥️</span>سيرفر البيت الكامل</h1>
+  <a href="../guide/">الدليل</a>
+  <a href="../">بيتي</a>
+</header>
+<main>
+  <div class="hero">
+    <h2>من الصفر لبيت ذكي كامل، خطوة بخطوة</h2>
+    <p>جهاز واحد في البيت عليه Home Assistant وسيرفر الأجهزة والكاميرات وأبلكيشنات الصور والأفلام والباسوردات. مش محتاج تكون مبرمج: هتنسخ أمر واحد بس.</p>
+  </div>
+  <nav class="toc"><a href="#need">هتحتاج إيه</a><a href="#os">تجهيز الجهاز</a><a href="#install">التركيب</a><a href="#connect">ربط الأجهزة</a><a href="#apps">كل أبلكيشن</a><a href="#files">الملفات</a><a href="#help">مشاكل وحلول</a></nav>
+
+  <section id="need">
+    <h3>هتحتاج إيه</h3>
+    <div class="tw"><table>
+      <tr><th>الحاجة</th><th>الأنسب</th><th>ملاحظات</th></tr>
+      <tr><td>الجهاز</td><td>Mini PC بمعالج Intel N100، رام 16 جيجا، SSD 512</td><td>بيشيل كل حاجة وبيصرف كهربا قليلة (حوالي 10 وات)</td></tr>
+      <tr><td>أو</td><td>Raspberry Pi 5 بـ 8 جيجا + SSD أو كارت ميموري A2</td><td>كويس للأساسي والأبلكيشنات الخفيفة، و Frigate و Immich هيبقوا تقال عليه</td></tr>
+      <tr><td>Zigbee (اختياري)</td><td>Sonoff ZBDongle-P أو ZBDongle-E</td><td>بكابل USB تمديد بعيد عن الجهاز</td></tr>
+      <tr><td>كاميرات (اختياري)</td><td>أي كاميرا IP بتدعم RTSP</td><td>Google Coral USB بيخفف Frigate جدًا</td></tr>
+      <tr><td>هارد (اختياري)</td><td>هارد خارجي للأفلام والصور والتسجيلات</td><td></td></tr>
+      <tr><td>فلاشة 8 جيجا</td><td>لتسطيب Ubuntu على Mini PC</td><td></td></tr>
+    </table></div>
+  </section>
+
+  <section id="os">
+    <h3>تجهيز الجهاز (مرة واحدة)</h3>
+    <details open><summary>Mini PC: تسطيب Ubuntu Server</summary><ol class="steps2" style="margin-top:10px">
+      <li><b>نزّل Ubuntu Server 24.04 LTS</b>من <a href="https://ubuntu.com/download/server" target="_blank" rel="noopener">ubuntu.com/download/server</a>.</li>
+      <li><b>اعمل فلاشة Boot</b>ببرنامج <a href="https://etcher.balena.io/" target="_blank" rel="noopener">balenaEtcher</a> أو Rufus على كمبيوترك.</li>
+      <li><b>سطّب</b>دخّل الفلاشة واعمل Boot منها (F7 أو F11 أو Del وقت التشغيل). اختار اللغة الإنجليزي، ووصّل كابل النت، وعلّم على "Install OpenSSH server". اكتب اسم مستخدم وباسورد افتكرهم.</li>
+      <li><b>اعرف الـ IP</b>بعد ما يقوم اكتب <code>hostname -I</code>، أو شوفه من صفحة الراوتر.</li>
+    </ol></details>
+    <details><summary>Raspberry Pi 5: Raspberry Pi OS</summary><ol class="steps2" style="margin-top:10px">
+      <li><b>نزّل Raspberry Pi Imager</b>من <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">raspberrypi.com/software</a>.</li>
+      <li><b>اختار</b>Raspberry Pi 5 ← Raspberry Pi OS Lite (64-bit) ← الكارت أو الـ SSD.</li>
+      <li><b>الإعدادات (الترس)</b>اسم الجهاز smarthome، ويوزر وباسورد، والواي فاي لو مش هتستخدم كابل، وفعّل SSH.</li>
+      <li><b>شغّله</b>واستنى دقيقتين، وهتلاقيه في الراوتر باسم smarthome.</li>
+    </ol></details>
+    <details><summary>توصل للجهاز من الموبايل أو الكمبيوتر (SSH)</summary>
+      <p>من الكمبيوتر: افتح Terminal أو PowerShell واكتب <code>ssh اسم_المستخدم@IP_الجهاز</code>.</p>
+      <p>من الموبايل: نزّل تطبيق Termius، واعمل Host جديد بالـ IP واليوزر والباسورد.</p>
+    </details>
+    <div class="warn">خلي الراوتر يدي الجهاز IP ثابت (DHCP Reservation) عشان العناوين ماتتغيرش.</div>
+  </section>
+
+  <section id="install">
+    <h3>التركيب: أمر واحد</h3>
+    <p>اكتب الأمر ده على الجهاز (أو انسخه والصقه في SSH):</p>
+    <pre id="c1">curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash</pre><button class="copy" onclick="cp('c1',this)">انسخ</button>
+    <ol class="steps2" style="margin-top:14px">
+      <li><b>هيركّب Docker لوحده</b>لو مش موجود (دقيقتين تلاتة).</li>
+      <li><b>هيسألك كام سؤال</b>IP الجهاز، ويوزر وباسورد MQTT، وتشغّل Zigbee والكاميرات والأبلكيشنات ولا لأ. Enter = الاختيار اللي بين القوسين.</li>
+      <li><b>هيعمل باسوردات قوية</b>ويحفظها في <code>/opt/smarthome/.env</code>.</li>
+      <li><b>هينزّل ويشغّل كل حاجة</b>أول مرة بياخد من 10 لـ 30 دقيقة على حسب النت.</li>
+      <li><b>في الآخر هيطبعلك</b>كل اللينكات وبيانات MQTT. صوّرها أو انسخها.</li>
+    </ol>
+    <p class="mut">عايز كل حاجة من غير أسئلة؟ <code>curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash -s -- --all</code></p>
+  </section>
+
+  <section id="connect">
+    <h3>ربط أجهزتك بالسيرفر</h3>
+    <ol class="steps2">
+      <li><b>أجهزة SmartNode والبوابة</b>افتح صفحة الجهاز (أو من الأبلكيشن) ← MQTT: السيرفر = IP السيرفر، البورت 1883، TLS مقفول، واليوزر والباسورد.</li>
+      <li><b>أبلكيشن بيتي</b>الإعدادات ← السيرفر: نفس البيانات. والأحسن من تبويب "سيرفري" في الأبلكيشن: اكتب IP السيرفر وهو يلاقي كل الأبلكيشنات ويفتحها جواه.</li>
+      <li><b>من بره البيت</b>يا إما Tailscale (نزّله على الموبايل وادخل بنفس الحساب، وافتح smarthome)، يا إما خلي السكريبت يربط السيرفر بسيرفر MQTT على النت زي HiveMQ.</li>
+      <li><b>Home Assistant</b>أضف MQTT، والأجهزة هتظهر لوحدها.</li>
+    </ol>
+  </section>
+
+  <section id="apps">
+    <h3>كل أبلكيشن: بيعمل إيه وأول مرة تعمل إيه</h3>
+    <p class="mut">العنوان دايمًا http://IP-السيرفر:البورت، أو من صفحة البداية، أو من تبويب "سيرفري" في أبلكيشن بيتي.</p>
+    <div class="apps"><div class="app"><h4>Home Assistant</h4><div class="port">:8123</div><div class="mut">عقل البيت</div><ol><li>افتح الرابط واعمل حساب للبيت.</li><li>الإعدادات ← الأجهزة والخدمات ← أضف MQTT: السيرفر 127.0.0.1، البورت 1883، واليوزر والباسورد اللي السكريبت طبعهم.</li><li>أجهزة SmartNode والبوابة هتظهر لوحدها.</li><li>من Helpers اكتب "SmartNode" وفعّل الإشعارات وقفل المحبس ونور بره.</li></ol><div class="ph">📱 Home Assistant (أندرويد و iPhone)</div></div><div class="app"><h4>صفحة البداية</h4><div class="port">:80</div><div class="mut">كل الأبلكيشنات في صفحة واحدة</div><ol><li>افتح http://IP-السيرفر من غير بورت.</li><li>ضيفها للشاشة الرئيسية في الموبايل.</li></ol><div class="ph">📱 —</div></div><div class="app"><h4>Zigbee2MQTT</h4><div class="port">:8080</div><div class="mut">حساسات Zigbee</div><ol><li>دوس Permit join (All).</li><li>اضغط زرار الربط في الحساس لحد ما ينور.</li><li>هيظهر في الأبلكيشن و Home Assistant لوحده.</li></ol><div class="ph">📱 —</div></div><div class="app"><h4>Frigate</h4><div class="port">:8971</div><div class="mut">الكاميرات</div><ol><li>أول باسورد في سجل الحاوية: docker logs frigate | grep -i password</li><li>عدّل frigate/config.yml بلينك RTSP بتاع الكاميرا وخلي enabled: true.</li><li>sudo docker restart frigate</li></ol><div class="ph">📱 عبر Home Assistant</div></div><div class="app"><h4>ESPresense</h4><div class="port">:8267</div><div class="mut">مين في أنهي أوضة</div><ol><li>احرق بوردة ESP32 لكل أوضة من صفحة ESPresense (موجودة في المصمم).</li><li>سمّي كل بوردة باسم الأوضة، ونفس سيرفر MQTT.</li><li>ارسم الشقة في espresense/config.yaml أو من الواجهة.</li></ol><div class="ph">📱 —</div></div><div class="app"><h4>Node-RED</h4><div class="port">:1880</div><div class="mut">أوامر تلقائية بالسحب</div><ol><li>ضيف عقدة mqtt in على smarthome/+/event.</li><li>وصّلها بـ mqtt out على توبيك الجهاز /set.</li></ol><div class="ph">📱 —</div></div><div class="app"><h4>Uptime Kuma</h4><div class="port">:3001</div><div class="mut">مراقبة إن كل حاجة شغالة</div><ol><li>اعمل حساب.</li><li>Add New Monitor ← MQTT ← smarthome/+/status.</li><li>الإشعارات ← ntfy.</li></ol><div class="ph">📱 —</div></div><div class="app"><h4>Immich</h4><div class="port">:2283</div><div class="mut">صور العيلة بدل Google Photos</div><ol><li>اعمل حساب الأدمن، وحسابات للعيلة.</li><li>نزّل أبلكيشن Immich، واكتب http://IP-السيرفر:2283.</li><li>فعّل النسخ الاحتياطي التلقائي للصور.</li></ol><div class="ph">📱 Immich</div></div><div class="app"><h4>AdGuard Home</h4><div class="port">:3000 ثم 8083</div><div class="mut">حجب الإعلانات لكل البيت</div><ol><li>افتح البورت 3000 للإعداد الأول (اختار البورت 80 للواجهة يبقى 8083 من بره).</li><li>في الراوتر: DNS = IP السيرفر.</li><li>كل أجهزة البيت هتتحمي من الإعلانات والمواقع الضارة.</li></ol><div class="ph">📱 —</div></div><div class="app"><h4>Vaultwarden</h4><div class="port">:8222</div><div class="mut">باسوردات العيلة</div><ol><li>نزّل أبلكيشن Bitwarden، واختار Self-hosted واكتب عنوان السيرفر.</li><li>لازم HTTPS: استخدم عنوان Tailscale (smarthome) مع tailscale serve.</li><li>بعد ما العيلة تسجّل: اقفل التسجيل في docker-compose.yml.</li></ol><div class="ph">📱 Bitwarden</div></div><div class="app"><h4>Jellyfin</h4><div class="port">:8096</div><div class="mut">أفلام ومسلسلات البيت</div><ol><li>اعمل حساب، وضيف مكتبة /media/movies و /media/series.</li><li>حط الأفلام في فولدر media على الهارد.</li></ol><div class="ph">📱 Jellyfin (موبايل وتليفزيون)</div></div><div class="app"><h4>Paperless-ngx</h4><div class="port">:8000</div><div class="mut">أرشيف الأوراق</div><ol><li>ادخل باليوزر admin والباسورد اللي السكريبت طبعه.</li><li>أي PDF أو صورة تحطها في data/paperless/consume هتتقري وتتأرشف لوحدها (عربي وإنجليزي).</li></ol><div class="ph">📱 المتصفح</div></div><div class="app"><h4>Mealie</h4><div class="port">:9925</div><div class="mut">الوصفات ولستة المشتريات</div><ol><li>أول دخول: changeme@example.com / MyPassword، وغيّرهم فورًا.</li><li>الصق لينك أي وصفة من النت وهو يجيبها.</li></ol><div class="ph">📱 المتصفح (ضيفه للشاشة الرئيسية)</div></div><div class="app"><h4>Grocy</h4><div class="port">:9283</div><div class="mut">مخزون المطبخ</div><ol><li>أول دخول admin / admin، وغيّره فورًا.</li><li>سجّل اللي في التلاجة والدولاب، وهو يقولك إيه اللي قرّب يخلص.</li></ol><div class="ph">📱 المتصفح</div></div><div class="app"><h4>Actual Budget</h4><div class="port">:5006</div><div class="mut">مصروف البيت</div><ol><li>اختار باسورد للسيرفر.</li><li>اعمل ميزانية الشهر وسجّل المصاريف.</li><li>محتاج HTTPS من أجهزة تانية: استخدم Tailscale.</li></ol><div class="ph">📱 المتصفح</div></div><div class="app"><h4>n8n</h4><div class="port">:5678</div><div class="mut">أتمتة بين الأبلكيشنات</div><ol><li>اعمل حساب.</li><li>مثال: رسالة تيليجرام ← MQTT ← يولّع جهاز SmartNode.</li></ol><div class="ph">📱 —</div></div><div class="app"><h4>Nextcloud</h4><div class="port">:8081</div><div class="mut">ملفات وكاليندر العيلة</div><ol><li>ادخل باليوزر admin والباسورد اللي السكريبت طبعه.</li><li>نزّل أبلكيشن Nextcloud واعمل حسابات للعيلة.</li></ol><div class="ph">📱 Nextcloud</div></div><div class="app"><h4>ntfy</h4><div class="port">:8090</div><div class="mut">سيرفر إشعارات خاص بيك</div><ol><li>اختياري: الأجهزة بتستخدم ntfy.sh المجاني من غير ما تحتاج ده.</li><li>لو عايزه: في تطبيق ntfy غيّر السيرفر لـ http://IP-السيرفر:8090.</li></ol><div class="ph">📱 ntfy</div></div></div>
+  </section>
+
+  <section id="files">
+    <h3>كل الملفات</h3>
+    <p>السكريبت بينزّلهم لوحده، بس لو عايزهم:</p>
+    <div class="dl">
+      <a href="../downloads/smarthome-server.zip" download>⬇️ كل ملفات السيرفر (zip)</a>
+      <a class="s" href="../downloads/install.sh" download>install.sh</a>
+      <a class="s" href="https://github.com/Raptark/SmartNode/blob/main/server/docker-compose.yml" target="_blank" rel="noopener">docker-compose.yml</a>
+      <a class="s" href="https://github.com/Raptark/SmartNode/blob/main/server/homeassistant/packages/smartnode.yaml" target="_blank" rel="noopener">أوامر SmartNode لـ Home Assistant</a>
+      <a class="s" href="https://github.com/Raptark/SmartNode/tree/main/server" target="_blank" rel="noopener">الفولدر على GitHub</a>
+    </div>
+    <p style="margin-top:14px">سوفت البوردات (لو هتحرق من برنامج تاني):</p>
+    <div class="dl">
+      <a class="s" href="../flash/firmware/smartnode-esp32.bin" download>SmartNode ESP32</a>
+      <a class="s" href="../flash/firmware/smartnode-esp8266.bin" download>SmartNode ESP8266</a>
+      <a class="s" href="../flash/firmware/smartnode-esp01.bin" download>SmartNode ESP-01</a>
+      <a class="s" href="../flash/firmware/gate.bin" download>البوابة</a>
+      <a class="s" href="../flash/firmware/gate-cable.bin" download>البوابة (كابل طويل)</a>
+      <a class="s" href="../flash/firmware/gate-reader.bin" download>القارئ البعيد</a>
+    </div>
+    <p class="mut">كل الملفات بتتحرق من العنوان 0x0. الأسهل: <a href="../flash/">صفحة الحرق</a> من الكمبيوتر، أو أبلكيشن بيتي من الموبايل بكابل OTG.</p>
+  </section>
+
+  <section id="help">
+    <h3>مشاكل وحلول</h3>
+    <details><summary>نسيت الباسوردات</summary><p>كلها في <code>sudo cat /opt/smarthome/.env</code>.</p></details>
+    <details><summary>أبلكيشن مش بيفتح</summary><p>اكتب <code>sudo docker ps</code> وشوف هو شغال ولا لأ، و <code>sudo docker logs اسم_الأبلكيشن</code> تعرف المشكلة. وبعدين <code>cd /opt/smarthome && sudo ./install.sh</code> تاني بيصلّح أغلب الحاجات.</p></details>
+    <details><summary>أجهزة SmartNode مش بتتصل</summary><p>اتأكد إن TLS مقفول والبورت 1883، وإن اليوزر والباسورد مطابقين لـ MQTT_USER و MQTT_PASSWORD. جرّب من الأبلكيشن الأول: لو الأبلكيشن اتصل يبقى السيرفر سليم.</p></details>
+    <details><summary>Zigbee2MQTT مش شغال</summary><p>وصّل الدونجل وشغّل <code>sudo ./install.sh</code> تاني، هو بيدوّر عليه لوحده. ZBDongle-E محتاج <code>ZIGBEE_ADAPTER=ember</code> في .env.</p></details>
+    <details><summary>النت وقع بعد AdGuard</summary><p>رجّع DNS الراوتر لأوتوماتيك، واتأكد إن AdGuard شغال (<code>sudo docker ps</code>)، وبعدين رجّعه لـ IP السيرفر.</p></details>
+    <details><summary>تحديث ونسخة احتياطية</summary><p>التحديث: <code>sudo /opt/smarthome/scripts/update.sh</code>. النسخة الاحتياطية: <code>sudo /opt/smarthome/scripts/backup.sh /مكان/الهارد</code>.</p></details>
+  </section>
+
+  <footer>SmartNode · <a href="../designer/">المصمم</a> · <a href="../guide/">الدليل</a> · <a href="../flash/">صفحة الحرق</a> · <a href="https://github.com/Raptark/SmartNode" target="_blank" rel="noopener">GitHub</a></footer>
+</main>
+<script>
+function cp(id, b) { navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => { b.textContent = 'اتنسخ ✓'; setTimeout(() => b.textContent = 'انسخ', 2000); }); }
+document.querySelectorAll('table').forEach(t => { const h = [...t.rows[0].cells].map(c => c.textContent);
+  [...t.rows].slice(1).forEach(r => [...r.cells].forEach((c, i) => c.dataset.l = h[i])); });
+</script>
+</body>
+</html>

@@ -11,3 +11,6 @@ void tgEvent(Component* c, const String& ev);
 
 // ntfy: إشعار للموبايل (من تطبيق ntfy) لما يحصل إنذار. الإعدادات: "ntfy": {"topic": "...", "server": "https://ntfy.sh", "all": false}
 void ntfyEvent(Component* c, const String& ev);
+
+// الحدث ده إنذار أو تنبيه لازم يوصل؟ (غاز، مية، نار، كارت مرفوض، أو مكوّن عليه notify)
+bool isAlert(Component* c, const String& ev);

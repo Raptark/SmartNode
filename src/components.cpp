@@ -502,5 +502,6 @@ Component* createComponent(JsonObjectConst o, size_t index) {
   c->id = (id && *id) ? String(id) : t + String(index + 1);
   const char* nm = o["name"];
   c->name = (nm && *nm) ? String(nm) : c->id;
+  c->notify = o["notify"] | false;
   return c;
 }

@@ -37,6 +37,12 @@ jobs:
       - name: Build firmware (ESP32 + ESP8266)
         run: bash scripts/build_release.sh
 
+      - name: Package server files for download
+        run: |
+          mkdir -p web/downloads
+          (cd server && zip -qr ../web/downloads/smarthome-server.zip . -x '.env' 'data/*' 'media/*' 'immich/*')
+          cp server/install.sh web/downloads/install.sh
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web

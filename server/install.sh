@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # سيرفر البيت الذكي الكامل لـ SmartNode
 # التركيب بأمر واحد على Raspberry Pi 5 أو Mini PC (Ubuntu / Debian / Raspberry Pi OS 64-bit):
-#   curl -fsSL https://raw.githubusercontent.com/Raptark/SmartNode/main/server/install.sh | sudo bash
+#   curl -fsSL https://raptark.github.io/SmartNode/downloads/install.sh | sudo bash
 # أو من جوه الفولدر:  sudo ./install.sh        (--all = كل حاجة من غير أسئلة)
 set -euo pipefail
 

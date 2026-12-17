@@ -3,6 +3,7 @@
 #include "config.h"
 #include "components.h"
 #include "ha.h"
+#include "telegram.h"
 
 #if defined(ESP32)
   #include <WiFiClientSecure.h>
@@ -124,6 +125,7 @@ void mqttPublishEvent(Component* c, const String& ev) {
   if (!mqtt.connected()) return;
   JsonDocument d;
   d["c"] = c->id; d["name"] = c->name; d["t"] = c->type; d["e"] = ev;
+  if (isAlert(c, ev)) d["alert"] = true;
   c->state(d["s"].to<JsonObject>());
   String s; serializeJson(d, s);
   mqtt.publish((base + "/event").c_str(), s.c_str());
