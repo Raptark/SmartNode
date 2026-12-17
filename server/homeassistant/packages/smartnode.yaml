@@ -1,0 +1,139 @@
+# ربط SmartNode بـ Home Assistant
+# الأجهزة نفسها بتظهر لوحدها (MQTT Discovery). الملف ده بيضيف:
+#  - إشعارات ntfy لإنذارات الغاز والدخان والحريق والمياه والكارت المرفوض
+#  - قفل محبس المياه لوحده لو حصل تسريب
+#  - نور بره يولّع لما Frigate يشوف شخص بالليل
+#  - تنبيه لو جهاز SmartNode فصل أكتر من 10 دقايق
+# الإعدادات من الواجهة: الإعدادات ← الأجهزة والخدمات ← Helpers (اكتب "SmartNode")
+
+input_text:
+  sn_ntfy_topic:
+    name: "SmartNode: قناة ntfy"
+    max: 100
+    icon: mdi:bell-ring
+  sn_valve_topic:
+    name: "SmartNode: توبيك محبس المياه (مثال smarthome/abc123/valve/set)"
+    max: 200
+    icon: mdi:valve
+  sn_outdoor_light_topic:
+    name: "SmartNode: توبيك نور بره (مثال smarthome/abc123/light1/set)"
+    max: 200
+    icon: mdi:outdoor-lamp
+
+input_boolean:
+  sn_away:
+    name: "SmartNode: محدش في البيت"
+    icon: mdi:home-export-outline
+
+rest_command:
+  sn_ntfy:
+    url: "https://ntfy.sh/{{ states('input_text.sn_ntfy_topic') }}"
+    method: POST
+    headers:
+      Title: "{{ title }}"
+      Priority: "{{ priority | default('high') }}"
+      Tags: "{{ tags | default('warning') }}"
+    payload: "{{ message }}"
+
+automation:
+  - id: sn_alarm_notify
+    alias: "SmartNode: إنذار ← إشعار"
+    mode: queued
+    triggers:
+      - trigger: mqtt
+        topic: "smarthome/+/event"
+    conditions:
+      - condition: template
+        value_template: >
+          {% set t = trigger.payload_json.t | default('') %}
+          {% set e = trigger.payload_json.e | default('') %}
+          {{ (t in ['gas','smoke'] and e in ['HIGH','ON'])
+             or (t in ['flame','water','vibration'] and e == 'ON')
+             or (t in ['rfid','rc522','keypad'] and e == 'DENIED') }}
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "إنذار في البيت"
+          message: "{{ trigger.payload_json.name }}: {{ trigger.payload_json.e }}"
+      - if: "{{ states('input_text.sn_ntfy_topic') | length > 0 }}"
+        then:
+          - action: rest_command.sn_ntfy
+            data:
+              title: "إنذار في البيت"
+              message: "{{ trigger.payload_json.name }}: {{ trigger.payload_json.e }}"
+              priority: urgent
+              tags: rotating_light
+
+  - id: sn_leak_close_valve
+    alias: "SmartNode: تسريب مياه ← اقفل المحبس"
+    triggers:
+      - trigger: mqtt
+        topic: "smarthome/+/event"
+    conditions:
+      - "{{ trigger.payload_json.t | default('') == 'water' and trigger.payload_json.e | default('') == 'ON' }}"
+      - "{{ states('input_text.sn_valve_topic') | length > 0 }}"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: "{{ states('input_text.sn_valve_topic') }}"
+          payload: "OFF"
+
+  - id: sn_frigate_person_light
+    alias: "SmartNode: شخص بره بالليل ← ولّع النور"
+    mode: restart
+    triggers:
+      - trigger: mqtt
+        topic: "frigate/events"
+    conditions:
+      - "{{ trigger.payload_json.type == 'new' and trigger.payload_json.after.label == 'person' }}"
+      - condition: state
+        entity_id: sun.sun
+        state: below_horizon
+      - "{{ states('input_text.sn_outdoor_light_topic') | length > 0 }}"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: "{{ states('input_text.sn_outdoor_light_topic') }}"
+          payload: "ON"
+      - if: "{{ is_state('input_boolean.sn_away', 'on') and states('input_text.sn_ntfy_topic') | length > 0 }}"
+        then:
+          - action: rest_command.sn_ntfy
+            data:
+              title: "حد قدام البيت"
+              message: "Frigate شاف شخص في {{ trigger.payload_json.after.camera }}"
+              tags: bust_in_silhouette
+      - delay: "00:03:00"
+      - action: mqtt.publish
+        data:
+          topic: "{{ states('input_text.sn_outdoor_light_topic') }}"
+          payload: "OFF"
+
+  - id: sn_device_offline
+    alias: "SmartNode: جهاز فصل ← تنبيه"
+    mode: parallel
+    triggers:
+      - trigger: mqtt
+        topic: "smarthome/+/status"
+        payload: "offline"
+    actions:
+      - wait_for_trigger:
+          - trigger: mqtt
+            topic: "{{ trigger.topic }}"
+            payload: "online"
+        timeout: "00:10:00"
+        continue_on_timeout: true
+      - if: "{{ wait.trigger is none and states('input_text.sn_ntfy_topic') | length > 0 }}"
+        then:
+          - action: rest_command.sn_ntfy
+            data:
+              title: "جهاز SmartNode فصل"
+              message: "{{ trigger.topic.split('/')[1] }} مش متصل من 10 دقايق"
+              priority: default
+              tags: electric_plug
+
+# ESPresense: مين في أنهي أوضة. غيّر phone_ahmed لاسم الموبايل من صفحة ESPresense Companion:
+# mqtt:
+#   sensor:
+#     - name: "مكان أحمد"
+#       state_topic: "espresense/companion/phone_ahmed"
+#       value_template: "{{ value_json.room | default('بره') }}"

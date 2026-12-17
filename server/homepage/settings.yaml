@@ -1,0 +1,10 @@
+title: بيتي
+language: ar
+theme: dark
+color: slate
+headerStyle: boxed
+layout:
+  البيت الذكي: {style: row, columns: 4}
+  الكاميرات والأمان: {style: row, columns: 3}
+  الحياة اليومية: {style: row, columns: 4}
+  السيرفر: {style: row, columns: 3}

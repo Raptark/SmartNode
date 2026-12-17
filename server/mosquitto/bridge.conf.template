@@ -1,0 +1,16 @@
+# ربط السيرفر المحلي بسيرفر MQTT على النت (HiveMQ أو EMQX ...)
+# كل رسايل SmartNode بتتنقل في الاتجاهين، فأبلكيشن بيتي من بره البيت بيشوف ويتحكم.
+connection cloud
+address ${CLOUD_MQTT_HOST}:${CLOUD_MQTT_PORT}
+remote_username ${CLOUD_MQTT_USER}
+remote_password ${CLOUD_MQTT_PASSWORD}
+remote_clientid smarthome-bridge
+bridge_protocol_version mqttv311
+bridge_insecure false
+bridge_capath /etc/ssl/certs
+cleansession true
+try_private false
+notifications false
+topic smarthome/# both 0
+topic wled/# both 0
+topic zigbee2mqtt/# both 0

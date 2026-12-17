@@ -1,0 +1,305 @@
+# سيرفر البيت الذكي الكامل لـ SmartNode (المستوى 3)
+# التشغيل: sudo ./install.sh  (بيختار المستويات ويكتب .env ويشغّل)
+# أو يدوي: docker compose --profile core --profile zigbee ... up -d
+#
+# المستويات (profiles):
+#   core     : Mosquitto + Home Assistant + Node-RED + Homepage + Uptime Kuma   ← المستوى 2
+#   zigbee   : Zigbee2MQTT (محتاج دونجل Zigbee)
+#   presence : ESPresense Companion (مين في أنهي أوضة)
+#   cameras  : Frigate (كاميرات بذكاء اصطناعي)
+#   apps     : AdGuard Home, Vaultwarden, Jellyfin, Paperless-ngx, Mealie, Grocy, Actual, n8n, Nextcloud, ntfy
+#   remote   : Tailscale (توصل للبيت من بره من غير فتح بورتات)
+#   Immich (الصور) بيتنزّل من ملفه الرسمي في فولدر immich/ عن طريق install.sh
+
+x-common: &common
+  restart: unless-stopped
+  environment:
+    TZ: ${TZ:-Africa/Cairo}
+
+services:
+  # ------------------------------------------------------------------ core
+  mosquitto:
+    <<: *common
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    profiles: [core]
+    ports:
+      - "1883:1883"     # أجهزة SmartNode وأبلكيشن بيتي
+      - "9001:9001"     # WebSocket (لنسخة الويب)
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./data/mosquitto:/mosquitto/data
+      - ./data/mosquitto-log:/mosquitto/log
+
+  homeassistant:
+    <<: *common
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    profiles: [core]
+    network_mode: host  # عشان يلاقي الأجهزة على الشبكة لوحده (8123)
+    privileged: true
+    volumes:
+      - ./homeassistant:/config
+      - /run/dbus:/run/dbus:ro
+    depends_on: [mosquitto]
+
+  nodered:
+    <<: *common
+    image: nodered/node-red:latest
+    container_name: nodered
+    profiles: [core]
+    ports: ["1880:1880"]
+    volumes: ["./data/nodered:/data"]
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    profiles: [core]
+    ports: ["80:3000"]   # صفحة البداية: http://IP-السيرفر
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      HOMEPAGE_ALLOWED_HOSTS: "*"
+      HOMEPAGE_VAR_HOST: ${SERVER_IP}
+    volumes:
+      - ./homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  uptime-kuma:
+    <<: *common
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    profiles: [core]
+    ports: ["3001:3001"]
+    volumes: ["./data/uptime-kuma:/app/data"]
+
+  # ------------------------------------------------------------------ zigbee
+  zigbee2mqtt:
+    restart: unless-stopped
+    image: koenkk/zigbee2mqtt:latest
+    container_name: zigbee2mqtt
+    profiles: [zigbee]
+    ports: ["8080:8080"]
+    volumes:
+      - ./zigbee2mqtt:/app/data
+      - /run/udev:/run/udev:ro
+    devices:
+      - ${ZIGBEE_DEVICE:-/dev/ttyUSB0}:/dev/zigbee
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      ZIGBEE2MQTT_CONFIG_MQTT_SERVER: mqtt://mosquitto:1883
+      ZIGBEE2MQTT_CONFIG_MQTT_USER: ${MQTT_USER}
+      ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD: ${MQTT_PASSWORD}
+      ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER: ${ZIGBEE_ADAPTER:-zstack}
+    depends_on: [mosquitto]
+
+  # ------------------------------------------------------------------ presence
+  espresense-companion:
+    <<: *common
+    image: espresense/espresense-companion:latest
+    container_name: espresense-companion
+    profiles: [presence]
+    ports: ["8267:8267"]
+    volumes: ["./espresense:/config/espresense"]
+    depends_on: [mosquitto]
+
+  # ------------------------------------------------------------------ cameras
+  frigate:
+    restart: unless-stopped
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: frigate
+    profiles: [cameras]
+    privileged: true
+    shm_size: "256mb"
+    ports:
+      - "8971:8971"     # الواجهة (بيوزر وباسورد)
+      - "8554:8554"     # RTSP
+      - "8555:8555/tcp" # WebRTC
+      - "8555:8555/udp"
+    volumes:
+      - ./frigate:/config
+      - ${MEDIA_DIR:-./media}/frigate:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs: { size: 1000000000 }
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      FRIGATE_MQTT_USER: ${MQTT_USER}
+      FRIGATE_MQTT_PASSWORD: ${MQTT_PASSWORD}
+      FRIGATE_RTSP_PASSWORD: ${CAMERA_PASSWORD:-}
+    # لو عندك Google Coral USB شيل # من السطرين دول:
+    # devices:
+    #   - /dev/bus/usb:/dev/bus/usb
+    depends_on: [mosquitto]
+
+  # ------------------------------------------------------------------ apps
+  adguard:
+    <<: *common
+    image: adguard/adguardhome:latest
+    container_name: adguard
+    profiles: [apps]
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "3000:3000"     # أول إعداد
+      - "8083:80"       # الواجهة بعد الإعداد
+    volumes:
+      - ./data/adguard/work:/opt/adguardhome/work
+      - ./data/adguard/conf:/opt/adguardhome/conf
+
+  ntfy:
+    <<: *common
+    image: binwiederhier/ntfy:latest
+    container_name: ntfy
+    profiles: [apps]
+    command: serve
+    ports: ["8090:80"]
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      NTFY_BASE_URL: http://${SERVER_IP}:8090
+      NTFY_CACHE_FILE: /var/cache/ntfy/cache.db
+      NTFY_BEHIND_PROXY: "false"
+    volumes: ["./data/ntfy:/var/cache/ntfy"]
+
+  vaultwarden:
+    <<: *common
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    profiles: [apps]
+    ports: ["8222:80"]
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      SIGNUPS_ALLOWED: "true"   # اقفلها بعد ما العيلة تعمل حساباتها
+    volumes: ["./data/vaultwarden:/data"]
+
+  jellyfin:
+    <<: *common
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    profiles: [apps]
+    ports: ["8096:8096"]
+    volumes:
+      - ./data/jellyfin/config:/config
+      - ./data/jellyfin/cache:/cache
+      - ${MEDIA_DIR:-./media}/movies:/media/movies
+      - ${MEDIA_DIR:-./media}/series:/media/series
+
+  paperless-redis:
+    restart: unless-stopped
+    image: redis:7
+    container_name: paperless-redis
+    profiles: [apps]
+    volumes: ["./data/paperless/redis:/data"]
+
+  paperless:
+    restart: unless-stopped
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    container_name: paperless
+    profiles: [apps]
+    ports: ["8000:8000"]
+    depends_on: [paperless-redis]
+    environment:
+      PAPERLESS_REDIS: redis://paperless-redis:6379
+      PAPERLESS_TIME_ZONE: ${TZ:-Africa/Cairo}
+      PAPERLESS_OCR_LANGUAGE: ara+eng
+      PAPERLESS_OCR_LANGUAGES: ara
+      PAPERLESS_URL: http://${SERVER_IP}:8000
+      PAPERLESS_SECRET_KEY: ${APP_SECRET}
+      PAPERLESS_ADMIN_USER: ${ADMIN_USER:-admin}
+      PAPERLESS_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./data/paperless/data:/usr/src/paperless/data
+      - ./data/paperless/media:/usr/src/paperless/media
+      - ./data/paperless/consume:/usr/src/paperless/consume   # حط هنا أي ملف PDF أو صورة هيتأرشف لوحده
+
+  mealie:
+    restart: unless-stopped
+    image: ghcr.io/mealie-recipes/mealie:latest
+    container_name: mealie
+    profiles: [apps]
+    ports: ["9925:9000"]
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      ALLOW_SIGNUP: "false"
+      BASE_URL: http://${SERVER_IP}:9925
+    volumes: ["./data/mealie:/app/data"]
+
+  grocy:
+    restart: unless-stopped
+    image: lscr.io/linuxserver/grocy:latest
+    container_name: grocy
+    profiles: [apps]
+    ports: ["9283:80"]
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      PUID: "1000"
+      PGID: "1000"
+    volumes: ["./data/grocy:/config"]
+
+  actual:
+    <<: *common
+    image: actualbudget/actual-server:latest
+    container_name: actual
+    profiles: [apps]
+    ports: ["5006:5006"]
+    volumes: ["./data/actual:/data"]
+
+  n8n:
+    restart: unless-stopped
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    profiles: [apps]
+    ports: ["5678:5678"]
+    environment:
+      TZ: ${TZ:-Africa/Cairo}
+      GENERIC_TIMEZONE: ${TZ:-Africa/Cairo}
+      N8N_SECURE_COOKIE: "false"   # عشان يشتغل على http جوه البيت
+    volumes: ["./data/n8n:/home/node/.n8n"]
+
+  nextcloud-db:
+    restart: unless-stopped
+    image: mariadb:11
+    container_name: nextcloud-db
+    profiles: [apps]
+    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes: ["./data/nextcloud/db:/var/lib/mysql"]
+
+  nextcloud:
+    restart: unless-stopped
+    image: nextcloud:stable
+    container_name: nextcloud
+    profiles: [apps]
+    ports: ["8081:80"]
+    depends_on: [nextcloud-db]
+    environment:
+      MYSQL_HOST: nextcloud-db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      NEXTCLOUD_ADMIN_USER: ${ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      NEXTCLOUD_TRUSTED_DOMAINS: ${SERVER_IP} localhost
+    volumes: ["./data/nextcloud/html:/var/www/html"]
+
+  # ------------------------------------------------------------------ remote
+  tailscale:
+    restart: unless-stopped
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    profiles: [remote]
+    network_mode: host
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_HOSTNAME: smarthome
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_EXTRA_ARGS: --advertise-exit-node
+      TS_USERSPACE: "false"
+    volumes:
+      - ./data/tailscale:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun

@@ -445,6 +445,14 @@ const PROJECTS = {
   },
 
   // =========================================================== أدلة: أنظمة وأجهزة جاهزة تتربط ببيتي
+  g_server: {
+    group: 'guide', guide: true, name: 'سيرفر البيت الكامل (كل حاجة بأمر واحد)', icon: '🖥️',
+    desc: 'جهاز واحد في البيت عليه Home Assistant وسيرفر MQTT و Zigbee والكاميرات و ESPresense وأبلكيشنات الصور والأفلام والباسوردات والمصروف، وصفحة بداية لكل ده.',
+    need: ['Mini PC (Intel N100، 16 جيجا رام، SSD) أو Raspberry Pi 5 بـ 8 جيجا', 'Ubuntu Server أو Raspberry Pi OS 64-bit', 'اختياري: دونجل Zigbee، كاميرات RTSP، Google Coral، هارد كبير'],
+    steps: ['خلي الراوتر يدي الجهاز IP ثابت.', 'افتح Terminal على الجهاز واكتب: <code dir="ltr" style="user-select:all">curl -fsSL https://raw.githubusercontent.com/Raptark/SmartNode/main/server/install.sh | sudo bash</code>', 'جاوب على الأسئلة (Enter = نعم لكل حاجة). السكريبت بيركّب كل حاجة ويعمل الباسوردات.', 'في الآخر هيطبعلك بيانات MQTT: اكتبها في أجهزة SmartNode والبوابة وأبلكيشن بيتي.', 'افتح http://IP-السيرفر: صفحة فيها كل الأبلكيشنات.', 'في Home Assistant: أضف MQTT (السيرفر 127.0.0.1)، والأجهزة هتظهر لوحدها. ومن Helpers اكتب "SmartNode" عشان تفعّل الإشعارات وقفل المحبس ونور بره.'],
+    links: [['الشرح الكامل والملفات', 'https://github.com/Raptark/SmartNode/tree/main/server'], ['Home Assistant', 'https://www.home-assistant.io/'], ['awesome-selfhosted', 'https://github.com/awesome-selfhosted/awesome-selfhosted']],
+    warn: 'المستوى الكامل تقيل: Frigate و Immich محتاجين جهاز قوي. على Raspberry Pi شغّل الأساسي والأبلكيشنات الخفيفة الأول.'
+  },
   g_tuya: {
     group: 'guide', guide: true, name: 'حوّل أي جهاز Tuya لجهاز بيتي (OpenBeken)', icon: '🔄',
     desc: 'البريزة والمفتاح واللمبة الـ Tuya الرخيصة اللي في السوق: تغيّر السوفت بتاعها فتشتغل على سيرفرك من غير سحابة الشركة.',

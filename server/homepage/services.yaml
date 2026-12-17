@@ -1,0 +1,80 @@
+- البيت الذكي:
+    - Home Assistant:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8123
+        description: عقل البيت كله
+        icon: home-assistant.png
+    - أبلكيشن بيتي (ويب):
+        href: https://raptark.github.io/SmartNode/
+        description: التحكم في أجهزة SmartNode
+        icon: mdi-home-automation
+    - مصمم المشاريع:
+        href: https://raptark.github.io/SmartNode/designer/
+        description: اعمل مشروع جديد واحرقه
+        icon: mdi-chip
+    - Zigbee2MQTT:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8080
+        description: حساسات Zigbee
+        icon: zigbee2mqtt.png
+    - Node-RED:
+        href: http://{{HOMEPAGE_VAR_HOST}}:1880
+        description: أوامر تلقائية بالسحب
+        icon: node-red.png
+    - ESPresense:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8267
+        description: مين في أنهي أوضة
+        icon: mdi-map-marker-radius
+- الكاميرات والأمان:
+    - Frigate:
+        href: https://{{HOMEPAGE_VAR_HOST}}:8971
+        description: الكاميرات
+        icon: frigate.png
+    - AdGuard Home:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8083
+        description: حجب الإعلانات والمواقع الضارة
+        icon: adguard-home.png
+    - Vaultwarden:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8222
+        description: باسوردات العيلة
+        icon: vaultwarden.png
+- الحياة اليومية:
+    - Immich:
+        href: http://{{HOMEPAGE_VAR_HOST}}:2283
+        description: صور العيلة
+        icon: immich.png
+    - Nextcloud:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8081
+        description: الملفات والكاليندر
+        icon: nextcloud.png
+    - Jellyfin:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8096
+        description: الأفلام والمسلسلات
+        icon: jellyfin.png
+    - Paperless:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8000
+        description: أرشيف الأوراق والفواتير
+        icon: paperless-ngx.png
+    - Mealie:
+        href: http://{{HOMEPAGE_VAR_HOST}}:9925
+        description: الوصفات ولستة المشتريات
+        icon: mealie.png
+    - Grocy:
+        href: http://{{HOMEPAGE_VAR_HOST}}:9283
+        description: مخزون المطبخ
+        icon: grocy.png
+    - Actual Budget:
+        href: http://{{HOMEPAGE_VAR_HOST}}:5006
+        description: مصروف البيت
+        icon: actual-budget.png
+    - n8n:
+        href: http://{{HOMEPAGE_VAR_HOST}}:5678
+        description: أتمتة بين الأبلكيشنات
+        icon: n8n.png
+- السيرفر:
+    - Uptime Kuma:
+        href: http://{{HOMEPAGE_VAR_HOST}}:3001
+        description: كل حاجة شغالة؟
+        icon: uptime-kuma.png
+    - ntfy:
+        href: http://{{HOMEPAGE_VAR_HOST}}:8090
+        description: الإشعارات
+        icon: ntfy.png

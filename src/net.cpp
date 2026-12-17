@@ -123,7 +123,7 @@ void publishDirty() {
 void mqttPublishEvent(Component* c, const String& ev) {
   if (!mqtt.connected()) return;
   JsonDocument d;
-  d["c"] = c->id; d["name"] = c->name; d["e"] = ev;
+  d["c"] = c->id; d["name"] = c->name; d["t"] = c->type; d["e"] = ev;
   c->state(d["s"].to<JsonObject>());
   String s; serializeJson(d, s);
   mqtt.publish((base + "/event").c_str(), s.c_str());

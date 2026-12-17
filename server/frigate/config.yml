@@ -1,0 +1,46 @@
+# Frigate: كاميرات بذكاء اصطناعي. الواجهة: https://IP-السيرفر:8971
+mqtt:
+  enabled: true
+  host: mosquitto
+  port: 1883
+  user: "{FRIGATE_MQTT_USER}"
+  password: "{FRIGATE_MQTT_PASSWORD}"
+
+detectors:
+  cpu1:
+    type: cpu
+  # Google Coral USB:  coral: {type: edgetpu, device: usb}
+  # كمبيوتر Intel:     ov: {type: openvino, device: GPU}
+
+record:
+  enabled: true
+  retain:
+    days: 3
+    mode: motion
+  alerts:
+    retain:
+      days: 14
+
+snapshots:
+  enabled: true
+  retain:
+    default: 14
+
+objects:
+  track: [person, car, cat, dog]
+
+cameras:
+  # غيّر اللينك للينك RTSP بتاع الكاميرا (موجود في كتالوج الكاميرا أو أبلكيشنها)
+  # وخلّي enabled: true. ضيف كاميرات تانية بنفس الشكل.
+  bab_el_beit:
+    enabled: false
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@192.168.1.64:554/Streaming/Channels/102
+          roles: [detect]
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@192.168.1.64:554/Streaming/Channels/101
+          roles: [record]
+    detect:
+      width: 640
+      height: 360
+      fps: 5
