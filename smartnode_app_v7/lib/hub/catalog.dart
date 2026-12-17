@@ -76,6 +76,7 @@ const kModules = <AppModule>[
   AppModule('ha', 'Home Assistant', 'لوحات البيت جوه الأبلكيشن', Icons.home_work, Color(0xFF41BDF5)),
   AppModule('cameras', 'الكاميرات', 'Frigate', Icons.videocam, Color(0xFFB0BEC5)),
   AppModule('share', 'شارك البيت', 'كود للعيلة يدخلوا بيه', Icons.qr_code_2, Color(0xFF9CCC65)),
+  AppModule('help', 'الشرح والفيديوهات', 'فيديوهات ودليل PDF لكل حاجة', Icons.ondemand_video, Color(0xFFFF8A65)),
 ];
 
 AppModule? moduleOf(String id) {

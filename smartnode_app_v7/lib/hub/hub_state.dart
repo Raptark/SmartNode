@@ -46,7 +46,11 @@ class HubState extends ChangeNotifier {
         projects.addAll((jsonDecode(pj) as List).map((e) => MyProject.fromJson(e as Map<String, dynamic>)));
       } catch (_) {}
     }
-    modules.addAll(_p!.getStringList('hub_modules') ?? const ['devices', 'panel', 'designer', 'flash', 'notify']);
+    modules.addAll(_p!.getStringList('hub_modules') ?? const ['devices', 'panel', 'designer', 'flash', 'notify', 'help']);
+    if (!(_p!.getBool('hub_help_added') ?? false)) {
+      modules.add('help');
+      _p!.setBool('hub_help_added', true);
+    }
     serverHost = _p!.getString('hub_server') ?? '';
     final up = _p!.getString('hub_svc');
     if (up != null) {

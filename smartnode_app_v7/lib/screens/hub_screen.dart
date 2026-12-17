@@ -11,6 +11,7 @@ import 'events_screen.dart';
 import 'flash_screen.dart';
 import 'home_shell.dart';
 import 'server_screen.dart';
+import 'web_app_screen.dart';
 import 'settings_screen.dart';
 
 /// صفحة كاملة لشاشة كانت تبويب (الأحداث، الإعدادات)
@@ -164,6 +165,8 @@ class HubScreen extends StatelessWidget {
           FilledButton.icon(onPressed: () => HomeShell.of(context)?.goTo(3), icon: const Icon(Icons.rocket_launch), label: const Text('ابدأ من المصمم')),
           const SizedBox(height: 6),
           OutlinedButton(onPressed: () => openSettings(context), child: const Text('عندي أجهزة شغالة: اربطني بالسيرفر')),
+          const SizedBox(height: 6),
+          TextButton.icon(onPressed: () => _openModule(context, 'help'), icon: const Icon(Icons.ondemand_video), label: const Text('شوف فيديوهات الشرح الأول')),
         ]),
       ),
     );
@@ -218,6 +221,8 @@ class HubScreen extends StatelessWidget {
         openVoice(context);
       case 'share':
         openSettings(context);
+      case 'help':
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WebAppScreen(title: 'الشرح والفيديوهات', url: 'https://raptark.github.io/SmartNode/videos/')));
       case 'ha' || 'cameras':
         final a = serverApp(id == 'ha' ? 'ha' : 'frigate')!;
         if (hub.serverHost.isEmpty) {

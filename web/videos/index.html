@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>فيديوهات الشرح | SmartNode</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07111f;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.085);--line:rgba(255,255,255,.11);--tx:#eef4fb;--mut:#9fb0c3;--ac:#16c062;--ac2:#0b5fd9;--warn:#ffc83d;--glass:blur(18px) saturate(150%)}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--tx);background:var(--bg);line-height:1.75}
+body{min-height:100vh;background:radial-gradient(800px 500px at 110% -10%,rgba(11,95,217,.38),transparent 60%),radial-gradient(700px 520px at -15% 35%,rgba(22,192,98,.24),transparent 60%),radial-gradient(700px 600px at 50% 130%,rgba(242,104,60,.18),transparent 60%),var(--bg);background-attachment:fixed}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(7,17,31,.6);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;flex:1}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 6px 18px rgba(22,192,98,.35);font-size:18px}
+header a{color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+main{overflow-wrap:anywhere;max-width:920px;margin:0 auto;padding:16px 14px 60px}
+.hero{padding:18px 4px 6px}
+.hero h2{margin:0 0 6px;font-size:26px;font-weight:800}
+.hero p{margin:0;color:var(--mut)}
+nav.toc{display:flex;gap:8px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}
+nav.toc a{flex:none;color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);scroll-margin-top:70px}
+section h3{margin:0 0 8px;font-size:19px;font-weight:800}
+section>p:first-of-type{margin-top:0}
+.mut{color:var(--mut)}
+a{color:#7cc4ff}
+.tw{overflow-x:auto;margin:10px -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{text-align:start;font-weight:800;color:var(--mut);font-size:12.5px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.ok{color:var(--ac);font-weight:700}
+.lvls{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}
+.lvl{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lvl b{display:block;font-size:16px;margin-bottom:4px}
+.lvl .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:800;margin-inline-end:6px}
+pre{white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;background:#050b14;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;margin:10px 0}
+.copy{font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:6px 14px;cursor:pointer}
+ol,ul{padding-inline-start:22px}
+li{margin:4px 0}
+code{direction:ltr;unicode-bidi:embed;word-break:break-all;background:#050b14;border-radius:6px;padding:1px 6px;font-size:13px}
+.map{width:100%;height:auto;display:block;margin:6px 0}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:10px}
+.mmap{display:none}
+@media (max-width:640px){
+  .map{display:none}
+  .mmap{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:8px 0}
+  .mmap .bx{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:center}
+  .mmap .bx b{display:block;font-size:16px;margin-bottom:4px}
+  .mmap .bx span{display:block;font-size:14px}
+  .mmap .bx small{color:var(--mut)}
+  .mmap .hub{background:linear-gradient(135deg,rgba(22,192,98,.25),rgba(11,95,217,.25));border:2px solid var(--ac)}
+  .mmap .ar{text-align:center;color:var(--mut);font-size:20px;line-height:1}
+  .tw{overflow:visible;margin:10px 0;padding:0}
+  table{min-width:0!important}
+  table tr:first-child{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:8px 0}
+  td{border:0!important;padding:3px 0;white-space:normal!important}
+  td:first-child{font-size:16px;padding-bottom:4px}
+  td:empty{display:none}
+  td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-size:12.5px;font-weight:700}
+}
+.vids{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.vid{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
+.vid video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}
+.vid h3{margin:10px 4px 2px;font-size:17px}.vid p{margin:0 4px 6px;color:var(--mut);font-size:14px}
+.vid .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:800;margin-inline-end:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="logo">🎬</span>فيديوهات الشرح</h1>
+  <a href="../downloads/SmartNode_Guide.pdf" download>📘 PDF</a>
+  <a href="../">بيتي</a>
+</header>
+<main>
+  <div class="hero">
+    <h2>كل حاجة بالترتيب، في 6 فيديوهات قصيرة</h2>
+    <p>كل فيديو حوالي دقيقة ونص، بصور الموقع والأبلكيشن الحقيقية. ابدأ بالأول لو دي أول مرة.</p>
+  </div>
+  <div class="vids"><div class="vid"><video controls preload="none" playsinline poster="1.jpg" src="1.mp4"></video><h3><span class="n">1</span>ابدأ من هنا</h3><p>يعني إيه SmartNode، والأجزاء، وتختار طريقك، وهتحتاج إيه. · 1:23</p><a href="1.mp4" download="SmartNode 1 ابدأ من هنا.mp4" style="font-size:13px;margin:0 4px">⬇️ نزّل الفيديو</a></div><div class="vid"><video controls preload="none" playsinline poster="2.jpg" src="2.mp4"></video><h3><span class="n">2</span>المصمم من الفكرة للبوردة</h3><p>اختيار المشروع والبوردة، والأسئلة، وقايمة الشرا، والتوصيل، والحرق. · 1:37</p><a href="2.mp4" download="SmartNode 2 المصمم من الفكرة للبوردة.mp4" style="font-size:13px;margin:0 4px">⬇️ نزّل الفيديو</a></div><div class="vid"><video controls preload="none" playsinline poster="3.jpg" src="3.mp4"></video><h3><span class="n">3</span>الحرق من الموبايل بكابل OTG</h3><p>تحرق البوردة وتبعتلها المشروع والواي فاي من غير كمبيوتر. · 1:20</p><a href="3.mp4" download="SmartNode 3 الحرق من الموبايل بكابل OTG.mp4" style="font-size:13px;margin:0 4px">⬇️ نزّل الفيديو</a></div><div class="vid"><video controls preload="none" playsinline poster="4.jpg" src="4.mp4"></video><h3><span class="n">4</span>أبلكيشن بيتي</h3><p>الرئيسية ومشاريعي وأجهزتي والأحداث والإعدادات وسيرفري. · 1:24</p><a href="4.mp4" download="SmartNode 4 أبلكيشن بيتي.mp4" style="font-size:13px;margin:0 4px">⬇️ نزّل الفيديو</a></div><div class="vid"><video controls preload="none" playsinline poster="5.jpg" src="5.mp4"></video><h3><span class="n">5</span>البوابة DoorKit وكل طرق الفتح</h3><p>البازر الاختياري، والقارئ فين، والإعداد الأول، و12 طريقة فتح. · 1:37</p><a href="5.mp4" download="SmartNode 5 البوابة DoorKit وكل طرق الفتح.mp4" style="font-size:13px;margin:0 4px">⬇️ نزّل الفيديو</a></div><div class="vid"><video controls preload="none" playsinline poster="6.jpg" src="6.mp4"></video><h3><span class="n">6</span>سيرفر البيت على جهاز قديم أو Raspberry</h3><p>أنهي جهاز ينفع، والرام بتحدد إيه، والتركيب بأمر واحد. · 1:21</p><a href="6.mp4" download="SmartNode 6 سيرفر البيت على جهاز قديم أو Raspberry.mp4" style="font-size:13px;margin:0 4px">⬇️ نزّل الفيديو</a></div></div>
+  <section style="margin-top:18px">
+    <h3>عايز تفاصيل أكتر؟</h3>
+    <p>كل خطوة مكتوبة بالصور في <a href="../downloads/SmartNode_Guide.pdf" download>دليل SmartNode الكامل (PDF)</a>، والأنظمة والأبلكيشنات في <a href="../guide/">دليل البيت الذكي</a>، والسيرفر في <a href="../server/">صفحة السيرفر</a>.</p>
+  </section>
+  <footer>SmartNode · <a href="../designer/">المصمم</a> · <a href="../flash/">صفحة الحرق</a> · <a href="https://github.com/Raptark/SmartNode" target="_blank" rel="noopener">GitHub</a></footer>
+</main>
+</body>
+</html>
