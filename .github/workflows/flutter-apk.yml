@@ -39,6 +39,9 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
+      - name: Patch old plugin Gradle files
+        run: dart run tool/patch_plugins.dart
+
       - name: App icon
         continue-on-error: true
         run: dart run flutter_launcher_icons
