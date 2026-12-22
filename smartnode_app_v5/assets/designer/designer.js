@@ -169,7 +169,7 @@ function rResult() {
   let h = `<h2>${p.icon} ${p.name}</h2><div class="mut">على ${b.name} · ${familyOf(S.board).name}</div><details style="margin-top:6px"><summary class="mut">إجاباتك (${qlist().length})</summary><div class="chips">${chips}</div></details>`;
   if (p.tips && !R.errors) h += `<div class="tipbox"><b>💡 نصايح قبل ما تبدأ</b><ul>${p.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
   if (R.errors) return h + R.errors.map(e => `<div class="err">${e}</div>`).join('') + `<div class="nav"><button class="b" onclick="back()">رجوع للأسئلة</button><button class="b p" onclick="S.screen='board';render()">غيّر البوردة</button></div>`;
-  const tabs = [['bom', '🛒 المكونات'], ['wire', '🔌 التوصيل'], ['table', '📋 جدول الأسلاك'], ['code', '💻 الكود والتشغيل']];
+  const tabs = [['bom', '🛒 القطع'], ['wire', '🔌 التوصيل'], ['table', '📋 الأسلاك'], ['box', '📦 العلبة'], ['code', '💻 التشغيل']];
   if (hasUnit2()) h += `<div class="units"><button class="${S.unit !== 'reader' ? 'on' : ''}" onclick="S.unit='main';S.step=0;render()">🏠 الوحدة الأساسية<small>${b.name} + الريلاي (جوه)</small></button><button class="${S.unit === 'reader' ? 'on' : ''}" onclick="S.unit='reader';S.step=0;render()">📡 وحدة القارئ<small>D1 mini + القارئ (جنب الباب)</small></button></div>`;
   h += `<div class="tabs">${tabs.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="S.tab='${k}';render()">${l}</button>`).join('')}</div><div id="tab"></div>`;
   h += `<div class="nav"><button class="b" onclick="back()">عدّل الإجابات</button><button class="b p" onclick="S={screen:'project',project:null,board:null,ans:{},qi:0,tab:'bom',step:0};render()">مشروع جديد</button></div>`;
@@ -183,6 +183,7 @@ function afterResult() {
   if (S.tab === 'wire') { t.innerHTML = rWire(); showStep(); }
   if (S.tab === 'table') t.innerHTML = rTable();
   if (S.tab === 'code') t.innerHTML = rCode();
+  if (S.tab === 'box') { t.innerHTML = rBox(); boxView(); }
 }
 
 function rBom() {
@@ -417,3 +418,98 @@ window.openProjectFromApp = function (p, b) {
   S.screen = PROJECTS[p].guide ? 'guide' : (S.board ? (qlist().length ? 'q' : 'result') : 'board');
   render();
 };
+
+
+// ------------------------------------------------------------------ 📦 العلبة 3D
+let BOXV = { yaw: 2.3, pitch: 0.55, zoom: 1, mode: 'open', which: 'main' };
+function boxData() {
+  if (!R._enc) R._enc = encBuild(R.plan);
+  return R._enc;
+}
+function boxCur() { const e = boxData(); return BOXV.which === 'reader' && e.reader ? e.reader : e; }
+function rBox() {
+  const e = boxData();
+  if (e.none) return `<div class="card"><h3 style="margin-top:0">📦 العلبة</h3><p>${e.none}</p></div>`;
+  const c = boxCur(), d = c.d, F = c.F, mm = v => `${Math.round(v)}`;
+  const OL = c.base.OL, OW = c.base.OW, OH = c.base.OH + ENC.lid;
+  const why = (arr) => arr.filter(o => o.why).map(o => o.why);
+  const wallTxt = [['الشمال', F.left], ['اليمين', F.right], ['الأمامية', F.front], ['الخلفية', F.back]].filter(([, a]) => why(a).length).map(([n, a]) => `<li><b>الحيطة ${n}:</b> ${why(a).join('، ')}</li>`).join('');
+  const lidTxt = why(F.lid).concat(why(F.lidPocket).map(x => x + ' (الغطا أرفع فوقه)'));
+  const inside = d.floor.map(f => f.name).filter(Boolean);
+  const ext = d.ext.map(x => x.E.label || x.name);
+  const screws = 4;
+  return `<p class="mut">العلبة دي اتصممت للمشروع ده بالظبط: مقاسها على قد القطع، وفيها فتحة USB للبوردة، وفتحات للحساسات اللي لازم تبص برا، وفتحات للكابلات. نزّل الملفين واطبعهم على أي طابعة 3D.</p>
+  ${e.reader ? `<div class="units" style="margin:8px 0"><button class="${BOXV.which !== 'reader' ? 'on' : ''}" onclick="BOXV.which='main';afterResult()">🏠 علبة البوردة</button><button class="${BOXV.which === 'reader' ? 'on' : ''}" onclick="BOXV.which='reader';afterResult()">📡 علبة القارئ<small>جنب الباب</small></button></div>` : ''}
+  <div class="card" style="padding:8px">
+    <canvas id="boxcv" width="760" height="520" style="width:100%;height:auto;touch-action:none;border-radius:14px;background:radial-gradient(circle at 50% 40%,#1a2a40,#0b1422)"></canvas>
+    <div class="flashrow" style="margin-top:8px">
+      <button class="b ${BOXV.mode === 'open' ? 'p' : ''}" style="flex:none" onclick="BOXV.mode='open';boxView()">مفتوحة</button>
+      <button class="b ${BOXV.mode === 'closed' ? 'p' : ''}" style="flex:none" onclick="BOXV.mode='closed';boxView()">مقفولة</button>
+      <button class="b ${BOXV.mode === 'base' ? 'p' : ''}" style="flex:none" onclick="BOXV.mode='base';boxView()">القاعدة بس</button>
+      <button class="b ${BOXV.mode === 'lid' ? 'p' : ''}" style="flex:none" onclick="BOXV.mode='lid';boxView()">الغطا بس</button>
+    </div>
+    <p class="mut" style="margin:6px 0 0">اسحب بصباعك عشان تلفها. المقاس من برا: <b dir="ltr">${mm(OL)} × ${mm(OW)} × ${mm(OH)} mm</b></p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">⬇️ ملفات الطباعة (STL)</h3>
+    <div class="flashrow">
+      <button class="b p" style="flex:none" onclick="boxSave('base')">⬇️ القاعدة</button>
+      <button class="b p" style="flex:none" onclick="boxSave('lid')">⬇️ الغطا</button>
+    </div>
+    <p class="mut" style="margin-bottom:0">الغطا بيتنزل مقلوب (وشه على السرير)، فبيتطبع من غير دعامات.</p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">🖨️ إعدادات الطباعة</h3><ul>
+    <li><b>الخامة:</b> PLA جوه البيت. PETG أو ASA لو هتتركب برا أو في الشمس أو جنب مية.</li>
+    <li><b>الطبقة:</b> 0.2 مم · <b>الحيطان:</b> 3 خطوط · <b>الملء:</b> 20%</li>
+    <li><b>من غير دعامات (Supports):</b> القاعدة بتتطبع مفتوحة لفوق، والغطا مقلوب.</li>
+    ${(() => { const v = (OL * OW * 2 + 2 * (OL + OW) * OH) * 2.2, g = Math.round(v * 1.24 / 1000), h = Math.max(1, Math.round(v / 16000)); return `<li>الخامة حوالي <b>${g} جرام</b>، والوقت تقريبًا <b>${h}-${h + 1} ساعات</b> للاتنين على طابعة عادية (الطابعات السريعة في نص الوقت).</li>`; })()}
+    ${d.mains ? '<li style="color:#ffc83d"><b>⚠️ فيه كهربا 220 جوه العلبة:</b> اطبعها PETG أو ASA، وخلي فني كهربا يركّب الجزء ده، وافصل الـ 220 عن الأسلاك الصغيرة.</li>' : ''}
+  </ul></div>
+  <div class="card"><h3 style="margin-top:0">🔩 هتحتاج كمان</h3><ul>
+    <li>${screws} مسامير 3 مم × 10 (بتاعة بلاستيك، Self-tapping) للغطا</li>
+    <li>${BOXV.which === 'reader' ? '' : (d.boardKey === 'd1mini' || d.boardKey === 'nano' ? 2 : 4) + ' مسامير 2 مم × 6 للبوردة (أو شريط لاصق دبل فيس)'}</li>
+    <li>${d.mains ? 'جلاند PG7 لسلك الكهربا، و' : ''}مسمارين وخابور لتثبيت العلبة على الحيطة</li>
+    <li>شريط لاصق دبل فيس للموديولات (الريلاي والحساسات اللي جوه)</li>
+  </ul></div>
+  <div class="card"><h3 style="margin-top:0">🧩 إيه بيتركب فين</h3><ol>
+    <li><b>جوه على الأرضية:</b> ${inside.join('، ')}. البوردة على رجولها ومنفذ الـ USB قصاد فتحته.</li>
+    ${lidTxt.length ? `<li><b>في الغطا:</b> ${lidTxt.join('، ')}.</li>` : ''}
+    ${wallTxt}
+    ${ext.length ? `<li><b>برا العلبة:</b> ${ext.join('، ')}. أسلاكهم داخلة من فتحات الكابلات.</li>` : ''}
+    <li>وصّل كل حاجة واتأكد إنها شغالة <b>قبل</b> ما تقفل الغطا، وبعدين اربط الأربع مسامير.</li>
+  </ol></div>
+  ${S.project === 'doorkit' ? `<div class="card"><h3 style="margin-top:0">📐 تصميمات البوابة الأصلية</h3><p class="mut">تصميمين OpenSCAD معمولين لكيت البوابة بالظبط (القارئ في نفس العلبة، والقارئ في علبة لوحده). بيتفتحوا في برنامج OpenSCAD المجاني ← F6 ← Export STL.</p><div class="flashrow"><a class="b" style="flex:none;text-decoration:none" href="https://raptark.github.io/SmartNode/downloads/doorkit/Box_Design1_AllInOne.scad" download>علبة واحدة</a><a class="b" style="flex:none;text-decoration:none" href="https://raptark.github.io/SmartNode/downloads/doorkit/Box_Design2_RemoteReader.scad" download>القارئ لوحده</a></div></div>` : ''}`;
+}
+function boxView() {
+  const cv = $('boxcv'); if (!cv) return;
+  const c = boxCur(); if (!c || !c.base) return;
+  const lidZ = c.base.OH + ENC.lipH;
+  const parts = [];
+  if (BOXV.mode !== 'lid') parts.push({ mesh: c.base, dx: 0, dy: 0, dz: 0, col: [36, 200, 120] });
+  if (BOXV.mode === 'open') parts.push({ mesh: c.lid, dx: 0, dy: 0, dz: lidZ + Math.max(25, c.base.OH * 0.7), col: [90, 160, 255] });
+  if (BOXV.mode === 'closed') parts.push({ mesh: c.lid, dx: 0, dy: 0, dz: c.base.OH, col: [90, 160, 255] });
+  if (BOXV.mode === 'lid') parts.push({ mesh: c.lid, dx: 0, dy: 0, dz: 0, col: [90, 160, 255] });
+  encDraw(cv, parts, BOXV);
+  if (!cv._drag) {
+    cv._drag = true; let last = null;
+    const pos = e => { const t = e.touches ? e.touches[0] : e; return [t.clientX, t.clientY]; };
+    const down = e => { last = pos(e); }, up = () => { last = null; };
+    const move = e => { if (!last) return; const p = pos(e); BOXV.yaw += (p[0] - last[0]) * 0.01; BOXV.pitch = Math.max(-0.2, Math.min(1.45, BOXV.pitch + (p[1] - last[1]) * 0.01)); last = p; e.preventDefault(); boxView(); };
+    cv.addEventListener('mousedown', down); cv.addEventListener('touchstart', down, { passive: true });
+    window.addEventListener('mouseup', up); cv.addEventListener('touchend', up);
+    cv.addEventListener('mousemove', move); cv.addEventListener('touchmove', move, { passive: false });
+    cv.addEventListener('wheel', e => { BOXV.zoom = Math.max(0.5, Math.min(2.5, BOXV.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); e.preventDefault(); boxView(); }, { passive: false });
+  }
+}
+function boxSave(which) {
+  const c = boxCur();
+  const unit = BOXV.which === 'reader' ? '-reader' : '';
+  const name = `SmartNode-${S.project}${unit}-${which === 'lid' ? 'lid' : 'base'}.stl`;
+  const mesh = which === 'lid' ? c.lid : c.base, flip = which === 'lid';
+  // جوه الأبلكيشن بيتحفظ كـ STL نصي (أي برنامج طباعة بيفتحه) وبيتشارك من قايمة المشاركة
+  if (APP) return toApp('saveFile', { name, content: encStlText(mesh, name, flip) });
+  const buf = encStl(mesh, name, flip);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], { type: 'model/stl' }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
