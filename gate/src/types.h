@@ -17,6 +17,7 @@ struct Reader  { uint32_t id; String name; String key; unsigned long seen; };   
 
 struct Config {
   String wifiSsid, wifiPass;
+  String sip, sgw, ssn = "255.255.255.0", sdns;   // IP ثابت (فاضي = الراوتر يدّي IP)
   String apSsid, apPass;
   uint16_t pulseMs = 1000;     // مدة ضغطة الريلاي
   bool relay2Enabled = false;   // ريلاي قناة واحدة: التاني مقفول افتراضياً

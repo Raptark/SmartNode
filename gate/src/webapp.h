@@ -110,6 +110,11 @@ nav button.on{color:#22c55e}
    <div class="row"><select id="ss"></select><button onclick="scan()" style="flex:none">بحث</button></div>
    <label>أو اكتب اسم الشبكة</label><input id="sn" dir="ltr">
    <label>باسورد الشبكة</label><input id="sp" type="password" placeholder="سيبه فاضي لو مش هتغيره">
+   <details style="margin-top:8px"><summary class="muted">IP ثابت (اختياري)</summary>
+   <div class="row"><div style="flex:1"><label>IP</label><input id="sip" dir="ltr" placeholder="192.168.1.201"></div><div style="flex:1"><label>Gateway</label><input id="sgw" dir="ltr" placeholder="192.168.1.1"></div></div>
+   <div class="row"><div style="flex:1"><label>Subnet</label><input id="ssn" dir="ltr" placeholder="255.255.255.0"></div><div style="flex:1"><label>DNS</label><input id="sdns" dir="ltr" placeholder="زي الـ Gateway"></div></div>
+   <div class="muted">عشان البوابة تفضل على نفس العنوان حتى لو الكهربا فصلت. سيبه فاضي عشان الراوتر يديها IP لوحده.<br>• اختار رقم بعيد زي .201، وأول 3 أرقام زي الراوتر بالظبط.<br>• الـ Gateway = عنوان الراوتر (غالبًا 192.168.1.1 أو 192.168.0.1).<br>• أضمن حاجة: احجز IP للبوابة من صفحة الراوتر (DHCP Reservation).</div>
+   <button onclick="sipFill()" style="margin-top:6px">املاها من الشبكة الحالية</button></details>
    <div class="muted">بعد الحفظ البوردة هتعيد التشغيل وتدخل على الشبكة.</div><br>
    <button class="pri" onclick="saveWifi()">حفظ واتصال</button></div>
   <div class="card admin"><h2>الباب والريلاي</h2>
@@ -181,7 +186,8 @@ function tab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.t
  ['home','cards','users','set'].forEach(x=>$('t-'+x).classList.toggle('hide',x!=t));
  if(t=='cards'){loadCards();loadPhones();loadCodes()}if(t=='users')loadUsers();if(t=='set')loadSet()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-async function status(){try{const s=await api('/api/status');ADM=s.admin;
+let LIP='';
+async function status(){try{const s=await api('/api/status');ADM=s.admin;LIP=s.wifi?s.ip:'';
  document.querySelectorAll('.admin').forEach(e=>e.classList.toggle('hide',!ADM));
  $('hdr').textContent=s.user+(s.admin?' (أدمن)':'');
  $('r2btn').textContent='🔒 '+s.r2label;$('r2btn').classList.toggle('hide',!s.r2);
@@ -240,11 +246,12 @@ async function loadMq(){const m=await api('/api/mqtt');$('mqo').checked=m.on;$('
 async function saveMq(){const o={on:$('mqo').checked,host:$('mqh').value.trim(),port:+$('mqp').value,tls:$('mqt').checked,user:$('mqu').value.trim(),prefix:$('mqx').value.trim(),ha:$('mqha').checked,ntfy:$('nft').value.trim()};if($('mqw').value)o.pass=$('mqw').value;
  try{await api('/api/mqtt',o);$('mqw').value='';toast('اتحفظ');setTimeout(loadMq,4000)}catch(e){}}
 async function loadSet(){const g=await api('/api/log');$('lg').innerHTML=g.map(x=>`<div class="log"><span>${x.t}</span>${esc(x.m)}</div>`).join('')||'<div class="muted">فاضي</div>';
- if(!ADM)return;loadTg();loadReaders();loadMq();const s=await api('/api/settings');$('sn').value=s.ssid;$('pu').value=s.pulse;$('r2').checked=s.r2;$('r2l').value=s.r2label;$('bz').checked=!!s.beep}
+ if(!ADM)return;loadTg();loadReaders();loadMq();const s=await api('/api/settings');$('sn').value=s.ssid;$('sip').value=s.sip||'';$('sgw').value=s.sgw||'';$('ssn').value=s.ssn||'';$('sdns').value=s.sdns||'';$('pu').value=s.pulse;$('r2').checked=s.r2;$('r2l').value=s.r2label;$('bz').checked=!!s.beep}
 async function scan(){toast('بيدور على الشبكات...');const l=await api('/api/scan');
  $('ss').innerHTML='<option value="">اختار شبكة</option>'+l.sort((a,b)=>b.rssi-a.rssi).map(n=>`<option>${esc(n.ssid)}</option>`).join('');
  $('ss').onchange=()=>{if($('ss').value)$('sn').value=$('ss').value}}
-async function saveWifi(){try{await api('/api/settings',{ssid:$('sn').value,wpass:$('sp').value});toast('البوردة بتعيد التشغيل... ادخل تاني بعد دقيقة')}catch(e){}}
+function sipFill(){const ip=(LIP||'').split('.');if(ip.length!=4)return toast('البوابة لازم تكون متوصلة بواي فاي البيت الأول');const n=ip.slice(0,3).join('.');$('sip').value=n+'.201';$('sgw').value=n+'.1';$('ssn').value='255.255.255.0';$('sdns').value=n+'.1'}
+async function saveWifi(){try{await api('/api/settings',{ssid:$('sn').value,wpass:$('sp').value,sip:$('sip').value.trim(),sgw:$('sgw').value.trim(),ssn:$('ssn').value.trim(),sdns:$('sdns').value.trim()});toast('البوردة بتعيد التشغيل... ادخل تاني بعد دقيقة')}catch(e){}}
 async function saveSet(){const o={pulse:+$('pu').value,r2:$('r2').checked,r2label:$('r2l').value,beep:$('bz').checked};if($('ap').value)o.apPass=$('ap').value;
  try{await api('/api/settings',o);$('ap').value='';toast('اتحفظ');status()}catch(e){}}
 async function reboot(){if(confirm('إعادة تشغيل؟'))try{await api('/api/reboot',{});toast('بتعيد التشغيل')}catch(e){}}

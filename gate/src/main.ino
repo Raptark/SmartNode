@@ -172,6 +172,7 @@ void saveData() {
   JsonDocument doc;
   JsonObject c = doc["cfg"].to<JsonObject>();
   c["ssid"] = cfg.wifiSsid; c["wpass"] = cfg.wifiPass;
+  c["sip"] = cfg.sip; c["sgw"] = cfg.sgw; c["ssn"] = cfg.ssn; c["sdns"] = cfg.sdns;
   c["apSsid"] = cfg.apSsid; c["apPass"] = cfg.apPass;
   c["pulse"] = cfg.pulseMs; c["r2"] = cfg.relay2Enabled; c["r2label"] = cfg.relay2Label;
   c["beep"] = cfg.beepOnCard;
@@ -204,6 +205,7 @@ void loadData() {
     if (!deserializeJson(doc, f)) {
       JsonObject c = doc["cfg"];
       cfg.wifiSsid = c["ssid"] | ""; cfg.wifiPass = c["wpass"] | "";
+      cfg.sip = c["sip"] | ""; cfg.sgw = c["sgw"] | ""; cfg.ssn = c["ssn"] | "255.255.255.0"; cfg.sdns = c["sdns"] | "";
       cfg.apSsid = c["apSsid"] | cfg.apSsid.c_str(); cfg.apPass = c["apPass"] | DEF_APPASS;
       cfg.pulseMs = c["pulse"] | 1000; cfg.relay2Enabled = c["r2"] | false;
       cfg.relay2Label = c["r2label"] | "الريلاي التاني"; cfg.beepOnCard = c["beep"] | false;
@@ -867,6 +869,7 @@ void setupRoutes() {
     if (!auth(true)) return;
     JsonDocument d;
     d["ssid"] = cfg.wifiSsid; d["apSsid"] = cfg.apSsid; d["pulse"] = cfg.pulseMs;
+    d["sip"] = cfg.sip; d["sgw"] = cfg.sgw; d["ssn"] = cfg.ssn; d["sdns"] = cfg.sdns;
     d["r2"] = cfg.relay2Enabled; d["r2label"] = cfg.relay2Label; d["beep"] = cfg.beepOnCard;
     sendDoc(d);
   });
@@ -876,6 +879,14 @@ void setupRoutes() {
     bool wifiChanged = false;
     if (d["ssid"].is<const char*>()) { String s = d["ssid"].as<String>(); if (s != cfg.wifiSsid) wifiChanged = true; cfg.wifiSsid = s; }
     if (d["wpass"].is<const char*>() && String((const char*)d["wpass"]).length()) { cfg.wifiPass = d["wpass"].as<String>(); wifiChanged = true; }
+    if (d["sip"].is<const char*>()) {   // IP ثابت
+      String ip = d["sip"].as<String>(), gw = d["sgw"] | "", sn = d["ssn"] | "255.255.255.0", dn = d["sdns"] | "";
+      ip.trim(); gw.trim(); sn.trim(); dn.trim();
+      IPAddress t;
+      if (ip.length() && (!t.fromString(ip) || !t.fromString(gw) || !t.fromString(sn) || (dn.length() && !t.fromString(dn)))) { err("الـ IP أو الـ Gateway مكتوب غلط"); return; }
+      if (ip != cfg.sip || gw != cfg.sgw || sn != cfg.ssn || dn != cfg.sdns) wifiChanged = true;
+      cfg.sip = ip; cfg.sgw = gw; cfg.ssn = sn.length() ? sn : String("255.255.255.0"); cfg.sdns = dn;
+    }
     if (d["apPass"].is<const char*>() && String((const char*)d["apPass"]).length()) {
       String p = d["apPass"].as<String>();
       if (p.length() < 8) { err("باسورد نقطة الواي فاي 8 حروف على الأقل"); return; }
@@ -1057,6 +1068,14 @@ void setupRoutes() {
 }
 
 // ---------------- Setup / Loop ----------------
+// IP ثابت لو متكتب، وإلا الراوتر يدّي IP لوحده
+void applyStaticIp() {
+  IPAddress ip, gw, sn, dn;
+  if (!cfg.sip.length() || !ip.fromString(cfg.sip) || !gw.fromString(cfg.sgw) || !sn.fromString(cfg.ssn)) return;
+  if (!dn.fromString(cfg.sdns)) dn = gw;
+  if (WiFi.config(ip, gw, sn, dn)) Serial.printf("static IP %s\n", cfg.sip.c_str());
+}
+
 void setup() {
   // الريلاي يتقفل قبل أي حاجة
   relayWrite(PIN_RELAY1, false);
@@ -1075,6 +1094,7 @@ void setup() {
   WiFi.mode(WIFI_AP_STA);
   WiFi.hostname("doorkit");
   WiFi.softAP(cfg.apSsid.c_str(), cfg.apPass.c_str());
+  applyStaticIp();
   if (cfg.wifiSsid.length()) WiFi.begin(cfg.wifiSsid.c_str(), cfg.wifiPass.c_str());
   configTime(TZ_EGYPT, "pool.ntp.org", "time.google.com");
 

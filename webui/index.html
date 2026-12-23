@@ -21,6 +21,7 @@ input,select,textarea{width:100%}input[type=checkbox]{width:auto}
 .bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line);margin-top:16px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px;background:var(--bad)}.dot.ok{background:var(--ac)}
 .mt{margin-top:10px}
+.guide{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:rgba(47,158,111,.08)}code{font-size:13px}
 </style></head><body>
 <header><div><b id="hn">SmartNode</b> <span class="mut" id="hi"></span></div><div class="mut" id="hs"></div></header>
 <nav><button data-t="st" class="on">الحالة</button><button data-t="cp">المكونات</button><button data-t="ru">الأوامر التلقائية</button><button data-t="sc">المواعيد</button><button data-t="se">الإعدادات</button><button data-t="up">تحديث</button></nav>
@@ -64,14 +65,21 @@ input,select,textarea{width:100%}input[type=checkbox]{width:auto}
  <details style="margin-top:8px"><summary class="mut">IP ثابت (اختياري)</summary>
   <div class="row"><div style="flex:1"><label>IP</label><input id="s_ip" dir="ltr" placeholder="192.168.1.50"></div><div style="flex:1"><label>Gateway</label><input id="s_gw" dir="ltr" placeholder="192.168.1.1"></div></div>
   <div class="row"><div style="flex:1"><label>Subnet</label><input id="s_sn" dir="ltr"></div><div style="flex:1"><label>DNS</label><input id="s_dns" dir="ltr"></div></div>
-  <p class="mut">سيب الـ IP فاضي عشان الراوتر يدّي الجهاز IP لوحده.</p></details>
+  <p class="mut">سيب الـ IP فاضي عشان الراوتر يدّي الجهاز IP لوحده.<br>• اختار رقم بعيد عن اللي الراوتر بيوزعه، زي <span dir="ltr">192.168.1.200</span> (أول 3 أرقام زي الراوتر بالظبط).<br>• الـ Gateway = عنوان الراوتر (مكتوب ورا الراوتر، غالبًا <span dir="ltr">192.168.1.1</span> أو <span dir="ltr">192.168.0.1</span>).<br>• أضمن من ده: من صفحة الراوتر احجز IP للجهاز (DHCP Reservation) وسيب ده فاضي.<br>• التحكم من الموبايل ماشي بـ MQTT، فالـ IP بيفرق بس لما تفتح الصفحة دي.</p><button class="b" type="button" onclick="sipFill()">املاها من الشبكة الحالية</button></details>
  <label>باسورد نقطة الواي فاي بتاعة الجهاز (8 حروف أو أكتر، أو سيبها فاضية)</label><input id="s_appass" type="password">
  <h3 class="mt">MQTT (للتحكم من الموبايل من أي مكان)</h3>
+ <div class="guide"><b>مش عارف تختار سيرفر؟</b> دوس على واحد وهو يملا الخانات:
+ <div class="row" style="flex-wrap:wrap;margin:6px 0"><button class="b p" type="button" onclick="preset('hq')">HiveMQ Cloud (أنصح بيه)</button><button class="b" type="button" onclick="preset('pub')">مجاني عام للتجربة</button><button class="b" type="button" onclick="preset('emqx')">EMQX عام</button><button class="b" type="button" onclick="preset('home')">سيرفر البيت</button></div>
+ <p class="mut" id="pguide">• <b>HiveMQ Cloud:</b> مجاني وخاص بيك، بيوزر وباسورد ومشفّر. اعمل حساب على console.hivemq.cloud ← Create Cluster (Free) ← انسخ الـ URL هنا ← Access Management ← اعمل يوزر وباسورد.<br>• <b>العام:</b> شغال على طول من غير حساب، بس أي حد يعرف الـ Prefix بتاعك يقدر يتحكم. اختار Prefix محدش يخمنه (زرار 🎲).<br>• <b>سيرفر البيت:</b> لو عندك Home Assistant أو Mosquitto في البيت. اكتب الـ IP بتاعه.</p></div>
  <label>السيرفر</label><input id="s_mhost" dir="ltr" placeholder="broker.example.com">
- <div class="row"><div style="flex:1"><label>Port</label><input id="s_mport" type="number"></div><div style="flex:1"><label>Prefix</label><input id="s_mpre" dir="ltr"></div></div>
+ <div class="row"><div style="flex:1"><label>Port</label><input id="s_mport" type="number"></div><div style="flex:1"><label>Prefix</label><div class="row" style="margin:0"><input id="s_mpre" dir="ltr" style="flex:1" oninput="topics()"><button class="b" type="button" title="اسم عشوائي" onclick="rndPrefix()">🎲</button></div></div></div>
  <div class="row"><div style="flex:1"><label>User</label><input id="s_muser" dir="ltr"></div><div style="flex:1"><label>Password</label><input id="s_mpass" type="password"></div></div>
  <label><input type="checkbox" id="s_mtls"> اتصال مشفّر TLS (مطلوب لسيرفرات زي HiveMQ Cloud، والبورت غالبًا 8883)</label>
  <label><input type="checkbox" id="s_ha"> Home Assistant يشوف الجهاز لوحده (MQTT Discovery على نفس السيرفر)</label>
+ <details class="mt" id="tbox" ontoggle="topics()"><summary><b>📋 الأوامر (Topics) لأي أبلكيشن MQTT</b></summary>
+ <p class="mut">أبلكيشن بيتي بيعرف الجهاز لوحده ومش محتاج الكلام ده. ده لو عايز تستخدم IoT MQTT Panel أو MQTT Dash أو أي أبلكيشن تاني: السيرفر والبورت زي اللي فوق، والـ Client ID اكتب أي اسم بس <b>مختلف في كل موبايل</b>.</p>
+ <div id="tlist"></div>
+ <p class="mut">• الحالة بترجع JSON زي {"state":"ON"}: في IoT MQTT Panel علّم على "Payload is JSON Data" واكتب في JsonPath: <span dir="ltr">$.state</span><br>• مفتاح "الكل" حالته بترجع ON أو OFF عادي (من غير JSON).<br>• رسايل التشغيل: ON و OFF و TOGGLE (كابيتال أحسن).</p></details>
  <label>ntfy topic: إشعارات الإنذارات للموبايل من تطبيق ntfy (فاضي = مقفول)</label><input id="s_ntfy" dir="ltr" placeholder="smartnode-xxxxxx">
  <h3 class="mt">بوت تليجرام</h3>
  <p class="mut">من تليجرام كلّم @BotFather وابعتله /newbot، وانسخ التوكن هنا. وبعدين ابعت /start للبوت بتاعك، هيرد عليك بالـ Chat ID، حطه في "المسموحين".</p>
@@ -117,7 +125,19 @@ const base=t=>ALIAS[t]||t;
 const F={count:['عدد الليدات','n'],open:['زاوية الفتح','n'],close:['زاوية القفل','n'],rows:['رجول الصفوف (4 أرقام مفصولة بـ ,)','t'],cols:['رجول الأعمدة (3 أو 4)','t'],codes:['الأكواد المسموحة (مفصولة بـ ,) - بتكتب الكود وبعدين #','t'],rx:['RX (من TX بتاع الحساس)','n'],tx:['TX (لـ RX بتاع الحساس)','n'],factor:['معامل الحساس (YF-S201 = 7.5)','n'],pin:['GPIO','n'],open_drain:['ريلاي 5V على بوردة 3.3V (Open-drain) - فعّلها لو الريلاي مش بيقفل','b'],inverted:['عكس الإشارة (Active LOW)','b'],default_on:['يشتغل أول ما الجهاز يفتح','b'],pulse_ms:['يقفل لوحده بعد (ملي ثانية) - فاضي = لأ','n'],pullup:['Pull-up داخلي','b'],long_ms:['مدة الضغطة الطويلة (ms)','n'],timeout:['يفضل ON بعد آخر حركة (ثانية)','n'],class:['النوع (door, water, flame, smoke, gas, ldr, soil...)','t'],invert:['اعكس النسبة (100 - القيمة)','b'],high:['الحد الأعلى ← حدث HIGH','n'],low:['الحد الأدنى ← حدث LOW','n'],hyst:['هامش الرجوع (Hysteresis)','n'],interval:['يقرا كل (ms)','n'],model:['الموديل (11 أو 22)','n'],watch:['الحدود على: temperature أو humidity','t'],sda:['SDA','n'],scl:['SCL','n'],trig:['TRIG','n'],echo:['ECHO','n'],passive:['بازر Passive (بيحتاج تردد)','b'],freq:['التردد Hz','n'],ss:['SS / SDA pin','n'],rst:['RST pin','n'],allowed:['الكروت المسموحة (UID مفصولة بـ ,) - فاضي = وضع تعلّم','t']};
 const EV={ws2812:['ON','OFF'],servo:['OPEN','CLOSE'],keypad:['GRANTED','DENIED','CODE'],ir_rx:[],bme280:['HIGH','LOW','NORMAL'],pzem:['HIGH','LOW','NORMAL'],flow:['HIGH','LOW','NORMAL'],relay:['ON','OFF'],button:['PRESS','DOUBLE','LONG'],switch:['ON','OFF'],pir:['ON','OFF'],binary:['ON','OFF'],analog:['HIGH','LOW','NORMAL'],dht:['HIGH','LOW','NORMAL'],ds18b20:['HIGH','LOW','NORMAL'],bh1750:['HIGH','LOW','NORMAL'],ultrasonic:['HIGH','LOW','NORMAL'],dimmer:['ON','OFF'],buzzer:[],rfid:['GRANTED','DENIED','CARD']};
 const CMD={ws2812:['ON','OFF','TOGGLE','RAINBOW','#FFFFFF','#FF0000','#00FF00','#0000FF','#FFB050'],servo:['OPEN','CLOSE','TOGGLE','90'],ir_tx:['NEC:0x20DF10EF'],relay:['ON','OFF','TOGGLE'],dimmer:['ON','OFF','TOGGLE','25','50','100'],buzzer:['BEEP','ALARM','ON','OFF']};
-let lastState=[];
+let lastState=[],devId='',lastIp='';
+const PRE={hq:['',8883,1,'xxxx.s1.eu.hivemq.cloud'],pub:['broker.hivemq.com',1883,0],emqx:['broker.emqx.io',1883,0],home:['',1883,0,'192.168.1.10 أو homeassistant.local']};
+function sipFill(){const ip=(lastIp||'').split('.');if(ip.length!=4||ip[0]=='192'&&ip[2]=='4'&&ip[3]=='1')return alert('الجهاز لازم يكون متوصل بواي فاي البيت الأول');$('s_ip').value=ip.slice(0,3).join('.')+'.200';$('s_gw').value=ip.slice(0,3).join('.')+'.1';$('s_sn').value='255.255.255.0';$('s_dns').value=ip.slice(0,3).join('.')+'.1';markDirty();}
+function preset(k){const p=PRE[k];$('s_mhost').value=p[0];if(p[3])$('s_mhost').placeholder=p[3];$('s_mport').value=p[1];$('s_mtls').checked=!!p[2];
+if((k=='pub'||k=='emqx')&&(!$('s_mpre').value||$('s_mpre').value=='smarthome'))rndPrefix();if(!p[0])$('s_mhost').focus();markDirty();topics();}
+function rndPrefix(){const a='abcdefghjkmnpqrstuvwxyz23456789';let r='home-';for(let i=0;i<6;i++)r+=a[Math.floor(Math.random()*a.length)];$('s_mpre').value=r;markDirty();topics();alert('الـ Prefix الجديد: '+r+'\nاكتب نفس الكلمة دي في إعدادات أبلكيشن بيتي وفي كل أجهزتك اللي على نفس السيرفر.');}
+function cp(t,el){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');el.textContent='✓';setTimeout(()=>el.textContent='نسخ',1200);}catch(e){prompt('انسخ:',t);}x.remove();}
+function trow(lbl,t){return `<div class="item"><div style="min-width:0"><div class="mut">${lbl}</div><code dir="ltr" style="word-break:break-all">${esc(t)}</code></div><button class="b" type="button" onclick="cp('${t.replace(/'/g,'')}',this)">نسخ</button></div>`;}
+function topics(){if(!$('tbox')||!$('tbox').open)return;const b=($('s_mpre').value.trim()||'smarthome')+'/'+(devId||'ID');const cs=(cfg&&cfg.components)||lastState||[];let h='';
+for(const c of cs){const t=base(c.type),ctl=['relay','dimmer','buzzer','servo','ws2812','ir_tx'].includes(t);h+=`<h4 style="margin:10px 0 4px">${esc(c.name||c.id)} <span class="tag">${esc(c.id)}</span></h4>`+(ctl?trow('يبعت عليه (Topic)',b+'/'+c.id+'/set'):'')+trow('يقرا منه الحالة (Subscribe)',b+'/'+c.id+'/state');}
+if(cs.some(c=>base(c.type)=='relay'))h+='<h4 style="margin:10px 0 4px">🔘 الكل (كل الريلايهات)</h4>'+trow('يبعت عليه ON أو OFF',b+'/all/set')+trow('يقرا منه الحالة',b+'/all/state');
+h+='<h4 style="margin:10px 0 4px">⚙️ أوامر الجهاز</h4>'+trow('RESTART أو ALL_ON أو ALL_OFF',b+'/cmd')+trow('متصل ولا لأ (online / offline)',b+'/status');
+$('tlist').innerHTML=h||'<p class="mut">ضيف مكونات الأول.</p>';}
 const EVN={OPEN:'اتفتح',CLOSE:'اتقفل',CODE:'كود اتكتب',RAINBOW:'ألوان قوس قزح',ON:'شغال / مفتوح / في حركة',OFF:'مقفول / مفيش',PRESS:'ضغطة',DOUBLE:'ضغطتين',LONG:'ضغطة طويلة',HIGH:'عدّى الحد الأعلى',LOW:'نزل تحت الحد الأدنى',NORMAL:'رجع طبيعي',GRANTED:'كارت مسموح',DENIED:'كارت مرفوض',CARD:'أي كارت','*':'أي حدث',TOGGLE:'اعكس الحالة',BEEP:'صفارة قصيرة',ALARM:'إنذار متقطع'};
 const lbl=k=>EVN[k]?`${EVN[k]} (${k})`:k;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -161,7 +181,7 @@ function card(c){const b=base(c.type),on=c.state=='ON'||c.state=='GRANTED';let c
  if(b=='dimmer')ctl=`<div class="row"><input type="range" min="0" max="100" value="${c.brightness||0}" onchange="cmd('${c.id}',this.value);this.blur()"></div>`;
  if(b=='buzzer')ctl=`<div class="row"><button class="b" onclick="cmd('${c.id}','BEEP')">صفارة</button><button class="b" onclick="cmd('${c.id}','ALARM')">إنذار</button><button class="b" onclick="cmd('${c.id}','OFF')">إيقاف</button></div>`;
  return `<div class="card ${on?'on':''}"><h3>${esc(c.name)}</h3><div class="mut">${esc(c.id)} · ${TYPES[b]?TYPES[b][0]:esc(c.type)}</div><div class="val">${esc(fmt(c))}</div>${ctl}</div>`;}
-async function poll(){try{const s=await (await fetch('/api/state')).json();lastState=s.components;chip=s.chip;
+async function poll(){try{const s=await (await fetch('/api/state')).json();lastState=s.components;chip=s.chip;devId=s.id;lastIp=s.ap?'':s.ip;
  $('hn').textContent=s.name;$('hi').textContent=`${s.chip} · ${s.ip} · v${s.fw}`;
  $('hs').innerHTML=`<span class="dot ${s.mqtt?'ok':''}"></span>MQTT ${s.mqtt?'متصل':'مش متصل'} · ${s.ap?'وضع الإعداد':'WiFi '+s.rssi+' dBm'}`;
  if(document.activeElement&&document.activeElement.type=='range')return;

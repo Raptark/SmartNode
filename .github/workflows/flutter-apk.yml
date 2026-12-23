@@ -5,7 +5,7 @@ name: Build Flutter APK
 on:
   push:
     branches: [main, master]
-    paths: ['smartnode_app_v7/**', 'designer/**', '.github/workflows/flutter-apk.yml']
+    paths: ['smartnode_app_v8/**', 'designer/**', '.github/workflows/flutter-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: smartnode_app_v7
+        working-directory: smartnode_app_v8
     steps:
       - uses: actions/checkout@v4
 
@@ -76,4 +76,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: smartnode-flutter-apk
-          path: smartnode_app_v7/build/app/outputs/flutter-apk/app-release.apk
+          path: smartnode_app_v8/build/app/outputs/flutter-apk/app-release.apk

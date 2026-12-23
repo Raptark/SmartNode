@@ -53,6 +53,7 @@ static void stopAP() {
   Serial.println("[WIFI] setup AP closed");
 }
 
+bool allOn();
 static String upper(String s) { s.trim(); s.toUpperCase(); return s; }
 
 static void onMqtt(char* topic, byte* payload, unsigned int len) {
@@ -91,6 +92,14 @@ static void onMqtt(char* topic, byte* payload, unsigned int len) {
     else mqtt.publish((base + "/config/result").c_str(), err.c_str());
     return;
   }
+  if (t == base + "/all/set") {           // مفتاح "الكل" زي S.Garage: ON أو OFF
+    String c = upper(p);
+    if (c == "ON" || c == "OFF" || c == "TOGGLE") {
+      bool on = c == "TOGGLE" ? !allOn() : c == "ON";
+      for (auto comp : components) if (comp->type == "relay" || comp->type == "light") comp->command(on ? "ON" : "OFF");
+    }
+    return;
+  }
   String pre = base + "/";
   if (t.startsWith(pre) && t.endsWith("/set")) {
     String id = t.substring(pre.length(), t.length() - 4);
@@ -110,14 +119,40 @@ void publishInfo() {
   mqtt.publish((base + "/info").c_str(), s.c_str(), true);
 }
 
+// كل الريلايهات والنور شغالين؟ (لحالة مفتاح "الكل")
+bool allOn() {
+  bool any = false;
+  for (auto c : components) {
+    if (c->type != "relay" && c->type != "light") continue;
+    JsonDocument d; c->state(d.to<JsonObject>());
+    if (String(d["state"] | "") != "ON") return false;
+    any = true;
+  }
+  return any;
+}
+
+static int lastAll = -1;   // آخر حالة اتبعتت لـ all/state
+
 void publishDirty() {
-  if (!mqtt.connected()) return;   // تفضل dirty لحد ما يتصل
+  if (!mqtt.connected()) { lastAll = -1; return; }   // تفضل dirty لحد ما يتصل
+  bool relayChanged = false;
   for (auto c : components) {
     if (!c->dirty) continue;
+    if (c->type == "relay" || c->type == "light") relayChanged = true;
     c->dirty = false;
     JsonDocument d; c->state(d.to<JsonObject>());
     String s; serializeJson(d, s);
     mqtt.publish((base + "/" + c->id + "/state").c_str(), s.c_str(), true);
+  }
+  // حالة "الكل": ON لو كلهم شغالين، OFF لو فيه واحد مطفي (رسالة عادية مش JSON)
+  if (relayChanged || lastAll < 0) {
+    int now = allOn() ? 1 : 0;
+    bool hasRelay = false;
+    for (auto c : components) if (c->type == "relay" || c->type == "light") hasRelay = true;
+    if (hasRelay && now != lastAll) {
+      lastAll = now;
+      mqtt.publish((base + "/all/state").c_str(), now ? "ON" : "OFF", true);
+    }
   }
 }
 
