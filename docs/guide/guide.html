@@ -195,6 +195,23 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 </ol>
 <div class="box tip"><b>💡 حاجة واحدة بس تتكتب في البوردة</b>لو هتحرق من أبلكيشن بيتي بكابل OTG، الأبلكيشن بيبعت بيانات السيرفر للبوردة لوحده. يعني بتكتبها مرة واحدة في الأبلكيشن وخلاص.</div>
 
+<h3>أنهي سيرفر؟ الأبلكيشن بيختار معاك</h3>
+<p>في الأبلكيشن: ⚙️ ← سيرفر MQTT ← <b>"مش عارف تختار سيرفر؟"</b>. دوس على واحد وهو يملا الخانات. ونفس الزراير موجودة في صفحة الجهاز.</p>
+<table>
+<tr><th>السيرفر</th><th>البورت</th><th>يوزر وباسورد</th><th>ينفع لإيه</th></tr>
+<tr><td>⭐ HiveMQ Cloud (اللي فوق)</td><td>8883 + TLS</td><td>أيوه، بتعملهم إنت</td><td>البيت. مجاني وخاص ومشفّر.</td></tr>
+<tr><td><span class="ltr">broker.hivemq.com</span> (العام)</td><td>1883</td><td>لأ</td><td>التجربة بس. ده اللي في فيديوهات S.Garage.</td></tr>
+<tr><td><span class="ltr">broker.emqx.io</span> (العام)</td><td>1883</td><td>لأ</td><td>بديل للعام لو واقع.</td></tr>
+<tr><td>سيرفر البيت (الجزء 22)</td><td>1883</td><td>اللي عملته في Mosquitto</td><td>أسرع، وكله عندك.</td></tr>
+</table>
+<table>
+<tr><th style="width:24%">الخانة</th><th>ثابتة ولا بتتغير؟</th></tr>
+<tr><td>السيرفر والبورت</td><td>ثابتين. بيتغيروا بس لو غيرت السيرفر كله، ولازم يبقوا نفسهم في الأبلكيشن وفي كل الأجهزة.</td></tr>
+<tr><td><b>Prefix</b></td><td>أول كلمة في كل الأوامر، زي اسم البيت (الافتراضي smarthome). لازم تبقى نفسها في الأبلكيشن وفي كل الأجهزة. على السيرفر العام غيّرها لكلمة محدش يخمنها (زرار 🎲)، لأن أي حد يعرفها يقدر يتحكم. ده نفس اللي S.Garage كاتب فيه اسمه.</td></tr>
+<tr><td>Client ID</td><td>الأبلكيشن بيعمله لوحده ومختلف في كل موبايل. في أي أبلكيشن تاني: أي اسم، بس <b>مختلف في كل موبايل</b>، وإلا كل واحد هيفصل التاني.</td></tr>
+</table>
+<figure><img src="img/a8_server.jpg" style="max-height:95mm"><figcaption>الإعدادات: اختار السيرفر بدوسة، وعلامة ؟ جنب كل خانة بتشرحها</figcaption></figure>
+
 <!-- ============================================================ 6 -->
 <h2 class="ch"><span class="n">6</span>تسطيب أبلكيشن بيتي</h2>
 <h3>أبلكيشن الأندرويد (الأنصح)</h3>
@@ -215,7 +232,7 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 <div class="box note"><b>📌 العيلة كلها؟</b>من الإعدادات ← "شارك البيت": بيطلع كود QR. أي حد في العيلة يصوّره من أبلكيشنه، وكل الإعدادات والأجهزة تتنقل له.</div>
 
 <!-- ============================================================ 7 -->
-<h2 class="ch"><span class="n">7</span>جولة في الأبلكيشن (v7)</h2>
+<h2 class="ch"><span class="n">7</span>جولة في الأبلكيشن (v8)</h2>
 <p>تحت 5 تبويبات، وفوق أيقونتين: 🔔 الأحداث و ⚙️ الإعدادات.</p>
 <table>
 <tr><th style="width:17%">التبويب</th><th>فيه إيه</th></tr>
@@ -434,6 +451,21 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 <tr><td>الأوامر التلقائية</td><td>"لما يحصل كذا، اعمل كذا" (الجزء 15).</td></tr>
 <tr><td>المواعيد</td><td>تشغيل وإطفاء بالساعة والأيام.</td></tr>
 </table>
+<h3>IP ثابت: عشان العنوان ميتغيرش لو الكهربا فصلت</h3>
+<ol class="steps">
+<li>صفحة الجهاز ← الإعدادات ← الواي فاي ← <b>IP ثابت (اختياري)</b>.</li>
+<li>دوس <b>"املاها من الشبكة الحالية"</b>: بيكتب IP آخره 200، والـ Gateway (الراوتر) آخره 1. ولو الراوتر عنوانه مختلف (زي 192.168.0.1) صلّحه.</li>
+<li>حفظ وإعادة تشغيل. وللبوابة DoorKit نفس الخانات في إعدادات الواي فاي (آخره 201).</li>
+</ol>
+<p>أضمن من ده: من صفحة الراوتر احجز IP للجهاز (DHCP Reservation). والتحكم من الموبايل ماشي بـ MQTT، فالـ IP بيفرق بس لما تفتح صفحة الجهاز.</p>
+<h3>📋 الأوامر (Topics) لأي أبلكيشن MQTT</h3>
+<p>لو عايز تتحكم من IoT MQTT Panel أو MQTT Dash: صفحة الجهاز ← الإعدادات ← "📋 الأوامر"، أو الأبلكيشن ← الجهاز ← "الأوامر (Topics)". كل أمر جنبه زرار نسخ.</p>
+<table>
+<tr><th></th><th>يبعت عليه (Topic)</th><th>يقرا منه (Subscribe)</th></tr>
+<tr><td>ريلاي</td><td><span class="ltr">PREFIX/ID/relay1/set</span> ← ON / OFF</td><td><span class="ltr">PREFIX/ID/relay1/state</span></td></tr>
+<tr><td>الكل</td><td><span class="ltr">PREFIX/ID/all/set</span> ← ON / OFF</td><td><span class="ltr">PREFIX/ID/all/state</span></td></tr>
+</table>
+<p class="small">الحالة بترجع JSON زي {"state":"ON"}، فعلّم في IoT MQTT Panel على "Payload is JSON Data" واكتب <span class="ltr">$.state</span>. ما عدا "الكل": بترجع ON أو OFF عادي.</p>
 <div class="box tip"><b>💡 نسيت الباسورد أو غيّرت الراوتر؟</b>اضغط زرار الريسيت (أو FLASH أو BOOT) 5 ثواني، والبوردة ترجع لإعدادات المصنع.</div>
 
 <!-- ============================================================ 15 -->
@@ -465,7 +497,8 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 <tr><td>تشغّل أو تطفي حاجة</td><td>أجهزتي ← دوس على المربع. أو من الرئيسية ← الأوامر بالصوت.</td></tr>
 <tr><td>تشوف تفاصيل جهاز</td><td>دوس على الجهاز: كل مكون، والقرايات، وصفحة الجهاز، ومعلوماته (الـ ID).</td></tr>
 <tr><td>تشغّل كله أو تطفي كله</td><td>من صفحة الجهاز في الأبلكيشن، أو من تليجرام <span class="ltr">/all_on</span>.</td></tr>
-<tr><td>تعمل لوحة على مزاجك</td><td>لوحتي ← إضافة ← نوع (مفتاح، زرار، Slider، قراية، نص) ← توبيك الإرسال والقراية.</td></tr>
+<tr><td>تقسّم البيت لغرف</td><td>أجهزتي ← "قسّم البيت لغرف" (أو "+ غرفة") ← وفي كارت كل جهاز دوس 🚪 واختار غرفته. ضغطة طويلة على الغرفة: تغيّر اسمها أو تحذفها أو ترتّبها.</td></tr>
+<tr><td>تعمل لوحة على مزاجك</td><td>لوحتي ← إضافة ← النوع ← <b>"اختار من أجهزتي"</b> بيملا التوبيكات لوحده. اختار الغرفة والأيقونة واللون. أو من صفحة الجهاز ← الأوامر ← "حط مفاتيحه كلها في لوحتي".</td></tr>
 <tr><td>تشوف اللي حصل</td><td>🔔 فوق: كل الأحداث، والإنذارات بالأحمر.</td></tr>
 <tr><td>العيلة تتحكم</td><td>⚙️ ← شارك البيت ← QR.</td></tr>
 <tr><td>تفتح Home Assistant أو أبلكيشن السيرفر</td><td>سيرفري، أو مربعه في الرئيسية.</td></tr>
@@ -477,7 +510,8 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 <tr><td>Tasmota</td><td><span class="ltr">cmnd/اسم/POWER1</span></td><td><span class="ltr">stat/اسم/POWER1</span></td><td>فاضي</td></tr>
 <tr><td>S.Garage</td><td><span class="ltr">prefix/control/relay1</span></td><td><span class="ltr">prefix/status/relay1</span></td><td>فاضي</td></tr>
 </table>
-<figure><img src="img/panel.jpg" style="max-height:70mm"><figcaption>لوحتي</figcaption></figure>
+<p class="small">S.Garage "الكل": <span class="ltr">prefix/control/all</span> و <span class="ltr">prefix/status/all</span>. وSmartNode "الكل": <span class="ltr">smarthome/ID/all/set</span> و <span class="ltr">all/state</span>.</p>
+<div class="row"><figure><img src="img/a8_rooms.jpg" style="max-height:88mm"><figcaption>أجهزتي مقسّمة على الغرف</figcaption></figure><figure><img src="img/a8_panel.jpg" style="max-height:88mm"><figcaption>لوحتي: كل غرفة ليها مفاتيحها (زي الـ Dashboard)</figcaption></figure><figure><img src="img/a8_editor.jpg" style="max-height:88mm"><figcaption>عنصر جديد: من أجهزتي، والغرفة، والأيقونة، واللون</figcaption></figure></div>
 
 <!-- ============================================================ 17 -->
 <h2 class="ch"><span class="n">18</span>البوابة DoorKit</h2>
@@ -695,7 +729,8 @@ figcaption{font-size:8.8pt;color:#5b6876;margin-top:2px}
 <tr><th></th><th>SmartNode</th><th>Tuya</th><th>IoT MQTT Panel</th></tr>
 <tr><td>السرعة</td><td>MQTT مباشر، عادةً أقل من ثانية</td><td>سحابة Tuya، وأحيانًا تأخير بسيط</td><td>MQTT مباشر</td></tr>
 <tr><td>إضافة جهاز</td><td>بيظهر لوحده بكل مكوناته</td><td>بيظهر بعد الإقران</td><td>كل زرار بإيدك</td></tr>
-<tr><td>البساطة</td><td>مربعات جاهزة، و"لوحتي" للي عايز</td><td>بسيط جدًا</td><td>محتاج تفهم التوبيكات</td></tr>
+<tr><td>البساطة</td><td>مربعات جاهزة، و"لوحتي" بتتملا من أجهزتك بدوسة</td><td>بسيط جدًا</td><td>محتاج تفهم التوبيكات</td></tr>
+<tr><td>الغرف والأيقونات</td><td>غرف للأجهزة واللوحة، وأيقونة ولون لكل مفتاح</td><td>أيوه</td><td>Dashboards وأيقونات</td></tr>
 <tr><td>من غير نت</td><td>الأوامر التلقائية جوه البوردة، وصفحة الجهاز، وسيرفر البيت</td><td>أغلبه محتاج سحابة</td><td>محتاج السيرفر</td></tr>
 <tr><td>الإشعارات والموبايل مقفول</td><td>ntfy وتليجرام</td><td>Push</td><td>طول ما هو شغال</td></tr>
 <tr><td>بتعمل الجهاز بنفسك</td><td>المصمم والحرق من الموبايل</td><td>لأ</td><td>لأ</td></tr>

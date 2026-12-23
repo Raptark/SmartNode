@@ -276,7 +276,7 @@ class _TopicsSection extends StatelessWidget {
     Widget line(String label, String t) => ListTile(
           dense: true,
           title: Text(label, style: const TextStyle(fontSize: 11, color: Colors.white54)),
-          subtitle: Text(t, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', fontSize: 12, color: Colors.white)),
+          subtitle: Text(t, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12.5, color: Colors.white)),
           trailing: IconButton(
             icon: const Icon(Icons.copy, size: 18),
             onPressed: () {
