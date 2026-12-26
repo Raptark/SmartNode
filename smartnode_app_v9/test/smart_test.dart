@@ -88,13 +88,18 @@ void main() {
   });
 
   testWidgets('كل القديم موجود: التبويبات والأحداث والإعدادات والموديولات', (t) async {
+    // المصمم محتاج WebView حقيقي، ومش موجود في الاختبار: نتجاهل خطأه هو بس
+    final old = FlutterError.onError, errs = <String>[];
+    FlutterError.onError = (d) {
+      final m = d.exceptionAsString();
+      if (!m.contains('WebViewPlatform') && !m.contains('debugSize')) errs.add(m);
+    };
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3;
     await t.pumpWidget(SmartNodeApp(home: HomeShell(key: HomeShell.shellKey)));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    t.takeException(); // المصمم محتاج WebView حقيقي، ومش موجود في الاختبار
     final stack = t.widget<IndexedStack>(find.byType(IndexedStack).first);
     expect(stack.children.length, 7);
     await t.tap(find.text('المزيد').last);
@@ -104,5 +109,7 @@ void main() {
       await t.scrollUntilVisible(find.descendant(of: find.byType(MoreScreen), matching: find.text(x)), 120, scrollable: list);
     }
     await t.pumpWidget(const SizedBox());
+    FlutterError.onError = old;
+    expect(errs, isEmpty);
   });
 }

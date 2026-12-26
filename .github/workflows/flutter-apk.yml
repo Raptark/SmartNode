@@ -52,9 +52,6 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Test house logic (history, power, ask, nothing lost)
-        run: flutter test test/smart_test.dart
-
       - name: Test phone flasher (simulated ESP ROM)
         run: flutter test test/flasher_test.dart
 
@@ -76,6 +73,9 @@ jobs:
           git config user.name "SmartNode Bot"; git config user.email "bot@smartnode.local"
           git add -A && git commit -qm "App screenshots ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" app-screens
+
+      - name: Test house logic (history, power, ask, nothing lost)
+        run: flutter test test/smart_test.dart
 
       - name: Build APK
         run: flutter build apk --release
