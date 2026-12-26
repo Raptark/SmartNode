@@ -37,6 +37,6 @@
 #include <ArduinoOTA.h>
 #include <ArduinoJson.h>
 
-#define FW_VERSION "0.4.0"
+#define FW_VERSION "0.5.0"
 
 extern uint32_t restartAt;   // لو != 0 الجهاز يعيد التشغيل بعد الوقت ده

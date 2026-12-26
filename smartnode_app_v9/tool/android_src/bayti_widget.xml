@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="6dp" android:background="@drawable/bayti_widget_bg" android:layoutDirection="rtl">
+    <TextView android:id="@+id/w0" style="@style/BaytiKey"/>
+    <TextView android:id="@+id/w1" style="@style/BaytiKey"/>
+    <TextView android:id="@+id/w2" style="@style/BaytiKey"/>
+    <TextView android:id="@+id/w3" style="@style/BaytiKey"/>
+</LinearLayout>

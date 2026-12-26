@@ -7,7 +7,7 @@
 #include <ESP8266HTTPClient.h>
 #include <functional>
 
-#define GATE_FW "gate-1.1"
+#define GATE_FW "gate-1.2"
 static BearSSL::WiFiClientSecure mqTls;
 static WiFiClient mqPlain;
 static PubSubClient mq;
@@ -28,6 +28,7 @@ static void mqInfo() {
   d["ip"] = WiFi.localIP().toString();
   JsonArray a = d["components"].to<JsonArray>();
   JsonObject o = a.add<JsonObject>(); o["id"] = "door"; o["type"] = "relay"; o["name"] = "الباب"; o["ctrl"] = true; o["pulse"] = true;
+  d["guest"] = true;
   JsonObject r = a.add<JsonObject>(); r["id"] = "reader"; r["type"] = "rfid"; r["name"] = "القارئ";
   String s; serializeJson(d, s);
   mq.publish((mqBase + "/info").c_str(), s.c_str(), true);
@@ -81,6 +82,14 @@ static void onMq(char* topic, byte* payload, unsigned int len) {
   String t(topic), p; for (unsigned i = 0; i < len; i++) p += (char)payload[i];
   p.toUpperCase();
   if (t == mqBase + "/door/set") { if (p != "OFF") pulseRelay(0, "أبلكيشن بيتي"); }
+  else if (t == mqBase + "/cmd" && p.startsWith("GUEST")) {   // كود ضيف من أبلكيشن بيتي: GUEST {"code":"4821","name":"..","mins":60,"once":true}
+    JsonDocument d; const char* e = "json";
+    if (!deserializeJson(d, (const char*)payload + 5, len - 5)) {
+      if (d["del"] | false) { String c = d["code"] | ""; e = "الكود مش موجود"; for (size_t i = 0; i < codes.size(); i++) if (codes[i].code == c) { codes.erase(codes.begin() + i); saveData(); e = nullptr; break; } }
+      else e = addCode(d["code"] | "", d["name"] | "", d["mins"] | 0, d["once"] | false);
+    }
+    mq.publish((mqBase + "/config/result").c_str(), e ? e : "ok");
+  }
   else if (t == mqBase + "/cmd" && p == "INFO") mqInfo();
   else if (t == mqBase + "/cmd" && p.startsWith("NTFY")) {   // من أبلكيشن بيتي: "NTFY topic" أو "NTFY OFF"
     String raw; for (unsigned i = 4; i < len; i++) raw += (char)payload[i];

@@ -92,6 +92,7 @@ static void onMqtt(char* topic, byte* payload, unsigned int len) {
     else mqtt.publish((base + "/config/result").c_str(), err.c_str());
     return;
   }
+  if (t == base + "/away/set") { smartAwaySet(p); return; }   // وضع السفر
   if (t == base + "/all/set") {           // مفتاح "الكل" زي S.Garage: ON أو OFF
     String c = upper(p);
     if (c == "ON" || c == "OFF" || c == "TOGGLE") {
@@ -186,6 +187,7 @@ static void mqttLoop() {
   mqtt.subscribe((base + "/cmd").c_str());
   publishInfo();
   haPublish();   // Home Assistant يشوف الجهاز لوحده
+  smartOnline();
   for (auto c : components) c->dirty = true;
 }
 

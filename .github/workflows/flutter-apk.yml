@@ -5,7 +5,7 @@ name: Build Flutter APK
 on:
   push:
     branches: [main, master]
-    paths: ['smartnode_app_v8/**', 'designer/**', '.github/workflows/flutter-apk.yml']
+    paths: ['smartnode_app_v9/**', 'designer/**', '.github/workflows/flutter-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: smartnode_app_v8
+        working-directory: smartnode_app_v9
     steps:
       - uses: actions/checkout@v4
 
@@ -49,12 +49,19 @@ jobs:
         continue-on-error: true
         run: dart run flutter_launcher_icons
 
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test house logic (history, power, ask, nothing lost)
+        run: flutter test test/smart_test.dart
+
       - name: Test phone flasher (simulated ESP ROM)
         run: flutter test test/flasher_test.dart
 
       - name: Real app screenshots (for guides and videos)
         continue-on-error: true
         run: |
+          sudo apt-get update -qq || true
           sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
           flutter test test/screens_test.dart || true
           ls -la screenshots || true
@@ -76,4 +83,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: smartnode-flutter-apk
-          path: smartnode_app_v8/build/app/outputs/flutter-apk/app-release.apk
+          path: smartnode_app_v9/build/app/outputs/flutter-apk/app-release.apk

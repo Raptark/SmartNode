@@ -178,7 +178,7 @@ void saveData() {
   c["beep"] = cfg.beepOnCard;
   c["tgToken"] = cfg.tgToken; c["tgOn"] = cfg.tgEnabled; c["tgNotify"] = cfg.tgNotify; c["tgGuest"] = cfg.tgGuestCodes;
   JsonArray pa = doc["codes"].to<JsonArray>();
-  for (auto& k : codes) { JsonObject o = pa.add<JsonObject>(); o["c"] = k.code; o["n"] = k.name; o["e"] = k.enabled; }
+  for (auto& k : codes) { JsonObject o = pa.add<JsonObject>(); o["c"] = k.code; o["n"] = k.name; o["e"] = k.enabled; if (k.until) o["t"] = k.until; if (k.once) o["o"] = true; }
   JsonArray pha = doc["ph"].to<JsonArray>();
   for (auto& f : phones) { JsonObject o = pha.add<JsonObject>(); o["n"] = f.name; o["k"] = f.key; o["e"] = f.enabled; }
   JsonArray ta = doc["tg"].to<JsonArray>();
@@ -214,7 +214,7 @@ void loadData() {
       cfg.tgToken = c["tgToken"] | ""; cfg.tgEnabled = c["tgOn"] | false;
       cfg.tgNotify = c["tgNotify"] | true; cfg.tgGuestCodes = c["tgGuest"] | true;
       for (JsonObject o : doc["ph"].as<JsonArray>()) phones.push_back({o["n"] | "", o["k"] | "", o["e"] | true});
-      for (JsonObject o : doc["codes"].as<JsonArray>()) codes.push_back({o["c"] | "", o["n"] | "", o["e"] | true});
+      for (JsonObject o : doc["codes"].as<JsonArray>()) codes.push_back({o["c"] | "", o["n"] | "", o["e"] | true, o["t"] | (uint32_t)0, o["o"] | false});
       for (JsonObject o : doc["tg"].as<JsonArray>())    tgUsers.push_back({o["i"] | "", o["n"] | "", o["a"] | false});
       loadExtra(doc);
     }
@@ -238,13 +238,34 @@ void pulseRelay(int idx, const String& who, const String& skipChat) {
 }
 
 // ---------------- أكواد الأرقام ----------------
+bool isDigits(const String& s);
+// بيضيف كود. mins > 0 = كود ضيف بينتهي بعد المدة دي. بيرجع رسالة الخطأ أو nullptr
+const char* addCode(const String& c, String n, uint32_t mins, bool once) {
+  if (!isDigits(c) || c.length() < 4 || c.length() > 8) return "الكود أرقام من 4 لـ 8";
+  time_t now = time(nullptr);
+  if (mins && now < 1700000000) return "ساعة البوابة لسه متظبطتش. وصّلها بالنت وجرّب تاني";
+  for (size_t i = 0; i < codes.size();) { if (codes[i].until && now > 1700000000 && codes[i].until < (uint32_t)now) codes.erase(codes.begin() + i); else i++; }
+  for (auto& k : codes) if (k.code == c) return "الكود موجود";
+  if (codes.size() >= 100) return "الحد الأقصى 100 كود";
+  if (!n.length()) n = (mins || once ? String("ضيف ") : String("كود ")) + c;
+  codes.push_back({c, n, true, mins ? (uint32_t)now + mins * 60 : 0, once});
+  saveData(); addLog("اتضاف كود: " + n);
+  return nullptr;
+}
 bool isDigits(const String& s) { if (!s.length()) return false; for (unsigned i = 0; i < s.length(); i++) if (!isdigit(s[i])) return false; return true; }
 int failedCodes = 0; unsigned long codeLockUntil = 0;
 // 1 = اتفتح، 0 = غلط، -1 = موقوف مؤقتاً بسبب محاولات كتير
 int tryCode(const String& c, const String& via, const String& skipChat) {
   if (millis() < codeLockUntil) return -1;
-  for (auto& p : codes) if (p.code == c) {
+  for (size_t i = 0; i < codes.size(); i++) if (codes[i].code == c) {
+    PinCode p = codes[i];
+    if (p.until) {      // كود ضيف: لازم الساعة تبقى مظبوطة عشان نتأكد إنه لسه شغال
+      time_t now = time(nullptr);
+      if (now < 1700000000) { addLog("كود ضيف والساعة مش مظبوطة: " + p.name); beepDeny(); return 0; }
+      if ((uint32_t)now > p.until) { addLog("كود ضيف منتهي: " + p.name + " (" + via + ")"); codes.erase(codes.begin() + i); saveData(); beepDeny(); return 0; }
+    }
     if (!p.enabled) { addLog("كود موقوف: " + p.name + " (" + via + ")"); beepDeny(); return 0; }
+    if (p.once) { codes.erase(codes.begin() + i); saveData(); }   // مرة واحدة وخلاص
     failedCodes = 0; pulseRelay(0, "كود " + p.name + " (" + via + ")", skipChat); return 1;
   }
   addLog("كود غلط (" + via + ")"); beepDeny();
@@ -932,7 +953,7 @@ void setupRoutes() {
   server.on("/api/codes", HTTP_GET, [] {
     if (!auth(true)) return;
     JsonDocument d; JsonArray a = d.to<JsonArray>();
-    for (auto& k : codes) { JsonObject o = a.add<JsonObject>(); o["code"] = k.code; o["name"] = k.name; o["en"] = k.enabled; }
+    for (auto& k : codes) { JsonObject o = a.add<JsonObject>(); o["code"] = k.code; o["name"] = k.name; o["en"] = k.enabled; if (k.until) o["until"] = k.until; if (k.once) o["once"] = true; }
     sendDoc(d);
   });
   server.on("/api/codes/add", HTTP_POST, [] {
@@ -940,10 +961,8 @@ void setupRoutes() {
     JsonDocument d; if (!body(d)) return;
     String c = d["code"] | "", n = d["name"] | "";
     if (!isDigits(c) || c.length() < 4 || c.length() > 8) { err("الكود أرقام من 4 لـ 8"); return; }
-    for (auto& k : codes) if (k.code == c) { err("الكود موجود"); return; }
-    if (codes.size() >= 100) { err("الحد الأقصى 100 كود"); return; }
-    codes.push_back({c, n.length() ? n : String("كود ") + c, true}); saveData();
-    addLog("اتضاف كود: " + (n.length() ? n : c)); ok();
+    const char* e = addCode(c, n, d["mins"] | 0, d["once"] | false);
+    if (e) err(e); else ok();
   });
   server.on("/api/codes/update", HTTP_POST, [] {
     if (!auth(true)) return;

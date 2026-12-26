@@ -153,6 +153,7 @@ void setup() {
     if (resetPin >= 0) pinMode(resetPin, INPUT_PULLUP);
   }
 
+  smartBegin();
   netBegin();
   webBegin();
   timeBegin();
@@ -167,6 +168,7 @@ void loop() {
   resetButtonLoop();
   serialLoop();
   schedulesLoop();
+  smartLoop();
   tgLoop();
   for (size_t i = 0; i < pending.size();) {
     if ((int32_t)(millis() - pending[i].at) >= 0) { Pending p = pending[i]; pending.erase(pending.begin() + i); runCommand(p.target, p.cmd); }

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>البيت المجسم</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Cairo;font-weight:700;src:local("Cairo Bold"),url(../google_fonts/Cairo-Bold.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;background:transparent;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#w{position:absolute;inset:0}canvas{width:100%;height:100%;display:block}
+#tags{position:absolute;inset:0;pointer-events:none;direction:ltr}#tags span{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;font:700 12.5px/1.7 Cairo,sans-serif;color:#eef5ff;padding:1px 10px;border-radius:99px;background:rgba(5,14,28,.62);border:1px solid rgba(255,255,255,.24);transition:opacity .3s}
+</style></head><body><div id="w"><canvas id="cv"></canvas><div id="tags"></div></div>
+<script src="three.min.js"></script><script src="house.js"></script>
+<script>
+const send = m => { try { SmartNodeHouse.postMessage(JSON.stringify(m)); } catch (e) { window.parent !== window && parent.postMessage({ house: m }, '*'); } };
+const $w = document.getElementById('w'); let ok = false, p = null, mv = 0;
+try { House.init(document.getElementById('cv'), document.getElementById('tags'), id => send({ t: 'room', id })); ok = true; } catch (e) { send({ t: 'nogl' }); }
+if (ok) {
+  $w.onpointerdown = e => { p = [e.clientX, e.clientY]; mv = 0; }; $w.onpointermove = e => { if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; mv += Math.abs(dx) + Math.abs(dy); p = [e.clientX, e.clientY]; if (mv > 5) House.drag(dx, dy * .6); };
+  $w.onpointerup = e => { if (p && mv < 10) House.tap(e.clientX, e.clientY); p = null; }; $w.onpointercancel = () => p = null;
+  // الأبلكيشن بيكلمها: snLoad(الغرف) ثم snState({key:[قيمة,لون]}) ، snHour ، snFocus ، snAlarm
+  let first = true; window.snLoad = c => { House.load(c); if (first) { first = false; House.intro(() => send({ t: 'in' })); } };
+  window.snState = (s, now) => { for (const k in s) { if (s[k][1]) House.color(k, s[k][1]); House.set(k, s[k][0], now); } }; window.snHour = h => House.hour(h); window.snFocus = id => House.focus(id); window.snAlarm = id => House.alarm(id); window.snOn = v => House.on(v);
+  send({ t: 'ready' });
+}
+</script></body></html>

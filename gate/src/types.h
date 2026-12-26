@@ -9,7 +9,7 @@ struct User { String name; String hash; bool admin; String skey; };   // skey: �
 struct Card { String uid;  String name; bool enabled; };
 struct WebSession { String token; String user; unsigned long expires; };
 struct LogItem { String when; String text; };
-struct PinCode { String code; String name; bool enabled; };
+struct PinCode { String code; String name; bool enabled; uint32_t until; bool once; };   // until: كود ضيف بينتهي (0 = دايم)، once: مرة واحدة
 struct TgUser  { String id; String name; bool admin; };
 struct TgMsg   { String chat; String text; bool kb; };
 struct Phone   { String name; String key; bool enabled; };   // موبايل بتطبيق "مفتاح البوابة"

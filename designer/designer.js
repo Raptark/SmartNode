@@ -169,7 +169,7 @@ function rResult() {
   let h = `<h2>${p.icon} ${p.name}</h2><div class="mut">على ${b.name} · ${familyOf(S.board).name}</div><details style="margin-top:6px"><summary class="mut">إجاباتك (${qlist().length})</summary><div class="chips">${chips}</div></details>`;
   if (p.tips && !R.errors) h += `<div class="tipbox"><b>💡 نصايح قبل ما تبدأ</b><ul>${p.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
   if (R.errors) return h + R.errors.map(e => `<div class="err">${e}</div>`).join('') + `<div class="nav"><button class="b" onclick="back()">رجوع للأسئلة</button><button class="b p" onclick="S.screen='board';render()">غيّر البوردة</button></div>`;
-  const tabs = [['bom', '🛒 القطع'], ['wire', '🔌 التوصيل'], ['table', '📋 الأسلاك'], ['box', '📦 العلبة'], ['code', '💻 التشغيل']];
+  const tabs = [['bom', '🛒 القطع'], ['wire', '🔌 التوصيل'], ['table', '📋 الأسلاك'], ['box', '📦 العلبة'], ['sim', '🔬 جرّبه'], ['code', '💻 التشغيل']];
   if (hasUnit2()) h += `<div class="units"><button class="${S.unit !== 'reader' ? 'on' : ''}" onclick="S.unit='main';S.step=0;render()">🏠 الوحدة الأساسية<small>${b.name} + الريلاي (جوه)</small></button><button class="${S.unit === 'reader' ? 'on' : ''}" onclick="S.unit='reader';S.step=0;render()">📡 وحدة القارئ<small>D1 mini + القارئ (جنب الباب)</small></button></div>`;
   h += `<div class="tabs">${tabs.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" onclick="S.tab='${k}';render()">${l}</button>`).join('')}</div><div id="tab"></div>`;
   h += `<div class="nav"><button class="b" onclick="back()">عدّل الإجابات</button><button class="b p" onclick="S={screen:'project',project:null,board:null,ans:{},qi:0,tab:'bom',step:0};render()">مشروع جديد</button></div>`;
@@ -184,6 +184,7 @@ function afterResult() {
   if (S.tab === 'table') t.innerHTML = rTable();
   if (S.tab === 'code') t.innerHTML = rCode();
   if (S.tab === 'box') { t.innerHTML = rBox(); boxView(); }
+  if (S.tab === 'sim') { t.innerHTML = rSim(); simStart(); }
 }
 
 function rBom() {
@@ -427,6 +428,32 @@ function boxData() {
   return R._enc;
 }
 function boxCur() { const e = boxData(); return BOXV.which === 'reader' && e.reader ? e.reader : e; }
+// ---------------------------------------------------------------- 🔬 الجهاز مجسم وتجربة الأوامر
+const SIM_EV = { mq2: { HIGH: 'فيه تسريب غاز', NORMAL: 'الغاز راح' }, pir: { ON: 'حد اتحرك', OFF: 'الحركة وقفت' }, button: { PRESS: 'دوسة على الزرار', DOUBLE: 'دوستين', LONG: 'دوسة طويلة' }, exit_btn: { PRESS: 'دوسة على زرار الخروج' }, wall_switch: { ON: 'مفتاح الحيطة اتفتح', OFF: 'مفتاح الحيطة اتقفل' }, water: { ON: 'فيه مية على الأرض', OFF: 'المية نشفت' }, flame: { ON: 'فيه نار', OFF: 'النار انطفت' }, reed: { ON: 'الباب اتفتح', OFF: 'الباب اتقفل' }, rc522: { GRANTED: 'كارت مسموح', DENIED: 'كارت مرفوض' }, keypad: { GRANTED: 'كود صح', DENIED: 'كود غلط' }, soil: { LOW: 'الأرض نشفت', HIGH: 'الأرض اتروت' }, rain: { HIGH: 'مطرت', LOW: 'المطر وقف' }, ldr: { LOW: 'الدنيا ضلمت', HIGH: 'النهار طلع' }, hcsr04: { HIGH: 'المسافة زادت عن الحد', LOW: 'المسافة قلّت عن الحد' }, vibration: { ON: 'فيه اهتزاز' }, laser: { ON: 'الليزر اتقطع' } };
+const SIM_CMD = { ON: 'اشتغل', OFF: 'وقف', TOGGLE: 'اتعكس', ALARM: 'بيزعق إنذار', BEEP: 'صفّر', OPEN: 'فتح', CLOSE: 'قفل' };
+function simActs() {
+  const map = {}; R.plan.parts.forEach(p => { try { p.comps(n => pinToken(R.plan.board, p.map[n])).forEach((c, i) => map[c.id] = { key: p.key, pid: p.pid, idx: i, name: c.name || p.label }); } catch (e) {} });
+  const acts = R.plan.rules.map(([w, ev, d, cmd, delay]) => ({ w: map[w], d: map[d], ev, cmd, delay })).filter(a => a.w && a.d).map(a => ({ from: a.w.key, to: a.d.key, idx: a.d.idx, v: a.cmd === 'OFF' || a.cmd === 'CLOSE' ? 0 : 1, b: (SIM_EV[a.w.pid] || {})[a.ev] || `${a.w.name}: ${a.ev}`, t: `${a.w.name} حس، والبوردة فهمت، و${a.d.name} ${SIM_CMD[a.cmd] || a.cmd}${a.delay ? ` بعد ${a.delay} ثانية` : ''}.` }));
+  const outs = Object.values(map).filter(m => /relay|ssr|buzzer|servo|ws2812/.test(m.pid)).slice(0, 4), rf = R.plan.parts.find(p => p.pid === 'rc522'), rl = R.plan.parts.find(p => /relay|ssr/.test(p.pid));
+  if (rf && rl && !acts.some(a => a.from === rf.key)) acts.push({ from: rf.key, to: rl.key, idx: 0, v: 1, b: 'قرّب كارت مسموح', t: 'القارئ قرا الكارت، والبوردة عرفته، والريلاي فتح الباب.' });
+  if (!outs.length && rl) outs.push({ key: rl.key, idx: 0, name: rl.label });
+  outs.forEach(o => acts.push({ from: null, to: o.key, idx: o.idx, v: 1, b: `من الموبايل: شغّل ${o.name}`, t: `الأمر جه من الموبايل للبوردة، و${o.name} اشتغل.` }));
+  if (outs.length) acts.push({ from: null, to: outs[0].key, idx: outs[0].idx, v: 0, b: `من الموبايل: اطفي ${outs[0].name}`, t: `${outs[0].name} وقف.` });
+  return acts.filter((a, i) => acts.findIndex(b => b.b === a.b) === i).slice(0, 8);
+}
+function rSim() {
+  const A = simActs();
+  return `<p class="mut">جهازك متركب قدامك بالقطع اللي في مشروعك. فكّه، ولفّه بصباعك، وجرّب الأوامر عليه قبل ما تشتري حاجة.</p>
+  <div class="card" style="padding:8px"><div id="sim3d" style="position:relative;height:300px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#23406a,#0b1422)"></div>
+  <label style="display:flex;justify-content:space-between;margin:10px 6px 0"><b>فكّ الجهاز</b><span class="mut">متركب ← متفكك</span></label><input type="range" id="simex" min="0" max="100" value="0" style="width:100%;height:40px;accent-color:#16c062" oninput="Sim3D.explode(this.value/100)" aria-label="فكّ الجهاز"></div>
+  <div class="card"><h3 style="margin-top:0">⚡ جرّبه</h3><div class="flashrow">${A.map((a, i) => `<button class="b" onclick="simRun(${i})">${a.b}</button>`).join('') || '<p class="mut">المشروع ده بيقرا بس، ومفيهوش حاجة تشتغل. القراية بتوصل للموبايل على طول.</p>'}</div><p id="simt" aria-live="polite" style="min-height:26px;margin:10px 0 0;font-weight:700;color:#7dffb5"></p>
+  <p class="mut" style="margin-bottom:0">دي محاكاة للفكرة: الأشكال تقريبية، والتوصيل الصح في تبويب 🔌 التوصيل.</p></div>`;
+}
+function simLoad(cb) { if (window.THREE) return cb(); const s = document.createElement('script'); s.src = 'three.min.js'; s.onload = cb; s.onerror = () => simFail(); document.head.append(s); }
+function simFail() { const e = $('sim3d'); if (e) e.innerHTML = '<p style="padding:110px 20px;text-align:center">المتصفح ده مش بيشغّل الرسم المجسم.</p>'; }
+function simStart() { simLoad(() => { const e = $('sim3d'); if (!e) return; try { Sim3D.show(e, R.plan); } catch (x) { console.error(x); simFail(); } }); }
+function simRun(i) { const a = simActs()[i]; if (!a) return; $('simex').value = 0; Sim3D.explode(0); $('simt').textContent = 'الإشارة ماشية…'; if (a.v) Sim3D.reset(); Sim3D.play(a.from, a.to, a.idx, a.v, () => { const t = $('simt'); if (t) t.textContent = a.t; }); }
+
 function rBox() {
   const e = boxData();
   if (e.none) return `<div class="card"><h3 style="margin-top:0">📦 العلبة</h3><p>${e.none}</p></div>`;
