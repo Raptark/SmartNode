@@ -2568,7 +2568,7 @@ class GlossDock extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
             onTap: () => onTap(i),
-            child: SizedBox(height: 54, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(ic, size: 23, color: sel == i ? const Color(0xFF7DFFB5) : Colors.white60), Text(t, style: TextStyle(fontSize: 11.5, height: 1.4, fontWeight: FontWeight.w700, color: sel == i ? const Color(0xFF7DFFB5) : Colors.white60))])),
+            child: SizedBox(height: 57, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(ic, size: 23, color: sel == i ? const Color(0xFF7DFFB5) : Colors.white60), Text(t, style: TextStyle(fontSize: 11.5, height: 1.4, fontWeight: FontWeight.w700, color: sel == i ? const Color(0xFF7DFFB5) : Colors.white60))])),
           ),
         );
     return SafeArea(

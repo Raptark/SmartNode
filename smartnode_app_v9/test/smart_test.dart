@@ -94,6 +94,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
+    t.takeException(); // المصمم محتاج WebView حقيقي، ومش موجود في الاختبار
     final stack = t.widget<IndexedStack>(find.byType(IndexedStack).first);
     expect(stack.children.length, 7);
     await t.tap(find.text('المزيد').last);
