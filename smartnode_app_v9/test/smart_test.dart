@@ -97,6 +97,10 @@ void main() {
     t.view.physicalSize = const Size(1170, 2532);
     t.view.devicePixelRatio = 3;
     await t.pumpWidget(SmartNodeApp(home: HomeShell(key: HomeShell.shellKey)));
+    await t.runAsync(() async {
+      await GoogleFonts.pendingFonts();
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
