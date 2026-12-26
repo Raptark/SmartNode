@@ -1368,7 +1368,7 @@ Future<void> editScene(BuildContext context, String id) {
                     Expanded(child: Text(x.name + (smart.roomOf(d, x).isEmpty ? '' : '، ${smart.roomOf(d, x)}'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                     SegmentedButton<String>(
                       showSelectedIcon: false,
-                      style: const ButtonStyle(visualDensity: VisualDensity.compact, textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12))),
+                      style: const ButtonStyle(visualDensity: VisualDensity.compact, padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 9))),
                       segments: const [ButtonSegment(value: 'ON', label: Text('شغّل')), ButtonSegment(value: '', label: Text('سيبه')), ButtonSegment(value: 'OFF', label: Text('اطفي'))],
                       selected: {m[Smart.key(d, x)] ?? ''},
                       onSelectionChanged: (v) => set(() => v.first.isEmpty ? m.remove(Smart.key(d, x)) : m[Smart.key(d, x)] = v.first),
@@ -1380,12 +1380,12 @@ Future<void> editScene(BuildContext context, String id) {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: PressButton('احفظ المشهد', icon: Icons.check, onTap: () {
+              child: SizedBox(width: double.infinity, child: PressButton('احفظ المشهد', icon: Icons.check, onTap: () {
                 s.cmds = m;
                 smart.save();
                 unawaited(smart.pushWidget());
                 Navigator.pop(c);
-              }),
+              })),
             ),
           ),
         ]),

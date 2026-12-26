@@ -109,6 +109,7 @@ void main() {
       await t.scrollUntilVisible(find.descendant(of: find.byType(MoreScreen), matching: find.text(x)), 120, scrollable: list);
     }
     await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 2));
     FlutterError.onError = old;
     expect(errs, isEmpty);
   });

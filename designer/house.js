@@ -160,11 +160,11 @@ const alias = {}, colors = {}, gloss = [];
 const orbit = { yaw: .62, pitch: .5 };
 function initCam() { for (const [k, v] of [['yaw', 2.6], ['pitch', .85], ['dist', 26], ['tx', 0], ['ty', 1.2], ['tz', .2]]) val(k, v, () => {}, 4.2); }
 function view(o, now) { for (const k in o) set(k, o[k], now); }
-function wide() { return (W / H < 1 ? 13.7 / Math.max(.72, W / H) : 14.8) * (1 + Math.max(0, topY - 3) * .16); }
+function wide() { return (W / H < 1.25 ? 16.6 / Math.max(.72, Math.min(1, W / H)) : 15.6) * (1 + Math.max(0, topY - 3) * .16); }
 function focus(rid) {
   const id = rid && (alias[rid] || rid); current = rid && rooms[id] ? rid : null;
   for (const r in rooms) { if (r[0] === '_' || rooms[r].alias) continue; set('fade_' + r, !current || r === id || (id === 'roof' && r === 'garden') ? 1 : r === 'garden' ? rooms[id].type === 'garage' ? 1 : .16 : .035); rooms[r].edge?.material.color.set(r === id ? '#16c062' : '#dff3ff'); }
-  if (!current) view({ yaw: orbit.yaw, pitch: orbit.pitch, dist: wide(), tx: 0, ty: topY * .42, tz: .1 });
+  if (!current) view({ yaw: orbit.yaw, pitch: orbit.pitch, dist: wide(), tx: 0, ty: topY * .42 - .55, tz: .1 });
   else { const r = rooms[id], g = r.type === 'garage'; view(r.g ? { yaw: r.yaw, pitch: .46, dist: g ? 11 : 7.4 + Math.max(r.w, r.d) * .5, tx: r.c.x, ty: r.c.y - .1, tz: r.c.z + (g ? .7 : 0) } : { yaw: orbit.yaw, pitch: .62, dist: wide() * .82, tx: r.c.x * .4, ty: r.c.y, tz: r.c.z * .5 }); }
 }
 let current = null, hr = 12;
