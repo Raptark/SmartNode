@@ -920,7 +920,10 @@ class HouseView extends StatefulWidget {
   State<HouseView> createState() => _HouseViewState();
 }
 
-class _HouseViewState extends State<HouseView> {
+class _HouseViewState extends State<HouseView> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true; // ميتحمّلش من الأول كل ما تنزل وتطلع في الصفحة
+
   WebViewController? _web;
   bool _ready = false, _in = false, _nogl = false;
   String _cfg = '';
@@ -1044,6 +1047,7 @@ class _HouseViewState extends State<HouseView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return SizedBox(
       height: widget.height,
       child: Stack(children: [
@@ -1141,7 +1145,8 @@ class RoomPanel extends StatelessWidget {
 
 /// أول الرئيسية: البيت، وشريط اليوم، والمشاهد، والنصايح
 class HomeTop extends StatelessWidget {
-  const HomeTop({super.key});
+  final bool fresh; // أول مرة: البيت، وتحته على طول خطوات البداية
+  const HomeTop({super.key, this.fresh = false});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -1193,7 +1198,13 @@ class HomeTop extends StatelessWidget {
                 ),
               ]),
             ),
-            _gap(),
+            if (!fresh) _gap(),
+            if (!fresh) ..._rest(context, tips, gates),
+          ]);
+        },
+      );
+
+  List<Widget> _rest(BuildContext context, List<Tip> tips, List<(Device, Comp)> gates) => [
             const TimeStrip(),
             _gap(),
             Row(children: [
@@ -1226,9 +1237,7 @@ class HomeTop extends StatelessWidget {
                 ),
               ]),
             ),
-          ]);
-        },
-      );
+          ];
 
   Widget _sceneTile(BuildContext context, QuickScene s) {
     final (ic, col) = switch (s.id) { 'back' => (Icons.home, 'green'), 'film' => (Icons.movie, 'red'), 'night' => (Icons.bedtime, 'sky'), _ => (Icons.logout, 'navy') };

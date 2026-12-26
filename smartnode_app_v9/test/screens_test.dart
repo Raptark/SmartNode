@@ -206,6 +206,7 @@ Widget _page(String title, Widget body) => Scaffold(appBar: AppBar(title: Text(t
 final _key = GlobalKey();
 
 Future<void> _shoot(WidgetTester tester, String name, Widget screen, {Future<void> Function(WidgetTester)? before}) async {
+  debugDisableShadows = false; // الضل الحقيقي في الصور
   await tester.pumpWidget(RepaintBoundary(key: _key, child: SmartNodeApp(home: screen)));
   await tester.runAsync(() async {
     await GoogleFonts.pendingFonts();
@@ -222,6 +223,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget screen, {Future<voi
     Directory('screenshots').createSync(recursive: true);
     File('screenshots/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
   });
+  debugDisableShadows = true;
 }
 
 void main() {

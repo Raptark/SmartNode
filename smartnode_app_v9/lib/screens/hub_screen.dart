@@ -38,10 +38,9 @@ class HubScreen extends StatelessWidget {
         final active = hub.activeModules;
         final mods = kModules.where((m) => active.contains(m.id)).toList();
         return ListView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 30), children: [
-          const HomeTop(),
+          HomeTop(fresh: devs.isEmpty && hub.projects.isEmpty),
           const SizedBox(height: 12),
-          _hero(context, devs.length, online, alarms),
-          if (devs.isEmpty && hub.projects.isEmpty) _startCard(context),
+          if (devs.isEmpty && hub.projects.isEmpty) _startCard(context) else _hero(context, devs.length, online, alarms),
           _sectionTitle(context, 'اللي بتستخدمه', action: TextButton.icon(onPressed: () => _customize(context), icon: const Icon(Icons.tune, size: 18), label: const Text('خصّص'))),
           GridView.count(
             crossAxisCount: MediaQuery.of(context).size.width > 600 ? 4 : 3,
