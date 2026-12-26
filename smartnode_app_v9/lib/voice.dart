@@ -18,6 +18,7 @@ int scoreName(List<String> said, String name) => _score(said, name);
 String _norm(String s) => s
     .toLowerCase()
     .replaceAll(RegExp('[ً-ْـ]'), '')
+    .replaceAll(RegExp('[؟،؛]'), ' ')
     .replaceAll(RegExp('[أإآ]'), 'ا')
     .replaceAll('ة', 'ه')
     .replaceAll('ى', 'ي')
