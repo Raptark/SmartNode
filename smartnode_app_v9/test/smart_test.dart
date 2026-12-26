@@ -12,6 +12,7 @@ import 'package:smartnode_app/smart.dart';
 Device _d(String id, String name, List<(String, String, String, String)> cs, {String tag = ''}) {
   final d = Device(DeviceKind.smartnode, id, name)
     ..online = true
+    ..topic = id
     ..tag = tag
     ..fw = '0.5.0'
     ..hasInfo = true;
@@ -55,7 +56,7 @@ void main() {
   List<String> say(String q) => app.messagesFor(() => smart.ask(q)).map((e) => '$e').toList();
 
   test('اسأل بيتك: الأوامر بتوصل للجهاز الصح بس', () {
-    final all = <String, List<String>>{for (final q in ['طفي النجفة', 'نوّر الأباليك', 'اطفي كل النور', 'طفي نور المطبخ', 'شغل التكييف', 'اقفل السخان']) q: say(q)};
+    final all = <String, List<String>>{for (final q in ['طفي النجفة', 'نوّر الأباليك', 'اطفي كل النور', 'طفي نور المطبخ', 'شغل التكييف', 'اقفل السخان', 'نور المطبخ', 'شغل كل حاجة']) q: say(q)};
     all.forEach((q, m) => debugPrint('ASK $q -> $m | ${smart.ask(q).text}'));
     expect(all['طفي النجفة']!.length, 1);
     expect(all['طفي النجفة']!.first, allOf(contains('s1/l1'), contains('OFF')));
@@ -63,11 +64,13 @@ void main() {
     expect(all['اطفي كل النور']!.any((e) => e.contains('k1/h/') || e.contains('ac/') || e.contains('g1')), false);
     expect(all['طفي نور المطبخ']!.every((e) => e.contains('k1/l1')), true);
     expect(all['شغل التكييف']!.first, contains('s1/ac'));
+    expect(all['نور المطبخ']!.single, allOf(contains('k1/l1'), contains('ON')));
+    expect(all['شغل كل حاجة']!.any((e) => e.contains('g1')), false);
     expect(all['اقفل السخان']!.first, contains('k1/h'));
   });
 
   test('اسأل بيتك: السؤال عمره ما بيشغّل حاجة', () {
-    for (final q in ['إيه اللي شغال؟', 'الكهربا كام؟', 'مين فتح الباب؟', 'النجفة شغالة؟', 'الحرارة كام', 'بحبك', 'كل يوم الساعة 6 المغرب نوّر الأباليك', '']) {
+    for (final q in ['إيه اللي شغال؟', 'الكهربا كام؟', 'مين فتح الباب؟', 'النجفة شغالة؟', 'هو نور الصالة شغال؟', 'نور المطبخ مطفي؟', 'هل البوابة مفتوحة؟', 'الحرارة كام', 'بحبك', 'كل يوم الساعة 6 المغرب نوّر الأباليك', '']) {
       final m = say(q);
       debugPrint('ASK $q -> ${smart.ask(q).text}');
       expect(m, isEmpty, reason: q);

@@ -77,6 +77,7 @@ String runVoiceCommand(String text) {
   // 2) كل الأجهزة
   if (cmd != null && cmd != 'TOGGLE' && has(_allWords)) {
     for (final d in app.sortedDevices) {
+      if (cmd == 'ON' && d.tag == 'gate') continue; // "شغّل كله" ميفتحش البوابة
       if (d.relays.isNotEmpty) app.allRelays(d, cmd == 'ON');
     }
     return cmd == 'ON' ? 'شغّلت كل حاجة' : 'طفيت كل حاجة';

@@ -570,11 +570,19 @@ class Smart extends ChangeNotifier {
     }
 
     // غرفة + نوع + رقم
-    final off = has(['طف', 'اقفل', ' قفل', 'وقف', 'بطل']), on = !off && has(['شغل', 'افتح', ' نور ', 'نورلي', 'ولع', 'فتح', 'خلي']);
+    // "نور" في أول الجملة أمر، وفي نصها اسم اللمبة. والسؤال (شغال؟ مطفي؟) عمره ما بينفّذ حاجة
+    final asking = RegExp(r' (هل|شغال|شغاله|شغالين|منور|منوره|مطفي|مطفيه|مفتوح|مفتوحه|مقفول|مقفوله|كام|ليه|امتي|مين) ').hasMatch(s);
+    final lit = RegExp(r'^ (و|يا بيتي )?(نور|نورلي|نورلنا) ').hasMatch(s);
+    final off = !asking && has(['طف', 'اقفل', ' قفل', 'وقف', 'بطل']), on = !asking && !off && (lit || has(['شغل', 'افتح', 'نورلي', 'ولع', ' فتح', ' خلي']));
     final rooms = app.rooms.where((r) => wordsAr(r).where((w) => w.length > 2 && !const ['اوضه', 'غرفه'].contains(w)).any((w) => s.contains(w))).toList();
     final fx = has(['نور', 'لمب', 'نجف', 'ليد']) ? 'lamp' : has(['تكييف', 'تكيف']) ? 'ac' : has(['مروح', 'شفاط']) ? 'fan' : has(['سخان', 'دفاي']) ? 'heater' : has(['ستار', 'شيش']) ? 'curtain' : has(['بواب', 'جراج']) ? 'gate' : has(['موتور', ' ري', 'الري']) ? 'pump' : has(['تلفزيون', 'تليفزيون', 'شاشه']) ? 'tv' : null;
     final all = has([' كله ', 'كل حاجه', 'كل النور', 'كل الانوار']);
-    if ((on || off || n != null) && (rooms.isNotEmpty || (all && fx != null))) {
+    if (asking && (rooms.isNotEmpty || fx != null) && !has([' كام '])) {
+      final l = controls.where((e) => (rooms.isEmpty || rooms.contains(roomOf(e.$1, e.$2))) && (fx == null || fxOf(e.$1, e.$2) == fx)).toList();
+      if (l.isNotEmpty) return Answer(l.take(8).map((e) => '${e.$2.name}: ${fxOf(e.$1, e.$2) == 'gate' ? (isOn(e.$2) ? 'مفتوح' : 'مقفول') : (isOn(e.$2) ? 'شغال' : 'مطفي')}').join('\n'));
+    }
+    if (has(['حراره', 'رطوبه']) && !app.devices.values.any((d) => d.comps.any((c) => c.state['temperature'] != null || c.state['humidity'] != null))) return const Answer('مفيش حساس حرارة متوصل. ضيف DHT22 لأي جهاز من المصمم وهقولك.');
+    if (!asking && (on || off || n != null) && (rooms.isNotEmpty || (all && fx != null))) {
       var l = controls.where((e) => (rooms.isEmpty || rooms.contains(roomOf(e.$1, e.$2))) && (fx == null || fxOf(e.$1, e.$2) == fx)).toList();
       if (fx == null) l = l.where((e) => fxOf(e.$1, e.$2) != 'gate').toList(); // "طفي الصالة" ميفتحش بوابات
       // لو ذكر اسم بعينه (النجفة) ناخده هو بس
@@ -597,7 +605,7 @@ class Smart extends ChangeNotifier {
     }
     // الباقي زي الأوامر الصوتية القديمة بالظبط (الأسماء، والمشاهد بتاعة لوحتي، و"الحرارة كام")
     final snap = {for (final e in controls) key(e.$1, e.$2): isOn(e.$2)};
-    final r = runVoiceCommand(q);
+    final r = runVoiceCommand(lit ? 'شغل ${normAr(q).replaceFirst(RegExp(r'^(و|يا بيتي )?(نور|نورلي|نورلنا) '), '')}' : q);
     final did = r.startsWith('شغّلت') || r.startsWith('طفيت') || r.startsWith('عكست');
     return Answer(r, undo: did && !r.contains('مشهد') ? () => snap.forEach((k, v) {
       final e = find(k);
@@ -2530,7 +2538,7 @@ class MoreScreen extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 10,
-          childAspectRatio: 1.32,
+          childAspectRatio: 1.24,
           children: [
             for (final m in l)
               Glass(
