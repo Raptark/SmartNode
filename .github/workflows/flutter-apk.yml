@@ -34,7 +34,7 @@ jobs:
         run: bash ../scripts/sync_designer.sh
 
       - name: Create Android project files
-        run: flutter create --org com.smartnode --project-name smartnode_app --platforms android .
+        run: flutter create --org com.smartnode --project-name smartnode_app --platforms android . && rm -f test/widget_test.dart
 
       - name: Android setup (permissions + desugaring)
         run: dart run tool/setup_android.dart

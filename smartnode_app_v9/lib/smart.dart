@@ -2479,7 +2479,8 @@ class ElderHome extends StatelessWidget {
     }
     final e = smart.find(k);
     if (e == null) return const Glass(child: Center(child: Text('الجهاز مش ظاهر', style: TextStyle(fontSize: 22))));
-    final (d, c) = e, on = Smart.isOn(c), fx = fxOf(d, c);
+    final (d, c) = e;
+    final on = Smart.isOn(c), fx = fxOf(d, c);
     return Glass(
       tint: on ? Colors.amber : null,
       onTap: () {
