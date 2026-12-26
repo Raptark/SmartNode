@@ -29,6 +29,7 @@ body{{font-family:Cairo,sans-serif;color:#eef4fb;direction:rtl;
 .cap{{position:absolute;left:54px;right:54px;bottom:70px;background:rgba(10,20,34,.88);border:2px solid rgba(255,255,255,.14);border-radius:40px;padding:34px 44px;box-shadow:0 24px 60px rgba(0,0,0,.45)}}
 .cap h3{{font-size:46px;font-weight:800;color:#5ee39a;margin-bottom:6px}}
 .cap p{{font-size:40px;font-weight:600;line-height:1.55}}
+.clip{{position:absolute;top:226px;left:46px;width:988px;height:1183px;border-radius:44px;border:4px solid rgba(255,255,255,.2);box-shadow:0 40px 90px rgba(0,0,0,.55);background:#0c1838}}
 .center{{position:absolute;top:0;bottom:0;left:70px;right:70px;display:flex;flex-direction:column;justify-content:center}}
 .big{{font-size:150px;line-height:1;margin-bottom:40px}}
 .t1{{font-size:84px;font-weight:800;line-height:1.25;margin-bottom:30px}}
@@ -54,6 +55,9 @@ def frame(video_title, idx, total, sc):
         src = f'{ROOT}/shots/{img}' + ('' if '.' in img else '.png')
         media = f'<div class="phone"><img src="file://{src}"></div>' if kind == 'shot' else f'<div class="wide"><img src="file://{src}"></div>'
         body = media + f'<div class="cap"><h3>{e(h)}</h3><p>{e(p)}</p></div>'
+    elif kind == 'clip':
+        _, rng, h, p = sc
+        body = f'<div class="clip"></div><div class="cap"><h3>{e(h)}</h3><p>{e(p)}</p></div>'
     elif kind == 'list':
         _, h, items = sc
         body = f'<div class="center"><div class="lh">{e(h)}</div>' + ''.join(f'<div class="li">{e(x)}</div>' for x in items) + '</div>'
@@ -70,7 +74,7 @@ def frame(video_title, idx, total, sc):
 def words(sc):
     k = sc[0]
     if k == 'title': return len((sc[2] + ' ' + sc[3]).split())
-    if k in ('shot', 'wide'): return len((sc[2] + ' ' + sc[3]).split())
+    if k in ('shot', 'wide', 'clip'): return len((sc[2] + ' ' + sc[3]).split())
     if k == 'list': return len((sc[1] + ' ' + ' '.join(sc[2])).split())
     return len((sc[1] + ' ' + ' '.join(sc[2]) + ' ' + sc[3]).split())
 
@@ -90,6 +94,7 @@ for vid, (title, scenes) in VIDEOS.items():
         # مدة المشهد: وقت كفاية للقراية (حوالي 2.6 كلمة في الثانية) + ثانيتين للصورة
         dur = max(4.5, min(12.0, 2.0 + words(sc) / 2.6))
         if sc[0] == 'title': dur = max(dur, 5.0)
-        plan[vid].append((out, round(dur, 2)))
-    print(vid, total, 'scenes', round(sum(d for _, d in plan[vid]), 1), 's')
+        if sc[0] == 'clip': plan[vid].append((out, round((sc[1][1] - sc[1][0]) / 30, 2), sc[1]))
+        else: plan[vid].append((out, round(dur, 2)))
+    print(vid, total, 'scenes', round(sum(x[1] for x in plan[vid]), 1), 's')
 json.dump(plan, open(f'{FR}/plan.json', 'w'), ensure_ascii=False, indent=1)

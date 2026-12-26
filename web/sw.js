@@ -1,5 +1,5 @@
 // Service worker: يخلي الابلكيشن يفتح بسرعة ويتثبت على الموبايل
-const CACHE = 'smartnode-app-v3';
+const CACHE = 'smartnode-app-v4';
 const ASSETS = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js'];
 
